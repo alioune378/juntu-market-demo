@@ -823,7 +823,7 @@ sg.addEventListener("click", e => {
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]"); if (!t) return;
   const a = t.dataset.act, id = t.dataset.id;
-  if (t.dataset.blocked) { e.preventDefault(); toast(conflicts().length ? "Resolve the pickup-only items first" : "Enter a ZIP code to estimate shipping"); return; }
+  if (t.dataset.blocked) { e.preventDefault(); toast(conflicts().length ? "Resolve the pickup-only items first" : STRIPE() ? "Online shipping opens soon. Choose store pickup or call us." : "Enter a ZIP code to estimate shipping"); return; }
   switch (a) {
     case "add": add(id); break;
     case "q": e.preventDefault(); runSearch(t.dataset.q); break;
