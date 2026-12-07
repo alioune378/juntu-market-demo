@@ -37,6 +37,21 @@ window.JUNTU_CONFIG = {
     pickupOnlyNote: "Fresh meat, fish, frozen foods and produce are store pickup only.",
     /* Illustrative estimator for the demo only — replaced by live carrier rates at launch.
        No carrier, delivery date or free-shipping offer is promised anywhere on the site. */
-    illustrativeRates: true
+    illustrativeRates: true,
+
+    /* Live shipping rates charged at Stripe checkout — OWNER TO CONFIRM.
+       While this list is empty, the "Ship to me" checkout is closed and customers are asked to
+       choose store pickup or call. Each rate is a flat fee per order; freeOver (optional) makes it
+       free once the cart subtotal reaches that amount. Example:
+       { id: "ground", name: "FedEx Ground", amount: 15, freeOver: 150, minDays: 2, maxDays: 6 } */
+    rates: []
+  },
+
+  /* Card payments through the owner's own Stripe account. The secret key is never stored here:
+     it lives in Netlify → Site configuration → Environment variables → STRIPE_SECRET_KEY.
+     Use the Stripe sandbox key (sk_test_…) for testing, then the live key (sk_live_…) at launch. */
+  payments: {
+    stripe: true,
+    statementDescriptorSuffix: ""   // optional; the statement name is set in Stripe → Settings → Public details
   }
 };

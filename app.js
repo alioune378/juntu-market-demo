@@ -1,6 +1,7 @@
-/* Juntu African Market — demo storefront (Dalal Technologies).
-   Demo-only commerce state lives in the browser (localStorage). In production every commerce
-   function (cart, checkout, payment, taxes, shipping rates, orders) is handled by Shopify. */
+/* Juntu African Market — storefront (Dalal Technologies).
+   Cart state lives in the browser (localStorage). Payment runs on Stripe Checkout in the owner's
+   own Stripe account: /api/checkout (netlify/functions/create-checkout.mjs) re-prices the cart
+   server-side. If Stripe isn't configured yet, checkout falls back to the simulated demo order. */
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -15,6 +16,9 @@ const STORE = {
   map: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${C.street}, ${C.city}, ${C.regionCode} ${C.zip}`)
 };
 const SHIP_ON = CFG.shipping?.enabled !== false;
+let payOff = false;                                   // set when the server reports Stripe isn't configured yet
+const STRIPE = () => CFG.payments?.stripe === true && !payOff;
+const FLAT = (CFG.shipping?.rates || []).filter(r => r && r.name && r.amount >= 0);
 const PHOTOS = [
   { src: "assets/store/juntu-exterior-1122.webp", sm: "assets/store/juntu-exterior-480.webp", md: "assets/store/juntu-exterior-800.webp", cap: "Our Memphis Storefront",
     alt: "Juntu African Market storefront at 3826 E Shelby Drive, Memphis: the Juntu African Market sign with the Juntu Market LLC logo and phone number 901-691-2274 above the entrance, building number 3826, and window posters for halal meat, fresh vegetables and African and Caribbean groceries, set in a red brick wall" },
@@ -144,6 +148,11 @@ function zone(zip) {
   return { 3: 3, 2: 4, 4: 4, 7: 4, 1: 5, 5: 5, 6: 5, 0: 6, 8: 6, 9: 7 }[zip[0]] || 0;
 }
 function rates() {
+  if (STRIPE()) {
+    if (!FLAT.length || !count()) return null;
+    return FLAT.map(r => ({ id: r.id || r.name, name: r.name, eta: r.minDays && r.maxDays ? `Estimated ${r.minDays}–${r.maxDays} business days` : "",
+      cost: r.freeOver != null && subtotal() >= r.freeOver ? 0 : r.amount }));
+  }
   const z = zone(S.zip); if (!z || !count()) return null;
   const lb = Math.max(1, Math.ceil(weight() + 1));
   const g = 9.5 + z * 1.35 + lb * (0.55 + z * 0.12);
@@ -272,11 +281,14 @@ function fulfilModal() {
 function rateBlock(ctx) {
   if (S.mode !== "ship") return `<div class="addr" style="border:0;padding:6px 0">${ic("store")}<div>Pickup at ${STORE.addr}<span>Free · we’ll notify you when it’s ready</span></div></div>`;
   const r = rates();
+  if (STRIPE()) return r ? `<div class="rates" role="radiogroup" aria-label="Shipping options">${r.map(x => `<label><input type="radio" name="rate-${ctx}" value="${x.id}" data-act="rate" ${S.rate === x.id ? "checked" : ""}><span>${esc(x.name)}${x.eta ? `<br><small class="note">${x.eta}</small>` : ""}</span><span class="rp">${x.cost ? money(x.cost) : "Free"}</span></label>`).join("")}</div><p class="note">You’ll enter your delivery address on the secure payment page.</p>`
+    : `<p class="note">${SHIP_CLOSED}</p>`;
   return `<form class="zipf" data-form="zip"><label class="sr" for="z-${ctx}">Delivery ZIP code</label><input id="z-${ctx}" inputmode="numeric" maxlength="5" placeholder="Delivery ZIP code" value="${esc(S.zip)}"><button type="submit">Estimate</button></form>
   <p class="err" role="alert" data-err="zip"></p>
   ${r ? `<div class="rates" role="radiogroup" aria-label="Shipping options">${r.map(x => `<label><input type="radio" name="rate-${ctx}" value="${x.id}" data-act="rate" ${S.rate === x.id ? "checked" : ""}><span>${x.name}<br><small class="note">${x.eta}</small></span><span class="rp">${money(x.cost)}</span></label>`).join("")}</div>
   <p class="note">${DEMO ? "Illustrative estimate for this preview — not a carrier quote. " : ""}Final shipping cost is calculated at checkout.</p>` : `<p class="note">Enter a ZIP code to preview shipping options.</p>`}`;
 }
+const SHIP_CLOSED = "Online shipping orders open soon. Choose store pickup, or call us to order for shipping.";
 function conflictBlock() {
   const c = conflicts(); if (!c.length) return "";
   return `<div class="warn" role="alert"><b>Some items can’t be shipped</b>${c.map(l => esc(l.p.name)).join(", ")} ${c.length > 1 ? "are" : "is"} available for store pickup only.
@@ -291,8 +303,8 @@ const lineHtml = l => `<div class="li"><a href="#p-${l.p.id}" data-act="close-na
 function totals() {
   const sc = shipCost(), st = subtotal();
   return `<div class="tot"><span>Subtotal (${count()} item${count() === 1 ? "" : "s"})</span><span>${money(st)}</span></div>
-  <div class="tot"><span>${S.mode === "pickup" ? "Store pickup" : "Shipping (estimate)"}</span><span>${S.mode === "pickup" ? "Free" : sc == null ? "Enter ZIP" : money(sc)}</span></div>
-  <div class="tot"><span>Taxes</span><span>Calculated at checkout</span></div>
+  <div class="tot"><span>${S.mode === "pickup" ? "Store pickup" : STRIPE() ? "Shipping" : "Shipping (estimate)"}</span><span>${S.mode === "pickup" ? "Free" : sc == null ? (STRIPE() ? "—" : "Enter ZIP") : sc ? money(sc) : "Free"}</span></div>
+  ${STRIPE() ? "" : `<div class="tot"><span>Taxes</span><span>Calculated at checkout</span></div>`}
   <div class="tot big"><span>Estimated total</span><span>${money(st + (sc || 0))}</span></div>`;
 }
 function renderDrawer() {
@@ -573,21 +585,27 @@ function pCheckout() {
       ${modeToggle()}
       ${conflictBlock()}
       ${S.mode === "pickup" ? `<div class="addr" style="border:0">${ic("store")}<div>Juntu African Market<span>${STORE.addr}, ${STORE.city}</span><span>Free. We’ll text and email you when your order is ready for pickup.</span></div></div>`
+      : STRIPE() ? rateBlock("co")
       : `<div class="fl">${field("a1", "Street address", "text", "address-line1", true)}${field("a2", "Apartment, suite, etc.", "text", "address-line2", true, true)}${field("city", "City", "text", "address-level2")}<div class="f"><label for="co-st">State</label><input id="co-st" name="st" maxlength="2" autocomplete="address-level1" value="${esc(co.d.st || "")}" required aria-describedby="e-st" style="text-transform:uppercase"><span class="err" id="e-st"></span></div>
       <div class="f w"><label for="co-zip">ZIP code</label><input id="co-zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="${esc(co.d.zip || S.zip)}" required aria-describedby="e-zip" data-act="cozip"><span class="err" id="e-zip"></span></div></div>
       ${rates() ? `<div class="rates" role="radiogroup" aria-label="Shipping options" style="margin-top:10px">${rates().map(x => `<label><input type="radio" name="rate-co" value="${x.id}" data-act="rate" ${S.rate === x.id ? "checked" : ""}><span>${x.name}<br><small class="note">${x.eta}</small></span><span class="rp">${money(x.cost)}</span></label>`).join("")}</div>${DEMO ? `<p class="note">Illustrative estimate — not a carrier quote.</p>` : ""}` : ""}`}
     </fieldset>
-    <button class="btn block" type="submit" ${conflicts().length ? "disabled" : ""}>Continue to payment</button></form>`;
+    <button class="btn block" type="submit" ${conflicts().length || (STRIPE() && S.mode === "ship" && !rates()) ? "disabled" : ""}>Continue to payment</button></form>`;
   } else {
     const d = co.d;
     body = `<div class="card-box" style="margin-top:0"><div style="display:flex;justify-content:space-between;gap:10px"><b>Contact</b><button class="link" type="button" data-act="co-back">Change</button></div><p style="margin:6px 0 0">${esc(d.first)} ${esc(d.last)} · ${esc(d.email)} · ${esc(d.phone)}</p></div>
-    <div class="card-box"><div style="display:flex;justify-content:space-between;gap:10px"><b>${S.mode === "pickup" ? "Store pickup" : "Ship to"}</b><button class="link" type="button" data-act="co-back">Change</button></div><p style="margin:6px 0 0">${S.mode === "pickup" ? `Juntu African Market, ${STORE.addr}, ${STORE.city}` : `${esc(d.a1)}${d.a2 ? ", " + esc(d.a2) : ""}, ${esc(d.city)}, ${esc((d.st || "").toUpperCase())} ${esc(d.zip)} · ${esc((rates() || []).find(x => x.id === S.rate)?.name || "")}`}</p></div>
-    <fieldset><legend>Payment</legend><div class="paybox">
+    <div class="card-box"><div style="display:flex;justify-content:space-between;gap:10px"><b>${S.mode === "pickup" ? "Store pickup" : "Ship to"}</b><button class="link" type="button" data-act="co-back">Change</button></div><p style="margin:6px 0 0">${S.mode === "pickup" ? `Juntu African Market, ${STORE.addr}, ${STORE.city}` : STRIPE() ? `${esc((rates() || []).find(x => x.id === S.rate)?.name || (rates() || [])[0]?.name || "")} · address entered on the payment page` : `${esc(d.a1)}${d.a2 ? ", " + esc(d.a2) : ""}, ${esc(d.city)}, ${esc((d.st || "").toUpperCase())} ${esc(d.zip)} · ${esc((rates() || []).find(x => x.id === S.rate)?.name || "")}`}</p></div>
+    ${STRIPE() ? `<fieldset><legend>Payment</legend><div class="paybox">
+      <label><input type="radio" name="pay" checked><span><b>Credit &amp; debit cards · Apple Pay · Google Pay</b><small>You’ll pay on Stripe’s secure checkout page. Juntu never sees your card number.</small></span></label>
+    </div></fieldset>
+    <p class="err" id="payerr" role="alert"></p>
+    <button class="btn block" type="button" data-act="pay">${ic("lock", 18)} Pay securely · ${money(subtotal() + (shipCost() || 0))}</button>
+    <p class="note" style="text-align:center">Secure payment by Stripe. A receipt is emailed to you.</p>` : `<fieldset><legend>Payment</legend><div class="paybox">
       <label><input type="radio" name="pay" checked><span><b>Simulated test payment</b><small>Demo only — no card details are collected and no money is charged.</small></span></label>
-      <label class="dis"><input type="radio" name="pay" disabled><span><b>Shop Pay · Apple Pay · Google Pay · Credit &amp; debit cards</b><small>Provided by Shopify’s secure checkout when the store goes live.</small></span></label>
+      <label class="dis"><input type="radio" name="pay" disabled><span><b>Credit &amp; debit cards · Apple Pay · Google Pay</b><small>Provided by Stripe’s secure checkout when payments are switched on.</small></span></label>
     </div></fieldset>
     <button class="btn block" type="button" data-act="place">Place test order · ${money(subtotal() + (shipCost() || 0))}</button>
-    <p class="note" style="text-align:center">Taxes are calculated by Shopify at checkout in the live store.</p>`;
+    <p class="note" style="text-align:center">Test order only — no card is charged.</p>`}`;
   }
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#cart">Cart</a>›<span>Checkout</span></nav><h1 class="ptitle">Checkout</h1>${steps}
   <div class="two"><div>${body}</div>${summaryBox()}</div></div>`;
@@ -600,6 +618,33 @@ function placeOrder() {
     to: S.mode === "ship" ? `${co.d.city}, ${(co.d.st || "").toUpperCase()} ${co.d.zip}` : "" };
   S.orders.unshift(o); S.cart = []; save(); co = { step: 1, d: co.d };
   location.hash = "order-" + n;
+}
+async function payWithStripe(btn) {
+  const er = $("#payerr"); if (er) er.textContent = "";
+  btn.disabled = true; const label = btn.innerHTML; btn.textContent = "Opening secure payment…";
+  try {
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: S.cart.map(l => ({ id: l.id, qty: l.qty })), mode: S.mode, rate: S.rate,
+        email: co.d.email, phone: co.d.phone, first: co.d.first, last: co.d.last }) });
+    const out = await r.json().catch(() => ({}));
+    if (r.ok && out.url) { location.href = out.url; return; }
+    if (out.error === "not_configured") { payOff = true; render(); toast("Card payments aren’t switched on yet — you can place a test order."); return; }
+    const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", shipping_not_configured: SHIP_CLOSED };
+    throw new Error(why[out.error] || "");
+  } catch (e) {
+    btn.disabled = false; btn.innerHTML = label;
+    if (er) er.innerHTML = `${esc(e.message || "We couldn’t open the payment page.")} If this keeps happening, call <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.`;
+  }
+}
+function pPaid() {
+  return `<div class="wrap"><div class="conf">
+    <div class="tick">${ic("check", 32, 2.4)}</div>
+    <h1 class="ptitle">Thank you for your order.</h1>
+    <p class="psub">Your payment went through and your receipt is on its way to your email. ${S.mode === "pickup" ? "We’ll text you when your order is ready — please wait for that message before coming to the store." : "We’ll email you tracking details once your package ships."}</p>
+    ${S.mode === "pickup" ? `<div class="card-box"><b>Pickup location</b><p style="margin:6px 0 0">Juntu African Market · ${STORE.addr}, ${STORE.city} · <a href="${STORE.map}" target="_blank" rel="noopener">Get directions</a></p></div>` : ""}
+    <p class="note">Questions about your order? Call <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</p>
+    <div class="btns"><a class="btn" href="#shop">Continue shopping</a></div>
+  </div></div>`;
 }
 function statusList(o) {
   const st = o.mode === "pickup" ? ["Order received", "Being prepared", "Ready for pickup", "Picked up"] : ["Order received", "Packed", "Shipped", "Delivered"];
@@ -713,6 +758,7 @@ function render() {
   else if (h.startsWith("p-")) { const p = byId(h.slice(2)); html = pProduct(h.slice(2)); if (p) title = `${p.name} | Juntu African Market`; }
   else if (h === "cart") { html = pCart(); title = "Cart | Juntu African Market"; }
   else if (h === "checkout") { html = pCheckout(); title = "Checkout | Juntu African Market"; }
+  else if (h.startsWith("order-success")) { S.cart = []; save(); html = pPaid(); title = "Thank you | Juntu African Market"; }
   else if (h.startsWith("order-")) { html = pOrder(h.slice(6)); title = "Order confirmation | Juntu African Market"; }
   else if (h === "account") html = pAccount();
   else if (h === "track") html = pTrack();
@@ -813,6 +859,7 @@ document.addEventListener("click", e => {
     case "testdata": co.d = { ...TEST, zip: S.mode === "ship" ? (S.zip || TEST.zip) : TEST.zip }; if (S.mode === "ship") { S.zip = co.d.zip; save(); } render(); break;
     case "co-back": co.step = 1; render(); break;
     case "place": placeOrder(); break;
+    case "pay": payWithStripe(t); break;
     case "reorder": { const o = S.orders.find(x => x.n === t.dataset.n); if (o) { o.items.forEach(i => byId(i.id) && setQty(i.id, qty(i.id) + i.qty)); toast("Added your previous order to the cart", "View cart", openCart); } break; }
     case "signin": modal(`<h2 id="mtitle">Customer accounts</h2><p>Sign-in opens when the store goes live on Shopify. Customers will receive a one-time code by email — no password to remember.</p><p>In this preview, your test orders are kept on this device so you can try <b>Buy again</b>.</p>`); break;
   }
@@ -838,7 +885,7 @@ document.addEventListener("submit", e => {
     e.preventDefault(); F.min = $("#pmin").value.replace(/[^\d.]/g, ""); F.max = $("#pmax").value.replace(/[^\d.]/g, ""); keepFilters();
   } else if (f.id === "coform") {
     e.preventDefault(); syncForm();
-    const d = co.d, need = ["email", "phone", "first", "last"].concat(S.mode === "ship" ? ["a1", "city", "st", "zip"] : []);
+    const d = co.d, need = ["email", "phone", "first", "last"].concat(S.mode === "ship" && !STRIPE() ? ["a1", "city", "st", "zip"] : []);
     let bad = null;
     $$(".err", f).forEach(x => { if (x.id?.startsWith("e-")) x.textContent = ""; });
     $$("input", f).forEach(i => i.removeAttribute("aria-invalid"));
@@ -852,7 +899,8 @@ document.addEventListener("submit", e => {
       if (!ok) { $("#e-" + k).textContent = msg[k]; $("#co-" + k).setAttribute("aria-invalid", "true"); bad = bad || k; }
     }
     if (bad) { $("#co-" + bad).focus(); return; }
-    if (S.mode === "ship") { S.zip = d.zip; save(); if (shipCost() == null) return; }
+    if (S.mode === "ship" && !STRIPE()) { S.zip = d.zip; save(); if (shipCost() == null) return; }
+    if (S.mode === "ship" && STRIPE() && !rates()) return;
     if (conflicts().length) return;
     co.step = 2; render(); window.scrollTo(0, 0);
   } else if (f.id === "trackform") {

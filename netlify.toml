@@ -1,6 +1,10 @@
 [build]
   publish = "."
 
+[functions]
+  directory = "netlify/functions"
+  included_files = ["config.js", "data.js"]
+
 # DEMO: remove this block at production launch
 [[headers]]
   for = "/*"

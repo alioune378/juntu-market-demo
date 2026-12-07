@@ -100,3 +100,19 @@ WhatsApp stays available for questions, but customers no longer need it to buy.
 
 ## 8. Testing done on the demo (all passed)
 Memphis pickup order with several items · out-of-state order with shipping estimate and express option · pickup-only item blocked when shipping is selected (switch-to-pickup and remove options) · search by alternative names and misspellings (degue, bouye, noflaye, millet granules, thiakri, baobob, sunqick, gari, maggie, foufou, oloyin) · quantity changes · cart persists after refresh · guest checkout with validation errors · remove and undo · 360 px phone with no sideways scrolling on every page · every internal link and route · no console errors.
+
+## Card payments (Stripe) — added Dec 2026
+Payments go to the owner's own Stripe account (Juntu Market LLC) and pay out to her bank.
+
+- Code: `netlify/functions/create-checkout.mjs` (served at `/api/checkout`). It re-reads every price
+  from `data.js` and every shipping rule from `config.js`, so prices can't be changed in the browser.
+- Secret key: Netlify → Site configuration → Environment variables → `STRIPE_SECRET_KEY`.
+  Sandbox key (`sk_test_…`) for testing with card 4242 4242 4242 4242; live key (`sk_live_…`) at launch.
+  Never commit the key or send it by chat/email. Redeploy after changing it.
+- Without the key the site keeps working with the simulated test order.
+- Shipping: `config.js` → `shipping.rates`. Empty = "Ship to me" checkout closed (pickup still works).
+  Example: `{ id: "ground", name: "FedEx Ground", amount: 15, freeOver: 150, minDays: 2, maxDays: 6 }`
+- Sales tax is not collected yet (owner to decide with her accountant; Stripe Tax can be switched on).
+- Order alerts: in Stripe, turn on email notifications for successful payments. Each payment shows
+  "Store pickup (Memphis)" or "Ship to customer", the customer's name, phone and items.
+- Before launch: confirm real prices in `data.js`, then set `demo: false` in `config.js`.
