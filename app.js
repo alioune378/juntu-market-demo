@@ -26,7 +26,8 @@ const PHOTOS = [
     alt: "Inside Juntu African Market: a long aisle with fully stocked shelves of rice sacks, grains, flours, beans, spreads, cooking oils and packaged African and Caribbean groceries on both sides of a checkered floor" }
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = n => "$" + (Math.round(n * 100) / 100).toFixed(2);
+const money = n => n == null ? "Price soon" : "$" + (Math.round(n * 100) / 100).toFixed(2);
+const priced = p => p && p.price > 0;
 
 /* ---------- icons ---------- */
 const I = {
@@ -111,7 +112,7 @@ function search(q) {
 
 /* ---------- cart ---------- */
 const qty = id => (S.cart.find(l => l.id === id) || {}).qty || 0;
-const lines = () => S.cart.map(l => ({ ...l, p: byId(l.id) })).filter(l => l.p);
+const lines = () => S.cart.map(l => ({ ...l, p: byId(l.id) })).filter(l => priced(l.p));
 const count = () => lines().reduce((a, l) => a + l.qty, 0);
 const subtotal = () => lines().reduce((a, l) => a + l.qty * l.p.price, 0);
 const weight = () => lines().reduce((a, l) => a + l.qty * (l.p.wt || 1), 0);
@@ -125,7 +126,7 @@ function setQty(id, n) {
   save(); refresh(id);
 }
 function add(id, n = 1, quiet) {
-  const p = byId(id); if (!p) return;
+  const p = byId(id); if (!priced(p)) { if (p) toast("Price coming soon. Call us to order this item."); return; }
   setQty(id, qty(id) + n);
   if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); return; }
   if (!quiet) { toast(`Added ${p.name} · ${count()} in cart`, "View cart", openCart); bump(); }
@@ -195,6 +196,7 @@ function openCart() {
 /* ---------- shared fragments ---------- */
 const chip = p => p.ship ? `<span class="fx">${ic("truck", 14, 2)}Ships · Pickup</span>` : `<span class="fx pk">${ic("store", 14, 2)}Pickup only</span>`;
 function addCtl(p, sm) {
+  if (!priced(p)) return `<a class="btn soon" href="tel:${STORE.tel1}">${ic("phone", 16, 2)} Call to order</a>`;
   const q = qty(p.id);
   if (!q) return `<button class="btn" type="button" data-act="add" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">${ic("bag", 16, 2)} Add</button>`;
   return `<div class="step${sm ? " sm" : ""}" role="group" aria-label="Quantity of ${esc(p.name)} in cart"><button type="button" data-act="dec" data-id="${p.id}" aria-label="Decrease quantity">−</button><output aria-live="polite">${q}<span class="sr"> in cart</span></output><button type="button" data-act="inc" data-id="${p.id}" aria-label="Increase quantity">+</button></div>`;
@@ -392,7 +394,7 @@ function fulfilSection() {
   </div></section>`;
 }
 function pHome() {
-  const s = sig();
+  const s = sig().slice(0, 5);
   const afr = AFR.map(byId).filter(Boolean);
   const car = inCat("caribbean");
   const pan = PAN.map(byId).filter(Boolean);
@@ -855,7 +857,7 @@ document.addEventListener("click", e => {
     case "zoom": { const r = t.getBoundingClientRect(); const img = t.querySelector("img"); img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; t.classList.toggle("z"); t.setAttribute("aria-label", t.classList.contains("z") ? "Zoom out" : "Zoom product photo"); break; }
     case "pq-": case "pq+": { const o = $("#pq"); o.textContent = Math.max(1, Math.min(99, +o.textContent + (a === "pq+" ? 1 : -1))); break; }
     case "add-n": add(id, +$("#pq").textContent); break;
-    case "buy-now": { const p = byId(id); setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; location.hash = "checkout"; break; }
+    case "buy-now": { const p = byId(id); if (!priced(p)) { toast("Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; location.hash = "checkout"; break; }
     case "testdata": co.d = { ...TEST, zip: S.mode === "ship" ? (S.zip || TEST.zip) : TEST.zip }; if (S.mode === "ship") { S.zip = co.d.zip; save(); } render(); break;
     case "co-back": co.step = 1; render(); break;
     case "place": placeOrder(); break;

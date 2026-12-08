@@ -17,8 +17,8 @@ window.JUNTU_CATS = [
 ];
 
 window.JUNTU_PRODUCTS = [
-  { id: "juntu-red-palm-oil", src: "juntu", img: "juntu-red-palm-oil", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups",
-    size: "", price: 24.99, wt: 8.6, ship: true, cats: ["juntu", "oils-seasonings", "african"],
+  { id: "juntu-red-palm-oil", src: "juntu", img: "juntu-red-palm-oil", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups · large jug",
+    size: "1 gallon", price: 24.99, wt: 8.6, ship: true, cats: ["juntu", "oils-seasonings", "african"],
     tags: ["palm oil", "red palm oil", "huile de palme", "zomi", "oil"],
     desc: "Pure red palm oil under the Juntu Market label. A cornerstone of West African cooking for stews, sauces and soups.",
     label: "Pack reads: “Palm Oil — Pure Red Palm Oil”, “From Africa to Your Table”." },
@@ -59,7 +59,7 @@ window.JUNTU_PRODUCTS = [
     label: "Pack reads: “Super Sea Moss — Bitter”, “Dietary Supplement”, 16 FL OZ (473 mL)." },
 
   /* ----- Additional West African staples (photos from the Africa Supermarket asset pack) ----- */
-  { id: "tropiway-cocoyam-fufu", src: "list", file: "01_tropiway_cocoyam_fufu_flour.webp", brand: "Tropiway", name: "Tropiway Cocoyam Fufu Flour", size: "",
+  { id: "tropiway-cocoyam-fufu", src: "juntu", img: "tropiway-cocoyam-fufu", brand: "Tropiway", name: "Tropiway Cocoyam Fufu", size: "680 g (24 oz)",
     price: 7.99, wt: 1.8, ship: true, cats: ["rice-grains", "african"], tags: ["fufu", "foufou", "cocoyam", "fufu flour", "tropiway"],
     desc: "Tropiway cocoyam fufu flour. Stir into hot water for smooth fufu to serve with light soup, groundnut soup or okra." },
   { id: "tropical-sun-fragrant-rice", src: "list", file: "08_tropical_sun_fragrant_rice.webp", brand: "Tropical Sun", name: "Tropical Sun Fragrant Rice", size: "",
@@ -91,5 +91,35 @@ window.JUNTU_PRODUCTS = [
     desc: "Bird’s original custard powder, often served with akara or as a breakfast pudding." },
   { id: "milo-tin-1-5kg", src: "list", file: "11_nestle_milo_tin_1_5kg.webp", brand: "Nestlé", name: "Milo Chocolate Malt Drink, Tin", size: "1.5 kg",
     price: 32.99, wt: 3.8, ship: true, cats: ["drinks", "african"], tags: ["milo", "malt drink", "chocolate drink", "nestle", "cocoa"],
-    desc: "Family-size tin of Nestlé Milo chocolate malt drink powder, 1.5 kg." }
+    desc: "Family-size tin of Nestlé Milo chocolate malt drink powder, 1.5 kg." },
+  /* Added Dec 7 2026 from store photos. price: null = "Price coming soon" (not purchasable) until the owner's price sheet. wt = provisional shipping weight (lb). */
+  { id: "juntu-red-palm-oil-half-gallon", src: "juntu", img: "juntu-red-palm-oil-half-gallon", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups · smaller jug",
+    size: "½ gallon", price: null, wt: 4.6, ship: true, cats: ["oils-seasonings", "african"],
+    tags: ["palm oil", "red palm oil", "huile de palme", "zomi", "oil", "half gallon"],
+    desc: "Pure red palm oil under the Juntu Market label, in the smaller jug. For stews, soups and traditional cooking.",
+    label: "Label reads: “Palm Oil — Pure Red Palm Oil”, “100% Natural”, “No Additives”, “From Africa to Your Table”." },
+  { id: "tropiway-plantain-fufu", src: "juntu", img: "tropiway-plantain-fufu", brand: "Tropiway", name: "Tropiway Instant Plantain Fufu", size: "680 g (24 oz)",
+    price: null, wt: 1.8, ship: true, cats: ["rice-grains", "african"], tags: ["fufu", "foufou", "plantain", "plantain fufu", "tropiway"],
+    desc: "Tropiway instant plantain fufu, 680 g box. The box is marked gluten free and vegan." },
+  { id: "ziyad-beef-luncheon-loaf", src: "juntu", img: "ziyad-beef-luncheon-loaf", brand: "Ziyad", name: "Ziyad Premium Beef Luncheon Loaf", size: "12 oz (340 g)",
+    price: null, wt: 0.9, ship: true, cats: ["pantry"], tags: ["luncheon", "luncheon meat", "beef", "halal", "ziyad", "canned meat"],
+    desc: "Ziyad premium beef luncheon loaf, 12 oz can. The can carries a halal mark; product of USA." },
+  { id: "exeter-corned-beef", src: "juntu", img: "exeter-corned-beef", brand: "Exeter", name: "Exeter Corned Beef", size: "12 oz (340 g)",
+    price: null, wt: 0.9, ship: true, cats: ["pantry", "caribbean"], tags: ["corned beef", "exeter", "beef", "halal", "canned meat"],
+    desc: "The original Exeter corned beef, 12 oz can. Product of Brazil; the can carries a halal mark." },
+  { id: "zwan-chicken-luncheon-loaf", src: "juntu", img: "zwan-chicken-luncheon-loaf", brand: "Zwan", name: "Zwan Chicken Luncheon Loaf", size: "12 oz (340 g)",
+    price: null, wt: 0.9, ship: true, cats: ["pantry"], tags: ["zwan", "luncheon", "luncheon meat", "chicken", "halal", "canned meat"],
+    desc: "Zwan chicken luncheon loaf, 12 oz can. The can is marked halal." },
+  { id: "zwan-chicken-beef-luncheon-loaf", src: "juntu", img: "zwan-chicken-beef-luncheon-loaf", brand: "Zwan", name: "Zwan Chicken & Beef Luncheon Loaf", size: "12 oz (340 g)",
+    price: null, wt: 0.9, ship: true, cats: ["pantry"], tags: ["zwan", "luncheon", "luncheon meat", "chicken", "beef", "halal", "canned meat"],
+    desc: "Zwan chicken and beef luncheon loaf, 12 oz can. The can is marked halal." },
+  { id: "belma-sardines", src: "juntu", img: "belma-sardines", brand: "Belma", name: "Belma Sardines in Vegetable Oil", size: "4.4 oz (125 g)",
+    price: null, wt: 0.4, ship: true, cats: ["pantry", "african"], tags: ["belma", "sardines", "sardine", "fish tin", "tinned fish", "sardines à l'huile"],
+    desc: "Belma sardines in vegetable oil, 125 g tin. Product of Morocco." },
+  { id: "safi-sardines", src: "juntu", img: "safi-sardines", brand: "Safi", name: "Safi Sardines in Sunflower Oil", size: "4.4 oz (125 g)",
+    price: null, wt: 0.4, ship: true, cats: ["pantry", "african"], tags: ["safi", "sardines", "sardine", "fish tin", "tinned fish", "tournesol"],
+    desc: "Safi Moroccan sardines in sunflower oil, 125 g tin." },
+  { id: "hot-safi-sardines", src: "juntu", img: "hot-safi-sardines", brand: "Safi", name: "Hot Safi Sardines in Spicy Sunflower Oil", size: "4.4 oz (125 g)",
+    price: null, wt: 0.4, ship: true, cats: ["pantry", "african"], tags: ["safi", "hot safi", "spicy sardines", "sardines", "pimentée", "tinned fish"],
+    desc: "Hot Safi Moroccan sardines in spicy sunflower oil, 125 g tin." },
 ];

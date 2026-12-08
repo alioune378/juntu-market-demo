@@ -1001,3 +1001,6 @@ h1,h2,h3{letter-spacing:-.01em}
   .bnav .on::before{background:var(--y);border-radius:0;left:20%;right:20%;height:4px}
   .bnav .cnt,.cnt{border-radius:0}
 }
+.btn.soon{background:#fff;color:var(--ink);border-style:dashed}
+.btn.soon:hover{background:var(--y);border-style:solid}
+.price:empty{display:none}
