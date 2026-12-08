@@ -17,7 +17,7 @@ window.JUNTU_CATS = [
 ];
 
 window.JUNTU_PRODUCTS = [
-  { id: "juntu-red-palm-oil", src: "juntu", img: "juntu-red-palm-oil", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups",
+  { id: "juntu-red-palm-oil", src: "juntu", img: "juntu-red-palm-oil-gallon", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups",
     size: "1 gallon", price: 25.00, wt: 8.6, ship: true, cats: ["juntu", "oils-seasonings", "african"],
     tags: ["palm oil", "red palm oil", "huile de palme", "zomi", "oil"],
     desc: "Pure red palm oil under the Juntu Market label. A cornerstone of West African cooking for stews, sauces and soups.",
