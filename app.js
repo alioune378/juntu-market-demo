@@ -27,7 +27,8 @@ const PHOTOS = [
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => n == null ? "Price soon" : "$" + (Math.round(n * 100) / 100).toFixed(2);
-const priced = p => p && p.price > 0;
+const priced = p => p && p.price > 0 && p.stock !== 0;
+const soldOut = p => p && p.price > 0 && p.stock === 0;
 
 /* ---------- icons ---------- */
 const I = {
@@ -57,8 +58,10 @@ let F = { brands: [], min: "", max: "", sort: "featured" };
 let co = { step: 1, d: {} };
 
 /* ---------- catalog visibility ---------- */
-const imgS = p => p.src === "juntu" ? `assets/products/${p.img}-480.webp` : `assets/products/list/${p.file}`;
-const imgL = p => p.src === "juntu" ? `assets/products/${p.img}-900.webp` : `assets/products/list/${p.file}`;
+/* src "juntu": assets/products/<img>-<size>.webp · src "cat" (catalog.js, added via tools/catalog.py): assets/products/<dir>/<img>-<size>.webp · src "list": asset pack */
+const ipath = (p, w) => p.src === "cat" ? `assets/products/${p.dir}/${p.img}-${w}.webp` : `assets/products/${p.img}-${w}.webp`;
+const imgS = p => p.src === "list" ? `assets/products/list/${p.file}` : ipath(p, 480);
+const imgL = p => p.src === "list" ? `assets/products/list/${p.file}` : ipath(p, 900);
 const okList = new Set();
 let P = [];
 const rebuild = () => { P = ALL.slice(); };
@@ -126,7 +129,7 @@ function setQty(id, n) {
   save(); refresh(id);
 }
 function add(id, n = 1, quiet) {
-  const p = byId(id); if (!priced(p)) { if (p) toast("Price coming soon. Call us to order this item."); return; }
+  const p = byId(id); if (!priced(p)) { if (p) toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : "Price coming soon. Call us to order this item."); return; }
   setQty(id, qty(id) + n);
   if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); return; }
   if (!quiet) { toast(`Added ${p.name} · ${count()} in cart`, "View cart", openCart); bump(); }
@@ -196,6 +199,7 @@ function openCart() {
 /* ---------- shared fragments ---------- */
 const chip = p => p.ship ? `<span class="fx">${ic("truck", 14, 2)}Ships · Pickup</span>` : `<span class="fx pk">${ic("store", 14, 2)}Pickup only</span>`;
 function addCtl(p, sm) {
+  if (soldOut(p)) return `<span class="btn soon" aria-disabled="true">Sold out</span>`;
   if (!priced(p)) return `<a class="btn soon" href="tel:${STORE.tel1}">${ic("phone", 16, 2)} Call to order</a>`;
   const q = qty(p.id);
   if (!q) return `<button class="btn" type="button" data-act="add" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">${ic("bag", 16, 2)} Add</button>`;
@@ -377,7 +381,7 @@ const trust = () => `<ul class="trust" aria-label="Why shop with Juntu">
   <li>${ic("phone", 20)}<span><b>Talk to the store</b><a href="tel:${STORE.tel1}">${STORE.tel1d}</a></span></li>
 </ul>`;
 const sigCard = p => `<article class="scard">
-  <a class="sc-im" href="#p-${p.id}" tabindex="-1" aria-hidden="true"><img src="assets/products/${p.img}-480.webp" alt="" width="480" height="480" loading="lazy"></a>
+  <a class="sc-im" href="#p-${p.id}" tabindex="-1" aria-hidden="true"><img src="${imgS(p)}" alt="" width="480" height="480" loading="lazy"></a>
   <div class="sc-bd"><span class="sc-k">Juntu Signature${p.size ? " · " + esc(p.size) : ""}</span>
   <h3><a href="#p-${p.id}">${esc(p.name.replace(/^Juntu /, ""))}</a></h3>
   ${p.aka ? `<span class="sc-aka">${esc(p.aka)}</span>` : ""}
@@ -532,7 +536,7 @@ function pProduct(id) {
   return `<div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#${c0 === "juntu" ? "juntu-collection" : "shop-" + c0}">${esc(catName(c0))}</a>›<span aria-current="page">${esc(p.name)}</span></nav>
   <div class="pdp">
-    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img src="${imgL(p)}"${p.hi ? ` data-zoom="assets/products/${p.img}-1600.webp"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button></div>
+    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button></div>
     <div class="pinfo"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
       ${p.size ? `<div class="sz">${esc(p.size)}</div>` : `<div class="sz">Size: see package</div>`}
       <div class="price">${money(p.price)}</div>${DEMO ? `<p class="pnote">Preview price — to be confirmed by the store</p>` : `<div style="height:14px"></div>`}
@@ -857,7 +861,7 @@ document.addEventListener("click", e => {
     case "zoom": { const r = t.getBoundingClientRect(); const img = t.querySelector("img"); if (img.dataset.zoom && !img.dataset.zoomed) { img.src = img.dataset.zoom; img.dataset.zoomed = "1"; } img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; t.classList.toggle("z"); t.setAttribute("aria-label", t.classList.contains("z") ? "Zoom out" : "Zoom product photo"); break; }
     case "pq-": case "pq+": { const o = $("#pq"); o.textContent = Math.max(1, Math.min(99, +o.textContent + (a === "pq+" ? 1 : -1))); break; }
     case "add-n": add(id, +$("#pq").textContent); break;
-    case "buy-now": { const p = byId(id); if (!priced(p)) { toast("Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; location.hash = "checkout"; break; }
+    case "buy-now": { const p = byId(id); if (!priced(p)) { toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : "Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; location.hash = "checkout"; break; }
     case "testdata": co.d = { ...TEST, zip: S.mode === "ship" ? (S.zip || TEST.zip) : TEST.zip }; if (S.mode === "ship") { S.zip = co.d.zip; save(); } render(); break;
     case "co-back": co.step = 1; render(); break;
     case "place": placeOrder(); break;

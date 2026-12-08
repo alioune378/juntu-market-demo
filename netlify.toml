@@ -3,7 +3,7 @@
 
 [functions]
   directory = "netlify/functions"
-  included_files = ["config.js", "data.js"]
+  included_files = ["config.js", "data.js", "catalog.js"]
 
 # DEMO: remove this block at production launch
 [[headers]]
@@ -29,3 +29,22 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Owner-only product check page: never indexed, even after launch
+[[headers]]
+  for = "/owner-review.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Catalog source files and tools are not part of the public site
+[[redirects]]
+  from = "/tools/*"
+  to = "/index.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/catalog/*"
+  to = "/index.html"
+  status = 404
+  force = true

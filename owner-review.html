@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<title>Product check | Juntu Market (owner only)</title>
+<style>
+@font-face { font-family: "Archivo Black"; src: url(assets/fonts/ArchivoBlack.woff) format("woff"); font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(assets/fonts/DMSans-var.woff) format("woff"); font-weight: 100 1000; font-display: swap; }
+:root { --ink: #141414; --r: #C8292F; --y: #F5BE1E; --g: #087C36; --bg: #fff; --mute: #555; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.45 "DM Sans", system-ui, sans-serif; color: var(--ink); background: #f3f1ec; }
+header { background: var(--ink); color: #fff; padding: 18px 16px 14px; position: sticky; top: 0; z-index: 5; }
+header h1 { font: 22px/1.1 "Archivo Black", sans-serif; margin: 0 0 6px; }
+.bar { height: 10px; background: #333; border: 2px solid #fff; }
+.bar i { display: block; height: 100%; background: var(--y); width: 0; transition: width .2s; }
+.count { font-size: 14px; margin-top: 6px; }
+main { max-width: 640px; margin: 0 auto; padding: 14px 12px 120px; }
+.help { background: var(--y); border: 2px solid var(--ink); padding: 14px; margin-bottom: 14px; }
+.help b { display: block; font: 18px "Archivo Black", sans-serif; margin-bottom: 6px; }
+.help ol { margin: 0; padding-left: 20px; }
+.tabs { display: flex; gap: 6px; margin: 0 0 12px; }
+.tabs button { flex: 1; font: 700 15px "DM Sans"; padding: 10px 4px; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+.tabs button[aria-pressed=true] { background: var(--ink); color: #fff; }
+h2 { font: 16px "Archivo Black", sans-serif; margin: 22px 0 8px; text-transform: uppercase; }
+.it { background: #fff; border: 2px solid var(--ink); padding: 12px; margin-bottom: 10px; }
+.it.yes { border-color: var(--g); box-shadow: inset 6px 0 0 var(--g); }
+.it.no { opacity: .6; }
+.nm { font-weight: 800; font-size: 18px; }
+.hint { color: var(--mute); font-size: 14px; }
+.yn { display: flex; gap: 8px; margin-top: 10px; }
+.yn button { flex: 1; min-height: 48px; font: 800 16px "DM Sans"; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+.yn .y[aria-pressed=true] { background: var(--g); border-color: var(--g); color: #fff; }
+.yn .n[aria-pressed=true] { background: var(--r); border-color: var(--r); color: #fff; }
+.f { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.it.yes .f { display: grid; }
+label { font-size: 14px; font-weight: 700; display: block; }
+input { width: 100%; font: 17px "DM Sans"; padding: 10px; border: 2px solid var(--ink); margin-top: 4px; background: #fff; }
+.full { grid-column: 1 / -1; }
+.send { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 3px solid var(--ink); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; }
+.send button { max-width: 320px; flex: 1; min-height: 52px; font: 16px "Archivo Black", sans-serif; border: 2px solid var(--ink); background: var(--r); color: #fff; }
+.send button.alt { background: #fff; color: var(--ink); font: 800 15px "DM Sans"; }
+.add { background: #fff; border: 2px dashed var(--ink); padding: 12px; margin-top: 24px; }
+.add button { margin-top: 10px; min-height: 46px; width: 100%; font: 800 16px "DM Sans"; background: var(--ink); color: #fff; border: 0; }
+.empty { text-align: center; padding: 30px 10px; color: var(--mute); }
+footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 30px; }
+#toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; font-weight: 700; display: none; z-index: 9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Do you sell these?</h1>
+  <div class="bar" aria-hidden="true"><i id="pg"></i></div>
+  <div class="count" id="ct" aria-live="polite"></div>
+</header>
+<main>
+  <div class="help">
+    <b>Jamila, this page is just for you.</b>
+    <ol>
+      <li>Tap <strong>YES</strong> if you sell it. Tap <strong>NO</strong> if you don't.</li>
+      <li>For YES, write the brand, the size on the package, your price and how many you have.</li>
+      <li>Skip anything you are not sure about. Your answers save on this phone.</li>
+      <li>When you finish, tap <strong>Send my answers</strong>.</li>
+    </ol>
+    <p style="margin:8px 0 0">Nothing here shows on the website until you say yes and we add a good photo.</p>
+  </div>
+  <div class="tabs" role="group" aria-label="Show">
+    <button data-v="todo" aria-pressed="true">To answer</button>
+    <button data-v="yes" aria-pressed="false">Yes</button>
+    <button data-v="no" aria-pressed="false">No</button>
+  </div>
+  <div id="list"></div>
+  <div class="add">
+    <strong>You sell something not on this list?</strong>
+    <div class="f" style="display:grid">
+      <label class="full">Product name<input id="nn" autocomplete="off"></label>
+      <label>Brand<input id="nb" autocomplete="off"></label>
+      <label>Size<input id="ns" placeholder="e.g. 2 lb" autocomplete="off"></label>
+      <label>Price $<input id="np" inputmode="decimal" autocomplete="off"></label>
+      <label>How many?<input id="nq" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <button id="addb" type="button">Add it</button>
+  </div>
+  <footer>Juntu Market · product check · made by Dalal Technologies</footer>
+</main>
+<div class="send">
+  <button type="button" id="send">Send my answers</button>
+  <button type="button" id="dl" class="alt">Save file</button>
+</div>
+<div id="toast" role="status"></div>
+<script src="staged.js?v=20261207-3"></script>
+<script>
+(() => {
+  const KEY = "juntu_owner_review_v1";
+  const items = (window.JUNTU_STAGED || []).slice();
+  let A = {}; try { A = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  let view = "todo";
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} };
+  const all = () => items.concat(Object.keys(A).filter(k => k.startsWith("NEW-")).map(k => ({ sku: k, name: A[k].name, category: "Added by you" })));
+  const toast = t => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2200); };
+  function head() {
+    const n = items.length, done = items.filter(i => A[i.sku] && A[i.sku].sells).length, y = all().filter(i => A[i.sku] && A[i.sku].sells === "yes").length;
+    document.getElementById("pg").style.width = (n ? done / n * 100 : 0) + "%";
+    document.getElementById("ct").textContent = `${done} of ${n} answered · ${y} yes`;
+  }
+  function card(i) {
+    const a = A[i.sku] || {}, s = a.sells || "";
+    const v = k => esc(a[k] ?? (k === "brand" ? i.brand : k === "size" ? i.size : "") ?? "");
+    return `<div class="it ${s}" data-sku="${esc(i.sku)}">
+      <div class="nm">${esc(i.name)}</div>
+      ${i.brand ? `<div class="hint">Brand we saw: ${esc(i.brand)}</div>` : ""}
+      <div class="yn"><button class="y" type="button" data-s="yes" aria-pressed="${s === "yes"}">YES, I sell it</button><button class="n" type="button" data-s="no" aria-pressed="${s === "no"}">NO</button></div>
+      <div class="f">
+        <label>Brand<input data-k="brand" value="${v("brand")}" autocomplete="off"></label>
+        <label>Size<input data-k="size" value="${v("size")}" placeholder="e.g. 2 lb, 400 g" autocomplete="off"></label>
+        <label>Price $<input data-k="price" value="${v("price")}" inputmode="decimal" autocomplete="off"></label>
+        <label>How many?<input data-k="stock" value="${v("stock")}" inputmode="numeric" autocomplete="off"></label>
+        <label class="full">Note (optional)<input data-k="note" value="${v("note")}" autocomplete="off"></label>
+      </div></div>`;
+  }
+  function draw() {
+    const list = all().filter(i => { const s = (A[i.sku] || {}).sells; return view === "todo" ? !s : s === view; });
+    const groups = {};
+    list.forEach(i => (groups[i.category] = groups[i.category] || []).push(i));
+    document.getElementById("list").innerHTML = list.length
+      ? Object.keys(groups).map(g => `<h2>${esc(g)}</h2>` + groups[g].map(card).join("")).join("")
+      : `<p class="empty">${view === "todo" ? "All done. Tap Send my answers." : "Nothing here yet."}</p>`;
+    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
+    head();
+  }
+  document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; draw(); scrollTo(0, 0); } });
+  document.getElementById("list").addEventListener("click", e => {
+    const b = e.target.closest(".yn button"); if (!b) return;
+    const el = b.closest(".it"), sku = el.dataset.sku, a = A[sku] = A[sku] || {};
+    a.sells = a.sells === b.dataset.s ? "" : b.dataset.s; store();
+    el.className = "it " + a.sells;
+    el.querySelectorAll(".yn button").forEach(x => x.setAttribute("aria-pressed", x.dataset.s === a.sells));
+    head();
+    if (a.sells === "yes") el.querySelector("input").focus();
+  });
+  document.getElementById("list").addEventListener("input", e => {
+    const inp = e.target.closest("input[data-k]"); if (!inp) return;
+    const sku = inp.closest(".it").dataset.sku; (A[sku] = A[sku] || {})[inp.dataset.k] = inp.value.trim(); store();
+  });
+  document.getElementById("addb").addEventListener("click", () => {
+    const g = id => document.getElementById(id).value.trim(), name = g("nn");
+    if (!name) { toast("Write the product name first"); return; }
+    A["NEW-" + Date.now()] = { sells: "yes", name, brand: g("nb"), size: g("ns"), price: g("np"), stock: g("nq") }; store();
+    ["nn", "nb", "ns", "np", "nq"].forEach(id => document.getElementById(id).value = "");
+    toast("Added"); draw();
+  });
+  const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : String(s ?? "");
+  function csv() {
+    const rows = [["sku", "name", "sells", "brand", "size", "price", "stock", "note"]];
+    all().forEach(i => { const a = A[i.sku]; if (a && a.sells) rows.push([i.sku, i.name, a.sells, a.brand || "", a.size || "", (a.price || "").replace(/^\$/, ""), a.stock || "", a.note || ""]); });
+    return rows.map(r => r.map(q).join(",")).join("\n") + "\n";
+  }
+  function text() {
+    const yes = [], no = [];
+    all().forEach(i => { const a = A[i.sku]; if (!a) return; if (a.sells === "yes") yes.push(`${i.sku} ${i.name}: ${[a.brand, a.size, a.price && "$" + a.price.replace(/^\$/, ""), a.stock && a.stock + " in store"].filter(Boolean).join(", ")}`); if (a.sells === "no") no.push(i.sku); });
+    return `Juntu product check\n\nYES (${yes.length}):\n${yes.join("\n")}\n\nNO (${no.length}): ${no.join(", ")}`;
+  }
+  const fname = () => `juntu-owner-answers-${new Date().toISOString().slice(0, 10)}.csv`;
+  function download() {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv()], { type: "text/csv" })); a.download = fname(); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  document.getElementById("dl").addEventListener("click", download);
+  document.getElementById("send").addEventListener("click", async () => {
+    if (!all().some(i => A[i.sku] && A[i.sku].sells)) { toast("Answer at least one product first"); return; }
+    const file = new File([csv()], fname(), { type: "text/csv" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Juntu product check", text: "My answers" }); return; }
+      if (navigator.share) { await navigator.share({ title: "Juntu product check", text: text() }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    location.href = "https://wa.me/?text=" + encodeURIComponent(text());
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+# Juntu Market catalog system
+
+Built by Dalal Technologies so the store can grow from 28 products to 500+ without rebuilding the site.
+
+## One master list
+`catalog/products.csv` is the master list. Each row is one product, keyed by **SKU** (`JM-001` …). The **UPC/EAN** goes in `upc` once it is scanned from the pack, and must be unique. The SKU never changes, even if the name, size or brand does.
+
+| status | meaning | on the website? |
+|---|---|---|
+| `legacy` | one of the original 28, hand-written in `data.js` (row kept for SKU, UPC and image records) | yes |
+| `staged` | suggested product, not confirmed by Jamila | **no** |
+| `ready` | Jamila said YES and gave size, price and stock; still needs an authorized image | **no** |
+| `live` | published by `promote` after every check passed | yes |
+| `not-carried` | Jamila said NO (kept so it isn't suggested again) | no |
+
+The site reads two generated files, never the CSV:
+- `catalog.js`: live added products. The storefront and the checkout function both load it, so prices are always re-read on the server.
+- `staged.js`: the hidden list for the owner check page only. The storefront and checkout never load it, so a staged product cannot be seen or bought.
+
+## Owner workflow (Jamila)
+1. Send her the link `https://<site>/owner-review.html`. It isn't linked from the site, and it's noindex.
+2. She taps YES or NO on each product. For YES she writes the brand, size, price and how many she has. Answers save on her phone as she goes.
+3. She taps **Send my answers**, which shares a CSV file through WhatsApp, text or email. **Save file** downloads the same file.
+4. We run `python3 tools/catalog.py answers juntu-owner-answers-YYYY-MM-DD.csv`.
+   - YES rows become `ready` (still hidden).
+   - NO rows become `not-carried`.
+   - Products she added herself get new SKUs.
+   - Live and legacy products are never changed from the form.
+
+## Publishing (developer)
+1. Put the image in its category folder as `assets/products/<folder>/<name>-480.webp`, `-900.webp` and `-1600.webp`. Use a square canvas, with the product centred and not stretched, and never edit the packaging.
+2. In the CSV, fill in `img`, `img_kind`, `img_source_url` and `img_permission` (who allowed it and when), plus `wt` (shipping weight) and `site_id`.
+3. Run `python3 tools/catalog.py promote JM-0xx …`. It **refuses** any row that is missing any of these:
+   - the owner's confirmation;
+   - a price above 0;
+   - the size;
+   - the stock;
+   - all three image files;
+   - the source URL;
+   - a recorded permission.
+4. Commit and push. Netlify deploys automatically.
+
+`python3 tools/catalog.py report` lists what each ready product is still missing.
+
+A stock of `0` shows the product as "Sold out", and the checkout function rejects it.
+
+## Image folders
+`pasta`, `spreads`, `grains`, `traditional`, `beans-nuts`, `seasonings`, `canned`, `breakfast`, `oils-flours`, `drinks-snacks`, `private-label`, `owner-added`
+
+The original 28 images stay where they are.
+
+## Image sourcing rules
+- **Commercial brands** (Maggi, Nido, Peak, Tropiway, Safi, Ziyad, Exeter…): use the product image supplied by the manufacturer or by the distributor Jamila buys from. Match it to the exact pack by size and UPC. Get a written OK (an email is fine) and record it in `img_permission`.
+- **Retailer pages** (Walmart, Kroger, H-E-B, other African grocers) are **not** permission. Never use their images.
+- **Juntu label, bulk items in Juntu bags, or when no authorized image exists**: use the owner's photo. Only remove the background. Never regenerate, retouch the label or invent details.
+- Never invent a price, size, stock level or packaging.
+
+See `docs/catalog-image-sources.csv` for the image route for every product.
+
+## Known gaps (Dec 2026)
+- 11 live images come from retailer listings in the original asset pack. Their permission is **not obtained**, and they should be replaced before launch. They are marked REPLACE in the sources sheet.
+- UPCs recorded so far: Safi 6111070000174 and Hot Safi 6111070000198. Hot Safi should be confirmed by scanning the tin.
+- 94 products are staged and waiting for Jamila's answers.

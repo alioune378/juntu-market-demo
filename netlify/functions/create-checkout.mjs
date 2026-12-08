@@ -23,6 +23,7 @@ function site() {
   vm.createContext(sandbox);
   vm.runInContext(loadSiteFile("config.js"), sandbox);
   vm.runInContext(loadSiteFile("data.js"), sandbox);
+  vm.runInContext(loadSiteFile("catalog.js"), sandbox); // live products added through tools/catalog.py
   const products = new Map((sandbox.window.JUNTU_PRODUCTS || []).map(p => [p.id, p]));
   SITE = { cfg: sandbox.window.JUNTU_CONFIG || {}, products };
   return SITE;
@@ -50,7 +51,7 @@ export default async (req) => {
   for (const it of items) {
     const p = products.get(String(it?.id || ""));
     const q = Math.floor(Number(it?.qty));
-    if (!p || !(q >= 1 && q <= 99) || !(p.price > 0)) return json(400, { error: "invalid_item", id: it?.id });
+    if (!p || !(q >= 1 && q <= 99) || !(p.price > 0) || p.stock === 0) return json(400, { error: "invalid_item", id: it?.id });
     if (mode === "ship" && !p.ship) return json(400, { error: "pickup_only_item", id: p.id });
     lines.push({ p, q });
     subtotal += cents(p.price) * q;
