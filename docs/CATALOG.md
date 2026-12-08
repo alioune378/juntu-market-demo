@@ -61,3 +61,10 @@ See `docs/catalog-image-sources.csv` for the image route for every product.
 - 11 live images come from retailer listings in the original asset pack. Their permission is **not obtained**, and they should be replaced before launch. They are marked REPLACE in the sources sheet.
 - UPCs recorded so far: Safi 6111070000174 and Hot Safi 6111070000198. Hot Safi should be confirmed by scanning the tin.
 - 96 products are staged and waiting for Jamila's answers.
+
+## Image quality standard (Dec 7 2026)
+- All product images sit on pure white square canvases. Card tiles are white too (`--img:#FFFFFF`). Images use `object-fit: contain` and are never stretched.
+- Re-processed images keep their filenames and are cache-busted with `IMGV` in `app.js`. Bump it whenever images change in place.
+- **Commercial brands**: use clean manufacturer or authorized distributor shots that match the exact flavor, size and selling unit. Never use damaged cartons, tilted cans or AI-made versions.
+- **Juntu Signature**: enhanced photos may fix wrinkles, light and perspective. They must keep the label, colour, texture and quantity, and Jamila must approve them before they are switched on.
+- `docs/image-register.csv` records the source, permission or approval, quality and next action for every live image.

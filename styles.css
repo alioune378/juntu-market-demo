@@ -3,7 +3,7 @@
    PICTURE: a sunlit top-down spread of grains, beans, spices and plantain with genuine Juntu packs set in front of it.
    COLOUR and TYPE: 80% white, Juntu green #087C36 for actions and the flagship band, yellow #F3B72C / red #C93632 as logo-ring accents; Manrope.
    LAYOUT: compact header, photo hero, round department tiles, then a different composition per section — rail, banner, feature + grid, list, info columns. */
-:root{--deep:#0B3F25;--cream:#FBF6EA;--cream-d:#F3EAD3;--gold:#B8913F;--gold-l:#D9BC74;--hdr:120px;--g:#087C36;--g-d:#06612a;--g-l:#e9f3ec;--y:#F3B72C;--y-l:#fdf4dc;--r:#C93632;--ink:#20251F;--mut:#4f574f;--soft:#f6f6f4;--img:#f5f5f3;--line:#e6e8e4;--rad:6px;--sh:0 1px 2px rgba(32,37,31,.06),0 8px 24px rgba(32,37,31,.08);color-scheme:light}
+:root{--deep:#0B3F25;--cream:#FBF6EA;--cream-d:#F3EAD3;--gold:#B8913F;--gold-l:#D9BC74;--hdr:120px;--g:#087C36;--g-d:#06612a;--g-l:#e9f3ec;--y:#F3B72C;--y-l:#fdf4dc;--r:#C93632;--ink:#20251F;--mut:#4f574f;--soft:#f6f6f4;--img:#FFFFFF;--line:#e6e8e4;--rad:6px;--sh:0 1px 2px rgba(32,37,31,.06),0 8px 24px rgba(32,37,31,.08);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:calc(var(--hdr) + 12px);-webkit-text-size-adjust:100%}
 html.lock{overflow:hidden}
@@ -836,7 +836,7 @@ legend{font-weight:800;padding:0 6px;font-size:15.5px}
 @font-face{font-family:"Archivo Black";src:url(assets/fonts/ArchivoBlack.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(assets/fonts/DMSans-var.woff) format("woff");font-weight:100 1000;font-display:swap}
 :root{--ink:#141414;--mut:#4a4a46;--g:#087C36;--g-d:#056229;--g-l:#E3F2E8;--y:#F5BE1E;--y-l:#FFF3C4;--r:#C8292F;--r-d:#A61F24;
-  --deep:#141414;--cream:#fff;--cream-d:#141414;--gold:#F5BE1E;--gold-l:#F5BE1E;--soft:#F2F2EF;--img:#F4F4F1;--line:#141414;--line-s:#D9D9D3;
+  --deep:#141414;--cream:#fff;--cream-d:#141414;--gold:#F5BE1E;--gold-l:#F5BE1E;--soft:#F2F2EF;--img:#FFFFFF;--line:#141414;--line-s:#D9D9D3;
   --rad:0px;--sh:none;--head:"Archivo Black","Arial Black",Impact,sans-serif}
 body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;color:var(--ink)}
 h1,h2,h3{letter-spacing:-.01em}

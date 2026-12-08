@@ -30,7 +30,7 @@ function site() {
 }
 
 const cents = n => Math.round(Number(n) * 100);
-const imgPath = p => p.src === "juntu" ? `assets/products/${p.img}-900.webp` : `assets/products/list/${p.file}`;
+const imgPath = p => p.src === "list" ? `assets/products/list/${p.file}` : p.src === "cat" ? `assets/products/${p.dir}/${p.img}-900.webp` : `assets/products/${p.img}-900.webp`;
 
 export default async (req) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
