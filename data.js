@@ -17,8 +17,8 @@ window.JUNTU_CATS = [
 ];
 
 window.JUNTU_PRODUCTS = [
-  { id: "juntu-red-palm-oil", src: "juntu", img: "juntu-red-palm-oil", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups · large jug",
-    size: "1 gallon", price: 24.99, wt: 8.6, ship: true, cats: ["juntu", "oils-seasonings", "african"],
+  { id: "juntu-red-palm-oil", src: "juntu", img: "juntu-red-palm-oil", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups",
+    size: "1 gallon", price: 25.00, wt: 8.6, ship: true, cats: ["juntu", "oils-seasonings", "african"],
     tags: ["palm oil", "red palm oil", "huile de palme", "zomi", "oil"],
     desc: "Pure red palm oil under the Juntu Market label. A cornerstone of West African cooking for stews, sauces and soups.",
     label: "Pack reads: “Palm Oil — Pure Red Palm Oil”, “From Africa to Your Table”." },
@@ -93,10 +93,10 @@ window.JUNTU_PRODUCTS = [
     price: 32.99, wt: 3.8, ship: true, cats: ["drinks", "african"], tags: ["milo", "malt drink", "chocolate drink", "nestle", "cocoa"],
     desc: "Family-size tin of Nestlé Milo chocolate malt drink powder, 1.5 kg." },
   /* Added Dec 7 2026 from store photos. price: null = "Price coming soon" (not purchasable) until the owner's price sheet. wt = provisional shipping weight (lb). */
-  { id: "juntu-red-palm-oil-half-gallon", src: "juntu", img: "juntu-red-palm-oil-half-gallon", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups · smaller jug",
-    size: "½ gallon", price: null, wt: 4.6, ship: true, cats: ["oils-seasonings", "african"],
+  { id: "juntu-red-palm-oil-half-gallon", src: "juntu", img: "juntu-red-palm-oil-half-gallon", brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups",
+    size: "½ gallon", price: 15.00, wt: 4.6, ship: true, cats: ["oils-seasonings", "african"],
     tags: ["palm oil", "red palm oil", "huile de palme", "zomi", "oil", "half gallon"],
-    desc: "Pure red palm oil under the Juntu Market label, in the smaller jug. For stews, soups and traditional cooking.",
+    desc: "Pure red palm oil under the Juntu Market label, in the half-gallon jug. For stews, soups and traditional cooking.",
     label: "Label reads: “Palm Oil — Pure Red Palm Oil”, “100% Natural”, “No Additives”, “From Africa to Your Table”." },
   { id: "tropiway-plantain-fufu", src: "juntu", img: "tropiway-plantain-fufu", brand: "Tropiway", name: "Tropiway Instant Plantain Fufu", size: "680 g (24 oz)",
     price: null, wt: 1.8, ship: true, cats: ["rice-grains", "african"], tags: ["fufu", "foufou", "plantain", "plantain fufu", "tropiway"],
