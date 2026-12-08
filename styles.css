@@ -1,4 +1,4 @@
-/* VOICE: an established African & Caribbean online grocer with a real Memphis shop behind it — warm, exact, unhurried.
+/* v1 notes (visual layer superseded by MARKET SHELF THEME at the end of this file). VOICE: an established African & Caribbean online grocer with a real Memphis shop behind it — warm, exact, unhurried.
    IDEA: the market table — ingredients laid out in wooden bowls, and Juntu's own label on top of the pile.
    PICTURE: a sunlit top-down spread of grains, beans, spices and plantain with genuine Juntu packs set in front of it.
    COLOUR and TYPE: 80% white, Juntu green #087C36 for actions and the flagship band, yellow #F3B72C / red #C93632 as logo-ring accents; Manrope.
@@ -821,4 +821,183 @@ legend{font-weight:800;padding:0 6px;font-size:15.5px}
   .brand img{width:56px;height:56px}
   .brand-t b{font-size:18px;letter-spacing:.05em}
   .brand-t small{font-size:10.5px}
+}
+
+/* =====================================================================
+   MARKET SHELF THEME (Dec 7 2026) — Dalal creative protocol, Juntu v2
+   Personality: busy, colorful, neighborly, abundant, no-nonsense.
+   Built from the storefront: white sign, red phone banner, poster-covered windows,
+   and the logo ring (red / yellow / green).
+   Type: Archivo Black (store-sign headlines + prices) / DM Sans (body). Self-hosted.
+   Shapes: square corners, 2px ink outlines, flat color blocks, no soft shadows.
+   Signature: yellow shelf-label price tags + red/yellow/green "logo ring" stripe.
+   Labels: solid color sticker tags, not letter-spaced small caps.
+   ===================================================================== */
+@font-face{font-family:"Archivo Black";src:url(assets/fonts/ArchivoBlack.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(assets/fonts/DMSans-var.woff) format("woff");font-weight:100 1000;font-display:swap}
+:root{--ink:#141414;--mut:#4a4a46;--g:#087C36;--g-d:#056229;--g-l:#E3F2E8;--y:#F5BE1E;--y-l:#FFF3C4;--r:#C8292F;--r-d:#A61F24;
+  --deep:#141414;--cream:#fff;--cream-d:#141414;--gold:#F5BE1E;--gold-l:#F5BE1E;--soft:#F2F2EF;--img:#F4F4F1;--line:#141414;--line-s:#D9D9D3;
+  --rad:0px;--sh:none;--head:"Archivo Black","Arial Black",Impact,sans-serif}
+body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;color:var(--ink)}
+h1,h2,h3{letter-spacing:-.01em}
+.disp,.sh h2,.feat-img h2,.carib-body h2,.ffx h2,.about h2,.mk-head h2,.mk-head h1,.sig h2,.way h3,.sinfo-n,.ptitle,.hero h1{font-family:var(--head)!important;font-weight:400!important;letter-spacing:-.01em;text-transform:none}
+.disp span,.hero h1 span,.sig h2 span,.mk-head h2 span{display:inline!important;color:inherit!important}
+
+/* signature stripe: the logo ring as a flat band */
+.ann{background:var(--ink);position:relative}
+.ann::after,.ftr::before{content:"";display:block;height:6px;background:linear-gradient(90deg,var(--r) 0 33.4%,var(--y) 33.4% 66.7%,var(--g) 66.7%)}
+.ann::after{position:absolute;left:0;right:0;bottom:-6px;z-index:41}
+.ann-dot{color:var(--y)}
+.demo-pill{border-radius:0}
+
+/* header */
+.hdr{border-bottom:2px solid var(--ink)}
+.hdr.sm{box-shadow:none}
+.brand-t b{font-family:var(--head);font-weight:400;letter-spacing:.01em;font-size:24px}
+.brand-t b em{color:var(--r)}
+.search form{background:#fff;border:2px solid var(--ink);border-radius:0}
+.search form:focus-within{border-color:var(--g);box-shadow:4px 4px 0 var(--y)}
+.search button[type=submit]{color:var(--ink)}
+.sugg{border:2px solid var(--ink);border-radius:0;box-shadow:6px 6px 0 var(--ink)}
+.ful{border-radius:0}
+
+/* buttons: flat, square, ink outline */
+.btn{border-radius:0;border:2px solid var(--ink);background:var(--g);color:#fff;font-weight:700;letter-spacing:.01em;box-shadow:none;transition:transform .12s,box-shadow .12s,background .12s}
+.btn:hover{background:var(--g-d);border-color:var(--ink);transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.ghost:hover{background:var(--y)}
+.btn.gold,.btn.y{background:var(--y);border-color:var(--ink);color:var(--ink)}
+.btn.gold:hover,.btn.y:hover{background:#FFD24D;border-color:var(--ink)}
+.step{border:2px solid var(--ink);border-radius:0}
+.step button{background:var(--ink)}
+.step button:hover{background:var(--g)}
+.step.sm button{background:var(--y);color:var(--ink)}
+.more{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--r)}
+
+/* sticker labels replace small-caps eyebrows */
+.eyebrow,.sig-k,.fi-k,.carib-k,.mk-head .eyebrow,.hero .eyebrow{display:inline-flex!important;width:auto;align-items:center;background:var(--y);color:var(--ink)!important;font-weight:800;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;padding:5px 10px;border:2px solid var(--ink);transform:rotate(-1.5deg);margin:0 0 10px}
+.eyebrow .ring{display:none}
+.carib-k{background:var(--r);color:#fff!important}
+.sig-k{background:var(--y)}
+
+/* section heads: left aligned, big, with a short red rule */
+.sh{border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sh h2{font-size:clamp(24px,2.8vw,36px);line-height:1.05}
+.sh p{color:var(--mut)}
+
+/* hero: the poster window */
+.hero{background:var(--y)}
+.hero-img::after{background:linear-gradient(90deg,var(--y) 0,var(--y) 34%,rgba(245,190,30,.85) 46%,rgba(245,190,30,0) 62%)}
+.hero h1,.hero h1.disp{font-size:clamp(40px,5vw,68px);line-height:.98;margin:8px 0 16px;color:var(--ink)}
+.hero p.lead{color:var(--ink);font-size:17.5px}
+.hero .facts{font-weight:700}
+.hero .facts svg{color:var(--ink)}
+.hero-prods{background:#fff;border:2px solid var(--ink);border-radius:0;box-shadow:8px 8px 0 var(--ink)}
+.hero-prods .hp-h span{font-family:var(--head);font-weight:400;font-size:15px}
+.hero-prods a span{border-radius:0;background:var(--img)}
+.hero-prods a b{color:var(--ink)}
+
+/* departments: square shelf bins instead of circles */
+.dep span.c{border-radius:0;box-shadow:none;border:2px solid var(--ink);background:#fff}
+.dep:hover span.c{box-shadow:4px 4px 0 var(--y);transform:translate(-2px,-2px)}
+.dep span.c.pk{background:var(--y-l)}
+.dep small{color:var(--mut)}
+
+/* tabs: shelf dividers */
+.tabs{border-bottom:2px solid var(--ink);gap:0}
+.tabs button{color:var(--ink);font-weight:700;border-right:1px solid var(--line-s)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;box-shadow:none}
+
+/* product cards: outlined, with a shelf-label price tag */
+.card{border:2px solid var(--ink);background:#fff;padding:10px 10px 12px}
+.card .im{border-radius:0;background:var(--img)}
+.card .tagj{border-radius:0;background:var(--r);color:#fff}
+.card .br{color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.card h3 a:hover{color:var(--g)}
+.price{font-family:var(--head);font-weight:400;font-size:17px;display:inline-block;background:var(--y);padding:3px 10px 3px 14px;position:relative;clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
+.fx svg{color:var(--g)}
+.hc{border:2px solid var(--ink);border-radius:0;background:#fff}
+.hc .im{border-radius:0}
+.plist{border-top:2px solid var(--ink)}
+.plist .hc{border:0;border-bottom:1px solid var(--line-s)}
+
+/* Juntu label section: red block with yellow tags */
+.sig{background:#fff}
+.sig-panel{background:var(--r);border:2px solid var(--ink);border-radius:0;box-shadow:10px 10px 0 var(--ink)}
+.sig-panel::after{display:none}
+.sig h2{color:#fff;font-size:clamp(34px,4vw,54px)}
+.sig-brand p{color:#fff}
+.sig-logo{box-shadow:0 0 0 3px var(--ink);border-radius:50%}
+.scard{background:#fff;border:2px solid var(--ink);border-radius:0}
+.sc-im{border-bottom:2px solid var(--ink)}
+.sc-k{color:var(--r);text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+.sig-grid .scard:first-child .sc-im{border-right:2px solid var(--ink)}
+.colhead{background:var(--r)}
+.colhead h1{color:#fff}
+.colhead img{box-shadow:0 0 0 3px var(--ink)}
+
+/* feature banner + caribbean */
+.feat-img{border-radius:0;border:2px solid var(--ink)}
+.feat-img.afr::after{background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(10,10,10,.85))}
+.feat-img h2{font-size:30px}
+.feat-img b{border-bottom-color:var(--y)}
+.carib{border:2px solid var(--ink);border-radius:0;background:#fff}
+.carib-img{border-right:2px solid var(--ink)}
+
+/* pickup & shipping */
+.way{border:2px solid var(--ink);border-radius:0}
+.way .wi{border-radius:0;background:var(--y);color:var(--ink);border:2px solid var(--ink)}
+.fopts{border-top:2px solid var(--ink)}
+.fopts svg,.addr svg{color:var(--g)}
+.ffx figure,.about figure{border-radius:0;border:2px solid var(--ink)}
+.ffx figcaption{border-radius:0;border:2px solid var(--ink)}
+
+/* our Memphis market: green block like the storefront banner */
+.market{background:var(--g);color:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.mk-head h2,.mk-head h1{color:#fff;font-size:clamp(34px,4vw,56px)}
+.mk-head p{color:#fff}
+.sp-btn{border-radius:0;border:2px solid var(--ink);background:#fff}
+.sp-zoom{border-radius:0;border:2px solid var(--ink)}
+.sphoto figcaption{color:#fff}
+.sphoto figcaption::before{background:var(--y);height:4px}
+.sinfo{border:2px solid var(--ink);border-radius:0;color:var(--ink)}
+.trust{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.trust svg{color:var(--r)}
+.how li::before{border-radius:0;background:var(--y);color:var(--ink);border:2px solid var(--ink)}
+
+/* footer: ink block under the stripe */
+.ftr{background:var(--ink);color:#fff;border-top:0}
+.ftr::before{margin-bottom:0}
+.ftr a,.ftr details summary{color:#fff}
+.ftr a:hover{color:var(--y)}
+.fb p,.ftr li span,.fbot,.fbot a{color:#c9c9c2}
+.nlrow,.fbot{border-top:1px solid #3a3a36}
+.nl input{border:2px solid #fff;border-radius:0;background:#fff;color:var(--ink)}
+.fb img{background:#fff;border-radius:50%}
+
+/* inner pages, drawer, forms */
+.box,.drawer,#mbox,.sum,.card-box,.paybox label,.rates label,.f input,.zipf input,.warn{border-radius:0!important}
+.card-box,.sum{border:2px solid var(--ink)}
+.paybox label{border:2px solid var(--line-s)}
+.paybox label:has(input:checked){border-color:var(--ink);background:var(--y-l)}
+.mode{border-radius:0!important;border:2px solid var(--ink)}
+.mode button{border-radius:0!important}
+.mode button.on{background:var(--ink)!important;color:#fff!important}
+.testtag{border-radius:0;background:var(--y);color:var(--ink);border:2px solid var(--ink)}
+
+@media (max-width:760px){
+  .hero{background:var(--y)}
+  .hero-img::after{background:linear-gradient(180deg,rgba(245,190,30,0) 40%,var(--y) 100%)}
+  .hero h1,.hero h1.disp{font-size:38px}
+  .brand-t b{font-size:21px}
+  .sig-panel{box-shadow:6px 6px 0 var(--ink)}
+  .card{padding:8px 8px 10px}
+  .price{font-size:16px}
+}
+@media (max-width:760px){
+  .bnav{background:var(--ink);border-top:0;box-shadow:none}
+  .bnav a,.bnav button{color:#bdbdb6}
+  .bnav .on{color:var(--y)!important}
+  .bnav .on::before{background:var(--y);border-radius:0;left:20%;right:20%;height:4px}
+  .bnav .cnt,.cnt{border-radius:0}
 }

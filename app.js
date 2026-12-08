@@ -356,8 +356,8 @@ function storeSection(h1) {
   const T = h1 ? "h1" : "h2";
   return `<section class="market" aria-labelledby="mkh"><div class="wrap">
     <div class="mk-head">
-      <span class="eyebrow"><span class="ring" aria-hidden="true"></span>OUR MEMPHIS MARKET</span>
-      <${T} id="mkh" class="disp">More Than an Online Market.<span> A Taste of Home in Memphis.</span></${T}>
+      <span class="eyebrow">3826 E Shelby Dr</span>
+      <${T} id="mkh" class="disp">Come see the shelves.</${T}>
       <p>Step inside Juntu African Market and discover authentic African and Caribbean groceries, traditional ingredients, familiar brands and our exclusive Juntu Signature Collection. Shop with us in Memphis or order eligible products online from wherever you call home.</p>
     </div>
     <div class="mk-body">
@@ -403,13 +403,13 @@ function pHome() {
     <div class="hero-img"><picture><source media="(max-width:760px)" srcset="assets/brand/hero-m.webp" width="900" height="398"><img src="assets/brand/hero-1600.webp" alt="Wooden bowls of rice, black-eyed peas, millet, spices and dried hibiscus with plantain and cassava" width="1600" height="1067" fetchpriority="high"></picture></div>
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <span class="eyebrow"><span class="ring" aria-hidden="true"></span>African &amp; Caribbean grocery · Shop online</span>
-        <h1 class="disp">The Taste of Home. <span>Delivered to Your Door.</span></h1>
-        <p class="lead">Authentic African and Caribbean groceries. Your favorite ingredients, wherever you call home.</p>
+        <span class="eyebrow">African &amp; Caribbean grocery · Memphis</span>
+        <h1 class="disp">Groceries from home, packed in Memphis.</h1>
+        <p class="lead">Rice, palm oil, garri, thiakry and the brands you know, straight from our shelves on E Shelby Dr. Pick up in the store or get it shipped.</p>
         <div class="ctas"><a class="btn lg" href="#shop">${ic("bag", 18, 2)} Shop Now</a><a class="btn ghost lg" href="#juntu-collection">Discover Juntu Products</a></div>
         <div class="facts"><span>${ic("store", 18)} Free pickup in Memphis</span>${SHIP_ON ? `<span>${ic("truck", 18)} Shipping on eligible items</span>` : ""}<span>${ic("check", 18)} ${P.length} products online</span></div>
       </div>
-      <div class="hero-prods"><div class="hp-h"><span>Proudly Juntu</span><a class="more" href="#juntu-collection">Shop the collection →</a></div>
+      <div class="hero-prods"><div class="hp-h"><span>Our own label</span><a class="more" href="#juntu-collection">Shop the collection →</a></div>
         <div class="hp">${heroP.map(p => `<a href="#p-${p.id}"><span><img src="assets/products/${p.img}-cut.webp" alt="${esc(alt(p))}" width="200" height="240"></span>${esc(p.name.replace(/^Juntu /, ""))}<b>${money(p.price)}</b></a>`).join("")}</div></div>
     </div>
   </section>
@@ -429,8 +429,8 @@ function pHome() {
     <div class="sig-panel">
       <div class="sig-brand">
         <img class="sig-logo" src="assets/brand/juntu-logo-160.webp" alt="Juntu Market LLC logo" width="120" height="120" loading="lazy">
-        <span class="sig-k">The Juntu Signature Collection</span>
-        <h2 id="sgh" class="disp">Rooted in Tradition.<span> Proudly Juntu.</span></h2>
+        <span class="sig-k">Our own label</span>
+        <h2 id="sgh" class="disp">The Juntu label.</h2>
         <p>Traditional West African ingredients packed under our own name — red palm oil, baobab, thiakry, noflaye and arraw, each carrying the Juntu Market label from our Memphis store.</p>
         <a class="btn gold" href="#juntu-collection">Shop the Juntu Collection</a>
       </div>
@@ -446,7 +446,7 @@ function pHome() {
 
   <section class="sec" style="padding-top:0" aria-labelledby="ch"><div class="wrap"><div class="carib">
     <div class="carib-img"><img src="assets/brand/caribbean-wide.webp" alt="Red kidney beans for rice and peas beside scotch bonnet peppers and whole cloves" width="640" height="320" loading="lazy"></div>
-    <div class="carib-body"><span class="eyebrow carib-k"><span class="ring" aria-hidden="true"></span>Caribbean Favorites</span>
+    <div class="carib-body"><span class="eyebrow carib-k">Caribbean Favorites</span>
       <h2 id="ch">A taste of the islands, too.</h2><p>Fragrant rice for rice and peas, sea moss and pantry essentials from across the Caribbean.</p>
       <div class="hcards">${car.map(hcard).join("")}</div>
       <p class="ask">${ic("chat", 18)}<span>Looking for a Caribbean staple you don’t see online? Our store carries more — ${callLine()}.</span></p>
@@ -514,7 +514,7 @@ function emptySearch() {
 function pCollection() {
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#shop">Shop</a>›<span aria-current="page">Juntu Signature Collection</span></nav>
   <div class="colhead"><img src="assets/brand/juntu-logo-160.webp" alt="Juntu Market LLC logo" width="96" height="96">
-    <div><span class="sig-k">The Juntu Signature Collection</span><h1 class="disp">Rooted in Tradition.<span> Proudly Juntu.</span></h1>
+    <div><span class="sig-k">Our own label</span><h1 class="disp">The Juntu label.</h1>
     <p>Traditional ingredients and familiar flavors brought together under our own brand. Every pack carries the Juntu Market label from our Memphis store${SHIP_ON ? ", and every Juntu product is eligible for shipping" : ""}.</p></div></div>
   <div class="sig-grid col">${sig().map(sigCard).join("")}</div>
   <div class="card-box" style="margin:28px 0 56px"><b>Know it by another name?</b> Search works with the names you grew up with: thiakry or dégué, baobab or bouye, peanut powder or noflaye, arraw or millet granules.</div></div>`;
