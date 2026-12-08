@@ -60,4 +60,4 @@ See `docs/catalog-image-sources.csv` for the image route for every product.
 ## Known gaps (Dec 2026)
 - 11 live images come from retailer listings in the original asset pack. Their permission is **not obtained**, and they should be replaced before launch. They are marked REPLACE in the sources sheet.
 - UPCs recorded so far: Safi 6111070000174 and Hot Safi 6111070000198. Hot Safi should be confirmed by scanning the tin.
-- 94 products are staged and waiting for Jamila's answers.
+- 96 products are staged and waiting for Jamila's answers.
