@@ -499,7 +499,7 @@ function pShop(cat, isSearch) {
       <div class="fgroup"><button class="btn ghost block" type="button" data-act="clear-f">Clear all filters</button><button class="btn block fbtn" style="margin-top:10px" type="button" data-act="close">Show ${L.length} product${L.length === 1 ? "" : "s"}</button></div>
     </aside>
     <div>
-      <div class="toolbar"><span class="cnt" role="status">${L.length} product${L.length === 1 ? "" : "s"}</span>
+      <div class="toolbar"><span class="rcount" role="status">${L.length} product${L.length === 1 ? "" : "s"}</span>
         <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost fbtn" type="button" data-act="open-f" style="min-height:44px">Filters${F.brands.length || F.min || F.max ? " •" : ""}</button>
         <label class="sr" for="sort">Sort by</label><select id="sort" data-act="sort">
           ${[["featured", "Featured"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["az", "Name: A–Z"], ["za", "Name: Z–A"]].map(([v, t]) => `<option value="${v}" ${F.sort === v ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
