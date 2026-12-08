@@ -532,7 +532,7 @@ function pProduct(id) {
   return `<div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#${c0 === "juntu" ? "juntu-collection" : "shop-" + c0}">${esc(catName(c0))}</a>›<span aria-current="page">${esc(p.name)}</span></nav>
   <div class="pdp">
-    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img src="${imgL(p)}" alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button></div>
+    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img src="${imgL(p)}"${p.hi ? ` data-zoom="assets/products/${p.img}-1600.webp"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button></div>
     <div class="pinfo"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
       ${p.size ? `<div class="sz">${esc(p.size)}</div>` : `<div class="sz">Size: see package</div>`}
       <div class="price">${money(p.price)}</div>${DEMO ? `<p class="pnote">Preview price — to be confirmed by the store</p>` : `<div style="height:14px"></div>`}
@@ -854,7 +854,7 @@ document.addEventListener("click", e => {
     case "unprice": F.min = F.max = ""; render(); break;
     case "clear-f": F = { brands: [], min: "", max: "", sort: "featured" }; keepFilters(); break;
     case "open-f": $("#filters").classList.add("on"); break;
-    case "zoom": { const r = t.getBoundingClientRect(); const img = t.querySelector("img"); img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; t.classList.toggle("z"); t.setAttribute("aria-label", t.classList.contains("z") ? "Zoom out" : "Zoom product photo"); break; }
+    case "zoom": { const r = t.getBoundingClientRect(); const img = t.querySelector("img"); if (img.dataset.zoom && !img.dataset.zoomed) { img.src = img.dataset.zoom; img.dataset.zoomed = "1"; } img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; t.classList.toggle("z"); t.setAttribute("aria-label", t.classList.contains("z") ? "Zoom out" : "Zoom product photo"); break; }
     case "pq-": case "pq+": { const o = $("#pq"); o.textContent = Math.max(1, Math.min(99, +o.textContent + (a === "pq+" ? 1 : -1))); break; }
     case "add-n": add(id, +$("#pq").textContent); break;
     case "buy-now": { const p = byId(id); if (!priced(p)) { toast("Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; location.hash = "checkout"; break; }
