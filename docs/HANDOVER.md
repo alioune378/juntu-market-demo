@@ -127,3 +127,19 @@ Payments go to the owner's own Stripe account (Juntu Market LLC) and pay out to 
   - "Text customer" opens a prefilled SMS with the tracking link.
 - APIs: `/api/order` (public, email must match) and `/api/owner-orders` (PIN).
 - Not included: automatic emails or texts. Stripe can email payment receipts (Stripe → Settings → Emails). Tracking emails would need an email service.
+
+## Automatic FedEx labels, tracking and emails (Dec 2026)
+Owner workflow: Orders tab → **Create FedEx labels** (one tap for all new shipping orders) → **Print labels** (one print job, 4x6) → stick on boxes → drop at FedEx or schedule a pickup.
+- `/api/labels` buys each label through Shippo. The box comes from the order weight (`config.shipping.labels.boxes`). It picks the cheapest FedEx Home Delivery or Ground rate (falling back to the cheapest FedEx service) and never buys twice. The tracking number and label cost are saved on the order.
+- `/api/shippo-webhook?token=…`: Shippo "Track Updated" events move orders to "shipped" on the first FedEx scan and to "delivered" on delivery. FedEx returns or failures show as red notes on the owner page.
+- Emails (via Resend) go out when the label is created ("on its way" + tracking), on delivery, and when a pickup order is marked ready. With no email service set up, nothing is sent and the owner page shows "Text customer" instead.
+- If an order is shipped at the FedEx counter instead, enter its tracking number under "Shipped at the FedEx counter instead?".
+
+Netlify environment variables:
+| Variable | Status |
+|---|---|
+| `SHIPPO_API_KEY` | still needed: `shippo_test_…` first, `shippo_live_…` at launch |
+| `SHIPPO_WEBHOOK_TOKEN` | set |
+| `RESEND_API_KEY`, `NOTIFY_FROM` | still needed, after the domain is bought and verified in Resend |
+
+Webhook URL to add in Shippo (Settings → Webhooks, event "Track Updated"): `https://<site>/api/shippo-webhook?token=<SHIPPO_WEBHOOK_TOKEN>`

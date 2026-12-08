@@ -92,6 +92,7 @@ export default async (req) => {
   f.set("payment_intent_data[description]", `Juntu Market order ${orderNo} · ${mode === "ship" ? "Shipping" : "Store pickup"}`);
   if (cfg.payments?.statementDescriptorSuffix) f.set("payment_intent_data[statement_descriptor_suffix]", String(cfg.payments.statementDescriptorSuffix).slice(0, 22));
 
+  let shipLb = null;
   if (mode === "ship") {
     if (cfg.shipping?.enabled === false) return json(400, { error: "shipping_disabled" });
     let rates = (cfg.shipping?.rates || []).filter(r => r && r.name && Number(r.amount) >= 0);
@@ -101,6 +102,7 @@ export default async (req) => {
       const zip = String(body?.zip || "").trim();
       const q = typeof quote === "function" ? quote(zip, lb) : { ok: false, reason: "not_configured" };
       if (!q.ok) return json(400, { error: "ship_quote", reason: q.reason });
+      shipLb = q.lb;
       rates = [{ id: "fedex", name: `${q.name || "FedEx shipping"} (ZIP ${zip})`, amount: q.amount, minDays: q.minDays, maxDays: q.maxDays }];
       f.set("metadata[ship_zip]", zip);
       f.set("metadata[ship_weight_lb]", String(q.lb));
@@ -137,7 +139,7 @@ export default async (req) => {
   // Tracking record (status starts "pending" and becomes "received" once Stripe shows it paid).
   try {
     await putOrder({ no: orderNo, email: (email || "").toLowerCase(), mode, zip: String(body?.zip || ""), session: out.id,
-      created: new Date().toISOString(), status: "pending", tracking: "", name, phone, history: [{ s: "pending", at: new Date().toISOString() }] });
+      created: new Date().toISOString(), status: "pending", tracking: "", name, phone, lb: shipLb, history: [{ s: "pending", at: new Date().toISOString() }] });
   } catch (e) { console.error("order_record_failed", orderNo, String(e)); }
   return json(200, { url: out.url, no: orderNo, test: key.includes("_test_") });
 };

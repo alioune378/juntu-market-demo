@@ -69,9 +69,8 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     <div id="tab-orders">
       <div class="box help"><b>Online orders</b>
         <ul>
-          <li><strong>Shipping:</strong> tap <strong>Packed</strong>, then type the FedEx tracking number and tap <strong>Shipped</strong>. The customer sees it on the website.</li>
-          <li><strong>Pickup:</strong> tap <strong>Ready for pickup</strong>, then <strong>Picked up</strong> when they collect it.</li>
-          <li><strong>Text customer</strong> opens a ready-made text message on your phone.</li>
+          <li><strong>Shipping:</strong> tap <strong>Create FedEx labels</strong>, then <strong>Print labels</strong>. Stick them on the boxes and drop them at FedEx. Tracking and customer updates happen by themselves.</li>
+          <li><strong>Pickup:</strong> tap <strong>Ready for pickup</strong> when the bag is ready, and <strong>Picked up</strong> when they collect it.</li>
         </ul></div>
       <button class="btn" id="reload" type="button" style="margin:0 0 12px">Refresh orders</button>
       <div id="orders"><p class="sub">Loading…</p></div>
@@ -92,9 +91,9 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
   </section>
   <footer>Juntu Market · owner page · made by Dalal Technologies</footer>
 </main>
-<script src="config.js?v=20261208-3"></script>
-<script src="data.js?v=20261208-3"></script>
-<script src="catalog.js?v=20261208-3"></script>
+<script src="config.js?v=20261208-4"></script>
+<script src="data.js?v=20261208-4"></script>
+<script src="catalog.js?v=20261208-4"></script>
 <script>
 (() => {
   const KEY = "juntu_owner_pin";
@@ -132,22 +131,29 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
   }
   function draw() { $("#list").innerHTML = products.map(row).join(""); }
   /* ---------- orders ---------- */
-  const LABEL = { received: "New", packed: "Packed", shipped: "Shipped", delivered: "Delivered", ready: "Ready for pickup", picked_up: "Picked up" };
-  let orders = [];
-  async function ordersApi(method, body) {
-    const r = await fetch("/api/owner-orders", { method, headers: { "content-type": "application/json", "x-owner-pin": pin }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+  const LABEL = { received: "New", packed: "Label ready", shipped: "On its way", delivered: "Delivered", ready: "Ready for pickup", picked_up: "Picked up" };
+  let orders = [], labelsOn = false, emailOn = false, view = "todo";
+  let printed = {}; try { printed = JSON.parse(localStorage.getItem("juntu_printed") || "{}"); } catch (e) {}
+  const savePrinted = () => { try { localStorage.setItem("juntu_printed", JSON.stringify(printed)); } catch (e) {} };
+  async function oapi(path, method, body) {
+    const r = await fetch(path, { method, headers: { "content-type": "application/json", "x-owner-pin": pin }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || "error"), { code: j.error });
     return j;
   }
+  const done = o => ["shipped", "delivered", "picked_up"].includes(o.status);
+  const needsLabel = o => o.mode === "ship" && o.status === "received" && !o.label;
+  const toPrint = () => orders.filter(o => o.label && o.label.url && !printed[o.no]);
   async function loadOrders() {
     $("#orders").innerHTML = `<p class="sub">Loading…</p>`;
-    try { orders = (await ordersApi("GET")).orders || []; drawOrders(); }
-    catch (e) { $("#orders").innerHTML = `<p class="err">Could not load orders. Check your internet and tap Refresh.</p>`; }
+    try {
+      const [j, l] = await Promise.all([oapi("/api/owner-orders", "GET"), oapi("/api/labels", "GET").catch(() => ({ enabled: false }))]);
+      orders = j.orders || []; emailOn = !!j.email; labelsOn = !!l.enabled; drawOrders();
+    } catch (e) { $("#orders").innerHTML = `<p class="err">Could not load orders. Check your internet and tap Refresh.</p>`; }
   }
   function smsText(o) {
     const first = (o.name || "").split(" ")[0] || "there", link = `${location.origin}/#track?no=${o.no}`;
-    if (o.status === "shipped") return `Hi ${first}, your Juntu Market order ${o.no} has shipped with FedEx. Tracking number: ${o.tracking}. Track it here: ${link}`;
+    if (o.tracking) return `Hi ${first}, your Juntu Market order ${o.no} is on its way with FedEx. Tracking number: ${o.tracking}. Track it here: ${link}`;
     if (o.status === "ready") return `Hi ${first}, your Juntu Market order ${o.no} is ready for pickup at 3826 E Shelby Dr, Memphis. See you soon!`;
     return `Hi ${first}, this is Juntu Market about your order ${o.no}. `;
   }
@@ -155,32 +161,82 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     const ship = o.mode === "ship", d = new Date(o.paid || o.created);
     const addr = o.ship ? [o.ship.name, o.ship.line1, o.ship.line2, [o.ship.city, o.ship.state, o.ship.postal_code].filter(Boolean).join(" ")].filter(Boolean).map(esc).join("<br>") : "";
     const btn = (s, t) => `<button type="button" data-s="${s}" class="${o.status === s ? "on" : ""}">${t}</button>`;
+    let shipBlock = "";
+    if (ship) {
+      shipBlock = o.label ? `<p class="sub" style="margin-top:8px">✓ ${esc(o.label.service || "FedEx")} label · tracking <b>${esc(o.tracking)}</b>${o.label.cost ? ` · label cost $${Number(o.label.cost).toFixed(2)}` : ""}</p>
+          <div class="acts"><button type="button" data-print="${esc(o.no)}">${printed[o.no] ? "Print again" : "Print label"}</button><a href="https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">See on FedEx</a></div>`
+        : labelsOn ? `<div class="acts"><button type="button" data-label="${esc(o.no)}">Create FedEx label</button></div>` : "";
+      shipBlock += `<details style="margin-top:8px"><summary class="sub">${labelsOn ? "Shipped at the FedEx counter instead?" : "Add FedEx tracking number"}</summary>
+        <div class="trk"><input inputmode="numeric" placeholder="FedEx tracking number" value="${o.label ? "" : esc(o.tracking || "")}" aria-label="FedEx tracking number"><button type="button" data-s="shipped">Save</button></div>
+        <div class="acts">${btn("delivered", "Mark delivered")}</div></details>`;
+    }
     return `<div class="ord" data-no="${esc(o.no)}">
       <div class="top"><span>${esc(o.no)}</span><span class="badge ${esc(o.status)}">${LABEL[o.status] || esc(o.status)}</span></div>
-      <div class="sub">${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${ship ? "SHIP" : "PICKUP"} · ${o.total != null ? "$" + Number(o.total).toFixed(2) : ""}</div>
+      <div class="sub">${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${ship ? "SHIP" : "PICKUP"}${o.lb ? ` · ${o.lb} lb` : ""} · ${o.total != null ? "$" + Number(o.total).toFixed(2) : ""}</div>
+      ${o.alert ? `<p class="err">${esc(o.alert)}</p>` : ""}
       <p style="margin:8px 0 4px"><b>${esc(o.name || "")}</b>${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ""}</p>
       ${(o.items || []).length ? `<div class="sub">${o.items.map(esc).join("<br>")}</div>` : ""}
       ${ship && addr ? `<p class="sub" style="margin-top:6px"><b>Ship to:</b><br>${addr}</p>` : ""}
-      ${ship ? `<div class="trk"><input inputmode="numeric" placeholder="FedEx tracking number" value="${esc(o.tracking || "")}" aria-label="FedEx tracking number"><button type="button" data-s="shipped">Shipped</button></div>
-        <div class="acts">${btn("packed", "Packed")}${btn("delivered", "Delivered")}</div>`
-        : `<div class="acts">${btn("packed", "Being prepared")}${btn("ready", "Ready for pickup")}${btn("picked_up", "Picked up")}</div>`}
-      <div class="acts">${o.phone ? `<a href="sms:${esc(o.phone)}?&body=${encodeURIComponent(smsText(o))}">Text customer</a>` : ""}${o.tracking ? `<a href="https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">See on FedEx</a>` : ""}</div>
+      ${ship ? shipBlock : `<div class="acts">${btn("ready", "Ready for pickup")}${btn("picked_up", "Picked up")}</div>`}
+      <div class="acts">${o.phone && (!emailOn || !o.email) ? `<a href="sms:${esc(o.phone)}?&body=${encodeURIComponent(smsText(o))}">Text customer</a>` : ""}</div>
       <div class="saved" aria-live="polite"></div></div>`;
   }
   function drawOrders() {
-    $("#orders").innerHTML = orders.length ? orders.map(ordCard).join("") : `<p class="sub">No paid online orders yet. New orders appear here after the customer pays.</p>`;
+    const todo = orders.filter(o => !done(o)), fin = orders.filter(done), list = view === "todo" ? todo : fin;
+    const need = orders.filter(needsLabel).length, tp = toPrint().length;
+    $("#orders").innerHTML = `
+      ${labelsOn ? `<div class="box" style="display:grid;gap:8px">
+          <button class="btn" type="button" id="mkall" ${need ? "" : "disabled"} style="margin:0">Create FedEx labels (${need})</button>
+          <button class="btn" type="button" id="prall" ${tp ? "" : "disabled"} style="margin:0;background:var(--g);border-color:var(--g)">Print labels (${tp})</button>
+          <p class="sub" id="prog" aria-live="polite" style="margin:0">${need ? "One tap makes the label for every new shipping order. Tracking is saved and the customer is told automatically." : "No new shipping orders need a label."}</p></div>`
+        : `<div class="box"><b>Automatic FedEx labels are not switched on yet.</b><p class="sub" style="margin:6px 0 0">Until then, add the tracking number from your FedEx receipt on each order.</p></div>`}
+      <div class="tabs" role="group" aria-label="Show"><button type="button" data-view="todo" aria-selected="${view === "todo"}">To do (${todo.length})</button><button type="button" data-view="done" aria-selected="${view === "done"}">Done (${fin.length})</button></div>
+      ${list.length ? list.map(ordCard).join("") : `<p class="sub">${view === "todo" ? "Nothing to do. New paid orders appear here automatically." : "No finished orders yet."}</p>`}`;
+  }
+  function printLabels(list) {
+    if (!list.length) return;
+    const w = window.open("", "_blank");
+    if (!w) { alert("Please allow pop-ups to print labels."); return; }
+    w.document.write(`<!doctype html><title>Juntu labels</title><style>@page{size:4in 6in;margin:0}body{margin:0}img{width:4in;height:6in;object-fit:contain;display:block;page-break-after:always}</style>${list.map(o => `<img src="${o.label.url}" alt="Label ${o.no}">`).join("")}<script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{print()})<\/script>`);
+    w.document.close();
+    list.forEach(o => printed[o.no] = true); savePrinted(); drawOrders();
   }
   $("#orders").addEventListener("click", async e => {
+    const v = e.target.closest("button[data-view]"); if (v) { view = v.dataset.view; drawOrders(); return; }
+    if (e.target.closest("#mkall")) {
+      const list = orders.filter(needsLabel), prog = $("#prog"); let ok = 0, bad = 0;
+      e.target.disabled = true;
+      for (let i = 0; i < list.length; i++) {
+        prog.textContent = `Creating label ${i + 1} of ${list.length}…`;
+        try { const j = await oapi("/api/labels", "POST", { no: list[i].no }); orders = orders.map(o => o.no === j.order.no ? j.order : o); ok++; }
+        catch (er) { bad++; const o = orders.find(x => x.no === list[i].no); if (o) o.alert = er.code === "no_address" ? "Missing delivery address. Call the customer." : er.code === "no_fedex_rate" ? "FedEx could not price this address. Check it, or ship at the counter." : "Label not created. Try again."; }
+      }
+      drawOrders(); $("#prog").textContent = `${ok} label${ok === 1 ? "" : "s"} created${bad ? `, ${bad} need attention (see red notes)` : ""}. Tap Print labels.`;
+      return;
+    }
+    if (e.target.closest("#prall")) { printLabels(toPrint()); return; }
+    const pr = e.target.closest("button[data-print]");
+    if (pr) {
+      const o = orders.find(x => x.no === pr.dataset.print);
+      try { const j = await oapi("/api/labels", "POST", { no: o.no, reprint: true }); orders = orders.map(x => x.no === o.no ? j.order : x); printLabels([j.order]); }
+      catch (er) { printLabels([o]); }
+      return;
+    }
+    const mk = e.target.closest("button[data-label]");
+    if (mk) {
+      const el = mk.closest(".ord"), msg = el.querySelector(".saved"); msg.textContent = "Creating label…"; msg.classList.remove("err");
+      try { const j = await oapi("/api/labels", "POST", { no: mk.dataset.label }); orders = orders.map(o => o.no === j.order.no ? j.order : o); drawOrders(); }
+      catch (er) { msg.textContent = er.code === "no_fedex_rate" ? "FedEx could not price this address." : "Label not created. Try again."; msg.classList.add("err"); }
+      return;
+    }
     const b = e.target.closest("button[data-s]"); if (!b) return;
     const el = b.closest(".ord"), no = el.dataset.no, msg = el.querySelector(".saved"), inp = el.querySelector(".trk input");
-    const tracking = inp ? inp.value.replace(/\s+/g, "") : "";
+    const tracking = b.dataset.s === "shipped" && inp ? inp.value.replace(/\s+/g, "") : "";
     if (b.dataset.s === "shipped" && !/^\d{12,22}$/.test(tracking)) { msg.textContent = "Type the FedEx tracking number first (12 digits or more)."; msg.classList.add("err"); return; }
     msg.textContent = "Saving…"; msg.classList.remove("err");
     try {
-      const j = await ordersApi("POST", { no, status: b.dataset.s, tracking });
-      orders = orders.map(o => o.no === no ? j.order : o);
-      el.outerHTML = ordCard(j.order);
-      const nel = $(`.ord[data-no="${no}"] .saved`); if (nel) nel.textContent = "Saved ✓" + (j.order.phone && ["shipped", "ready"].includes(j.order.status) ? " Tap Text customer to let them know." : "");
+      const j = await oapi("/api/owner-orders", "POST", { no, status: b.dataset.s, tracking });
+      orders = orders.map(o => o.no === no ? j.order : o); drawOrders();
     } catch (er) { msg.textContent = er.code === "bad_tracking" ? "That tracking number doesn’t look right." : "Not saved. Try again."; msg.classList.add("err"); }
   });
   $("#reload").addEventListener("click", loadOrders);

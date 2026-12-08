@@ -1,7 +1,8 @@
 /* Owner order desk (PIN = OWNER_PIN).
    GET  /api/owner-orders            -> recent orders (pending ones are checked against Stripe)
    POST /api/owner-orders {no, status, tracking}  -> update status / FedEx tracking number */
-import { listOrders, getOrder, putOrder, syncPaid, STATUSES, validNo } from "../lib/orders.mjs";
+import { listOrders, getOrder, putOrder, syncPaid, STATUSES, validNo, linkTracking } from "../lib/orders.mjs";
+import { notify, emailOn } from "../lib/notify.mjs";
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const envPin = () => (globalThis.Netlify?.env?.get?.("OWNER_PIN")) || process.env.OWNER_PIN || "";
 export default async (req) => {
@@ -16,7 +17,7 @@ export default async (req) => {
       for (let i = 0; i < all.length; i++) {
         if (all[i].status === "pending" && checks < 15) { checks++; all[i] = await syncPaid(all[i], key); }
       }
-      return json(200, { ok: true, orders: all.filter(o => o.status !== "pending" && o.status !== "cancelled") });
+      return json(200, { ok: true, email: emailOn(), orders: all.filter(o => o.status !== "pending" && o.status !== "cancelled") });
     }
     if (req.method === "POST") {
       const b = await req.json().catch(() => ({}));
@@ -27,8 +28,12 @@ export default async (req) => {
       if (b.status === "shipped" && !tracking) return json(400, { error: "tracking_required" });
       const o = await getOrder(no);
       if (!o) return json(404, { error: "not_found" });
-      if (tracking) o.tracking = tracking;
-      if (o.status !== b.status) { o.status = b.status; o.history = [...(o.history || []), { s: b.status, at: new Date().toISOString() }]; }
+      const changed = o.status !== b.status;
+      if (tracking && tracking !== o.tracking) { o.tracking = tracking; await linkTracking(tracking, o.no); }
+      if (changed) { o.status = b.status; o.history = [...(o.history || []), { s: b.status, at: new Date().toISOString() }]; }
+      if (changed && ["shipped", "ready"].includes(b.status) && !(o.notified || {})[b.status]) {
+        o.notified = { ...(o.notified || {}), [b.status]: await notify(b.status, o, new URL(req.url).origin) };
+      }
       await putOrder(o);
       return json(200, { ok: true, order: o });
     }

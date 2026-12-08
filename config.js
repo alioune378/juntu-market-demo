@@ -60,6 +60,20 @@ window.JUNTU_CONFIG = {
         { upToLb: 20, close: 40, far: 55 },
         { upToLb: 30, close: 45, far: 75 }
       ]
+    },
+
+    /* Automatic FedEx labels through Shippo (switches on when SHIPPO_API_KEY is set in Netlify).
+       The box is picked from the order weight; sizes come from Jamila's real FedEx receipts. */
+    labels: {
+      provider: "shippo",
+      carrier: "FedEx",
+      preferServices: ["fedex_home_delivery", "fedex_ground"],
+      labelFormat: "PNG",                       // 4x6 label, prints on a thermal or regular printer
+      boxes: [
+        { upToLb: 10, length: 12, width: 9, height: 7 },
+        { upToLb: 20, length: 13, width: 12, height: 7 },
+        { upToLb: 30, length: 14, width: 13, height: 9 }
+      ]
     }
   },
 

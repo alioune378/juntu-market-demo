@@ -23,6 +23,17 @@ export async function putOrder(o) {
   const idx = (await s.get("index", { type: "json" })) || [];
   if (!idx.includes(o.no)) { idx.unshift(o.no); await s.setJSON("index", idx.slice(0, 500)); }
 }
+export async function linkTracking(tracking, no) {
+  await (await store()).setJSON("t/" + tracking, { no });
+}
+export async function orderByTracking(tracking) {
+  try { const r = await (await store()).get("t/" + tracking, { type: "json" }); return r ? await getOrder(r.no) : null; } catch { return null; }
+}
+export function addHistory(o, s, note) {
+  if (o.status === s) return o;
+  o.status = s; o.history = [...(o.history || []), { s, at: new Date().toISOString(), ...(note ? { note } : {}) }];
+  return o;
+}
 export async function listOrders(limit = 100) {
   const s = await store();
   const idx = ((await s.get("index", { type: "json" })) || []).slice(0, limit);
