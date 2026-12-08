@@ -53,7 +53,7 @@ const ic = (n, s = 22, w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0
 
 /* ---------- state ---------- */
 const KEY = "juntu-demo-v1";
-const S = { cart: [], mode: "pickup", zip: "", rate: "ground", recent: [], orders: [], nl: false };
+const S = { cart: [], mode: "pickup", zip: "", rate: "ground", recent: [], orders: [], track: [], nl: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let Q = "";            // current search query
@@ -281,7 +281,7 @@ function renderHeader() {
   $("#megain").innerHTML = `<div><h3>Departments</h3>${dl.slice(0, 4).map(d => `<a href="${d.href}"><img src="${d.img}" alt="" width="36" height="36" loading="lazy">${esc(d.name)}</a>`).join("")}</div>
    <div><h3>&nbsp;</h3>${dl.slice(4).map(d => `<a href="${d.href}"><img src="${d.img}" alt="" width="36" height="36" loading="lazy">${esc(d.name)}</a>`).join("")}<a href="#shop-african"><img src="assets/dept/millet.webp" alt="" width="36" height="36" loading="lazy">African Favorites</a></div>
    <div><h3>Our Memphis market</h3><a href="#visit">Visit the store<span>${STORE.addr}</span></a><a href="#pickup">Free store pickup<span>Order online, collect in Memphis</span></a></div>
-   <div><h3>Help</h3><a href="#shop">Shop all ${P.length} products</a><a href="#shipping-info">Shipping &amp; pickup</a><a href="#faq">FAQ</a><a href="#contact">Contact us</a></div>`;
+   <div><h3>Help</h3><a href="#shop">Shop all ${P.length} products</a><a href="#shipping-info">Shipping &amp; pickup</a><a href="#track">Track your order</a><a href="#faq">FAQ</a><a href="#contact">Contact us</a></div>`;
   $("#fvisit").innerHTML = visitLinks();
   syncCount();
   $$("#navlinks a").forEach(a => a.classList.toggle("cur", a.dataset.r === route));
@@ -655,7 +655,10 @@ async function payWithStripe(btn) {
       body: JSON.stringify({ items: S.cart.map(l => ({ id: l.id, qty: l.qty })), mode: S.mode, rate: S.rate, zip: S.zip,
         email: co.d.email, phone: co.d.phone, first: co.d.first, last: co.d.last }) });
     const out = await r.json().catch(() => ({}));
-    if (r.ok && out.url) { location.href = out.url; return; }
+    if (r.ok && out.url) {
+      if (out.no) { S.track = [{ no: out.no, email: (co.d.email || "").toLowerCase(), mode: S.mode, date: new Date().toISOString() }, ...(S.track || []).filter(t => t.no !== out.no)].slice(0, 30); save(); }
+      location.href = out.url; return;
+    }
     if (out.error === "not_configured") { payOff = true; render(); toast("Card payments aren’t switched on yet — you can place a test order."); return; }
     const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", sold_out: "One of your items just sold out. Please remove it and try again.", shipping_not_configured: SHIP_CLOSED, ship_quote: SHIP_WHY[out.reason] || "Please check your delivery ZIP code." };
     throw new Error(why[out.error] || "");
@@ -664,11 +667,15 @@ async function payWithStripe(btn) {
     if (er) er.innerHTML = `${esc(e.message || "We couldn’t open the payment page.")} If this keeps happening, call <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.`;
   }
 }
+const hashParams = () => new URLSearchParams((location.hash.split("?")[1] || ""));
 function pPaid() {
+  const no = (hashParams().get("no") || "").toUpperCase(), t = (S.track || []).find(x => x.no === no);
   return `<div class="wrap"><div class="conf">
     <div class="tick">${ic("check", 32, 2.4)}</div>
     <h1 class="ptitle">Thank you for your order.</h1>
-    <p class="psub">Your payment went through and your receipt is on its way to your email. ${S.mode === "pickup" ? "We’ll text you when your order is ready — please wait for that message before coming to the store." : "We’ll email you tracking details once your package ships."}</p>
+    ${no ? `<p class="psub">Your order number is <b>${esc(no)}</b>. Keep it to track your order.</p>` : ""}
+    <p class="psub">Your payment went through and your receipt is on its way to your email. ${S.mode === "pickup" ? "We’ll text you when your order is ready — please wait for that message before coming to the store." : "Once your package ships with FedEx, your tracking number appears on the order tracking page."}</p>
+    ${no ? `<div class="btns" style="justify-content:center;margin-bottom:10px"><a class="btn ghost" href="#track?no=${encodeURIComponent(no)}${t ? "&email=" + encodeURIComponent(t.email) : ""}">Track this order</a></div>` : ""}
     ${S.mode === "pickup" ? `<div class="card-box"><b>Pickup location</b><p style="margin:6px 0 0">Juntu African Market · ${STORE.addr}, ${STORE.city} · <a href="${STORE.map}" target="_blank" rel="noopener">Get directions</a></p></div>` : ""}
     <p class="note">Questions about your order? Call <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</p>
     <div class="btns"><a class="btn" href="#shop">Continue shopping</a></div>
@@ -700,15 +707,36 @@ function pAccount() {
   <p class="psub">Accounts are optional — you can always check out as a guest. With an account you can see past orders, save addresses and reorder your usual groceries in one tap.</p>
   <div class="card-box"><b>Sign in or create an account</b><p style="margin:6px 0 12px;color:var(--mut)">Customer sign-in uses a one-time code sent to your email.</p><button class="btn" type="button" data-act="signin">Sign in with email</button></div>
   <h2>Your orders</h2>
+  ${(S.track || []).length ? `<p class="note">Orders placed on this device. Tap one to see its status and FedEx tracking.</p>${S.track.map(t => `<div class="card-box"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(t.no)}</b><span style="color:var(--mut)">${new Date(t.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · ${t.mode === "pickup" ? "Store pickup" : "Shipping"}</span></div><div class="btns" style="margin-top:10px"><a class="btn" href="#track?no=${encodeURIComponent(t.no)}&email=${encodeURIComponent(t.email)}">Track order</a></div></div>`).join("")}` : ""}
+  <p class="note">Ordered on another phone or computer? <a href="#track">Track with your order number and email</a>.</p>
   ${S.orders.length ? S.orders.map(o => `<div class="card-box"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(o.n)} <span class="testtag" style="margin:0 0 0 6px">Test</span></b><span style="color:var(--mut)">${new Date(o.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · ${o.mode === "pickup" ? "Store pickup" : "Shipping"}</span></div>
     <p style="margin:6px 0 12px">${o.items.map(i => `${esc(i.name)} × ${i.qty}`).join(", ")}</p><div class="btns"><button class="btn" type="button" data-act="reorder" data-n="${esc(o.n)}">Buy again</button><a class="btn ghost" href="#order-${esc(o.n)}">View order</a></div></div>`).join("")
   : `<p style="color:var(--mut)">No orders yet. Orders you place will appear here with a <b>Buy again</b> button.</p>`}
   ${rv.length ? `<h2>Recently viewed</h2>${grid(rv)}` : ""}</div>`;
 }
 function pTrack() {
+  const q = hashParams(), no = q.get("no") || "", em = q.get("email") || ((S.track || []).find(t => t.no === no.toUpperCase()) || {}).email || "";
+  const mine = (S.track || []).filter(t => t.no !== no.toUpperCase()).slice(0, 5);
+  if (no && em) setTimeout(() => { const f = $("#trackform"); if (f) f.requestSubmit(); }, 0);
   return `<div class="wrap prose"><nav class="crumbs"><a href="#home">Home</a>›<span>Order tracking</span></nav><h1 class="ptitle">Track your order</h1>
-  <p class="psub">Enter the order number from your confirmation email and the email you used at checkout.</p>
-  <form id="trackform" class="card-box fl" novalidate><div class="f"><label for="tn">Order number</label><input id="tn" placeholder="e.g. JM-T1001" required></div><div class="f"><label for="te">Email</label><input id="te" type="email" autocomplete="email" required></div><div class="f w"><button class="btn" type="submit">Find my order</button></div></form><div id="trackres" role="status"></div></div>`;
+  <p class="psub">Enter your order number (it starts with JM-) and the email you used at checkout.</p>
+  <form id="trackform" class="card-box fl" novalidate><div class="f"><label for="tn">Order number</label><input id="tn" placeholder="e.g. JM-261208-K7QD" value="${esc(no)}" autocapitalize="characters" required></div><div class="f"><label for="te">Email</label><input id="te" type="email" autocomplete="email" value="${esc(em)}" required></div><div class="f w"><button class="btn" type="submit">Find my order</button></div></form><div id="trackres" role="status"></div>
+  ${mine.length ? `<h2>Orders placed on this device</h2>${mine.map(t => `<p><a href="#track?no=${encodeURIComponent(t.no)}&email=${encodeURIComponent(t.email)}">${esc(t.no)}</a> · ${new Date(t.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${t.mode === "pickup" ? "Store pickup" : "Shipping"}</p>`).join("")}` : ""}</div>`;
+}
+const fedexLink = n => `https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(n)}`;
+function liveStatus(o) {
+  const ship = o.mode === "ship";
+  const steps = ship ? [["received", "Order received"], ["packed", "Packed"], ["shipped", "Shipped with FedEx"], ["delivered", "Delivered"]]
+    : [["received", "Order received"], ["packed", "Being prepared"], ["ready", "Ready for pickup"], ["picked_up", "Picked up"]];
+  const at = s => (o.history || []).slice().reverse().find(h => h.s === s)?.at;
+  const idx = Math.max(-1, steps.findIndex(([k]) => k === o.status));
+  const when = d => d ? ` <small class="note">${new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small>` : "";
+  if (o.status === "pending") return `<p class="note">We haven’t received the payment for this order yet. If you just paid, check again in a minute.</p>`;
+  if (o.status === "cancelled") return `<p class="err">This order was cancelled. Questions? ${callLine()}.</p>`;
+  return `<ol class="status">${steps.map(([k, label], i) => `<li class="${i <= idx ? "on" : ""}">${i <= idx ? ic("check", 14, 2.4) + " " : ""}${label}${i <= idx ? when(at(k)) : ""}</li>`).join("")}</ol>
+    ${ship && o.tracking ? `<div class="card-box" style="margin-top:12px"><b>FedEx tracking number</b><p style="margin:6px 0 12px;font-size:18px;letter-spacing:.5px">${esc(o.tracking)}</p><a class="btn" href="${fedexLink(o.tracking)}" target="_blank" rel="noopener">Track on FedEx</a></div>`
+      : ship ? `<p class="note">Your FedEx tracking number will appear here as soon as your package ships.</p>`
+      : o.status === "ready" ? `<p><b>Your order is ready.</b> Come to ${STORE.addr} — bring your order number.</p>` : `<p class="note">We’ll text you when your order is ready for pickup.</p>`}`;
 }
 function infoPage(t, html) { return `<div class="wrap prose"><nav class="crumbs"><a href="#home">Home</a>›<span>${t}</span></nav><h1 class="ptitle">${t}</h1>${html}</div>`; }
 function pVisit() {
@@ -746,6 +774,8 @@ function pFresh() {
 const FLATCFG = CFG.shipping?.flat;
 const shipTable = () => !FLATCFG ? "" : `<table class="shipt"><thead><tr><th>Package weight</th><th>Most states</th><th>Western states*</th></tr></thead><tbody>${FLATCFG.tiers.map((t, i) => `<tr><td>${i ? `${FLATCFG.tiers[i - 1].upToLb}–${t.upToLb} lb` : `Up to ${t.upToLb} lb`}</td><td>${money(t.close)}</td><td>${money(t.far)}</td></tr>`).join("")}</tbody></table><p class="note">*ZIP codes starting with ${FLATCFG.farZipStarts.join(" or ")} (Arizona, California, Colorado, Idaho, Nevada, New Mexico, Oregon, Utah, Washington, Wyoming and nearby). Package weight is the weight of your products plus about ${FLATCFG.boxLb} lb for the box and packing.</p>`;
 const SHIP_FAQ = !FLATCFG ? [] : [
+  ["Which carrier do you ship with?", "We ship every order with FedEx. After a year of sending groceries from Memphis to customers across the country, FedEx has been the most reliable and fastest for us, and using one carrier keeps things simple: one tracking system and one price list. Our orders go out from FedEx right here in Memphis, its home city."],
+  ["How do I track my order?", `Your order number (it starts with JM-) is shown after payment. Go to <a href="#track">Track your order</a> and enter it with the email you used at checkout. When we ship your package, your FedEx tracking number appears there with a <b>Track on FedEx</b> button. If you ordered on this phone or computer, your orders are also listed under <a href="#account">Account</a>.`],
   ["How much is shipping?", `One flat FedEx price per order, based on how heavy the package is and where it’s going:${shipTable()}`],
   ["How did you set these prices?", "We based them on what FedEx actually charged us to ship real customer orders from our Memphis store to Texas, Illinois, Indiana, Ohio, Georgia, Minnesota, Washington and more. Shipping to western states costs more, so the price is higher there."],
   ["Why a flat price instead of FedEx’s exact price?", "It’s simpler and there are no surprises: you see the exact shipping price in your cart as soon as you enter your ZIP code, before you pay. On some orders FedEx charges us a little more, on others a little less. The flat price also covers the box, tape and packing materials."],
@@ -803,7 +833,7 @@ function render() {
   else if (h.startsWith("order-success")) { S.cart = []; save(); html = pPaid(); title = "Thank you | Juntu African Market"; }
   else if (h.startsWith("order-")) { html = pOrder(h.slice(6)); title = "Order confirmation | Juntu African Market"; }
   else if (h === "account") html = pAccount();
-  else if (h === "track") html = pTrack();
+  else if (h === "track" || h.startsWith("track?")) { html = pTrack(); title = "Track your order | Juntu African Market"; }
   else if (h === "pickup") { html = pPickup(); title = "Free Store Pickup | Juntu African Market"; }
   else if (h === "visit" || h === "about") { html = pVisit(); title = "Our Memphis Market | Juntu African Market, 3826 E Shelby Dr"; }
   else if (h === "fresh-halal") html = pFresh();
@@ -945,6 +975,16 @@ document.addEventListener("submit", e => {
     if (S.mode === "ship" && STRIPE() && !rates()) return;
     if (conflicts().length) return;
     co.step = 2; render(); window.scrollTo(0, 0);
+  } else if (f.id === "trackform" && /^JM-\d{6}-/.test($("#tn").value.trim().toUpperCase())) {
+    e.preventDefault(); const n = $("#tn").value.trim().toUpperCase(), em = $("#te").value.trim().toLowerCase(), res = $("#trackres");
+    if (!em) { res.innerHTML = `<p class="err">Enter the email you used at checkout.</p>`; return; }
+    res.innerHTML = `<p class="note">Looking up your order…</p>`;
+    fetch(`/api/order?no=${encodeURIComponent(n)}&email=${encodeURIComponent(em)}`, { cache: "no-store" })
+      .then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => {
+        if (!ok || !j.order) { res.innerHTML = `<p class="err">We couldn’t find an order with that number and email. Check your receipt email, or ${callLine()}.</p>`; return; }
+        const o = j.order;
+        res.innerHTML = `<div class="card-box"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(o.no)}</b><span style="color:var(--mut)">${new Date(o.created).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · ${o.mode === "pickup" ? "Store pickup" : "Shipping" + (o.city ? " to " + esc(o.city) : "")}</span></div>${o.items.length ? `<p style="margin:6px 0 0">${o.items.map(esc).join("<br>")}</p>` : ""}${liveStatus(o)}</div>`;
+      }).catch(() => { res.innerHTML = `<p class="err">We couldn’t reach the order system. Check your connection and try again, or ${callLine()}.</p>`; });
   } else if (f.id === "trackform") {
     e.preventDefault(); const n = $("#tn").value.trim().toUpperCase(), em = $("#te").value.trim().toLowerCase();
     const o = S.orders.find(x => x.n === n && (x.email || "").toLowerCase() === em);

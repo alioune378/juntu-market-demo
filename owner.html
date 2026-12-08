@@ -38,11 +38,25 @@ input { font: 18px "DM Sans"; padding: 10px; border: 2px solid var(--ink); width
 .err { color: var(--r); font-weight: 700; }
 h2 { font: 16px "Archivo Black", sans-serif; text-transform: uppercase; margin: 20px 0 8px; }
 a { color: var(--ink); }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tabs button { flex: 1; min-height: 48px; font: 800 16px "DM Sans"; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+.tabs button[aria-selected=true] { background: var(--ink); color: #fff; }
+.ord { background: #fff; border: 2px solid var(--ink); padding: 12px; margin-bottom: 12px; }
+.ord .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 800; }
+.ord .badge { font-size: 13px; padding: 2px 8px; border: 2px solid var(--ink); }
+.ord .badge.shipped, .ord .badge.picked_up, .ord .badge.delivered { background: var(--g); border-color: var(--g); color: #fff; }
+.ord .badge.received { background: var(--y); }
+.ord .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.ord .acts button, .ord .acts a { min-height: 46px; font: 800 14px "DM Sans"; border: 2px solid var(--ink); background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; text-decoration: none; padding: 4px; text-align: center; }
+.ord .acts .on { background: var(--g); border-color: var(--g); color: #fff; }
+.ord .trk { display: flex; gap: 6px; margin-top: 10px; }
+.ord .trk input { margin: 0; }
+.ord .trk button { min-height: 46px; font: 800 14px "DM Sans"; border: 2px solid var(--ink); background: var(--ink); color: #fff; padding: 0 12px; white-space: nowrap; }
 footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24px; }
 </style>
 </head>
 <body>
-<header><h1>Juntu stock</h1><p>Tap to change. It saves right away and the website updates.</p></header>
+<header><h1>Juntu owner page</h1><p>Stock and online orders. Everything saves right away.</p></header>
 <main>
   <section id="login" class="box">
     <label for="pin">Your PIN</label>
@@ -51,6 +65,18 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     <p id="lerr" class="err" role="alert"></p>
   </section>
   <section id="app" hidden>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="orders" aria-selected="true">Orders</button><button type="button" role="tab" data-tab="stock" aria-selected="false">Stock</button></div>
+    <div id="tab-orders">
+      <div class="box help"><b>Online orders</b>
+        <ul>
+          <li><strong>Shipping:</strong> tap <strong>Packed</strong>, then type the FedEx tracking number and tap <strong>Shipped</strong>. The customer sees it on the website.</li>
+          <li><strong>Pickup:</strong> tap <strong>Ready for pickup</strong>, then <strong>Picked up</strong> when they collect it.</li>
+          <li><strong>Text customer</strong> opens a ready-made text message on your phone.</li>
+        </ul></div>
+      <button class="btn" id="reload" type="button" style="margin:0 0 12px">Refresh orders</button>
+      <div id="orders"><p class="sub">Loading…</p></div>
+    </div>
+    <div id="tab-stock" hidden>
     <div class="box help">
       <b>For each product, tap one:</b>
       <ul>
@@ -62,12 +88,13 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     </div>
     <div id="list"></div>
     <div class="box"><a href="owner-review.html">Check new products to add →</a></div>
+    </div>
   </section>
   <footer>Juntu Market · owner page · made by Dalal Technologies</footer>
 </main>
-<script src="config.js?v=20261208-2"></script>
-<script src="data.js?v=20261208-2"></script>
-<script src="catalog.js?v=20261208-2"></script>
+<script src="config.js?v=20261208-3"></script>
+<script src="data.js?v=20261208-3"></script>
+<script src="catalog.js?v=20261208-3"></script>
 <script>
 (() => {
   const KEY = "juntu_owner_pin";
@@ -91,7 +118,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
   async function load() {
     const j = await (await fetch("/api/availability", { cache: "no-store" })).json();
     map = j.map || {};
-    $("#login").hidden = true; $("#app").hidden = false; draw();
+    $("#login").hidden = true; $("#app").hidden = false; draw(); loadOrders();
   }
   function row(p) {
     const a = map[p.id] || { status: "ask", qty: null };
@@ -104,6 +131,64 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
       <div class="qty"><label for="q-${esc(p.id)}" style="font-size:14px">How many (optional)</label><input id="q-${esc(p.id)}" inputmode="numeric" value="${a.qty ?? ""}"></div></div>`;
   }
   function draw() { $("#list").innerHTML = products.map(row).join(""); }
+  /* ---------- orders ---------- */
+  const LABEL = { received: "New", packed: "Packed", shipped: "Shipped", delivered: "Delivered", ready: "Ready for pickup", picked_up: "Picked up" };
+  let orders = [];
+  async function ordersApi(method, body) {
+    const r = await fetch("/api/owner-orders", { method, headers: { "content-type": "application/json", "x-owner-pin": pin }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || "error"), { code: j.error });
+    return j;
+  }
+  async function loadOrders() {
+    $("#orders").innerHTML = `<p class="sub">Loading…</p>`;
+    try { orders = (await ordersApi("GET")).orders || []; drawOrders(); }
+    catch (e) { $("#orders").innerHTML = `<p class="err">Could not load orders. Check your internet and tap Refresh.</p>`; }
+  }
+  function smsText(o) {
+    const first = (o.name || "").split(" ")[0] || "there", link = `${location.origin}/#track?no=${o.no}`;
+    if (o.status === "shipped") return `Hi ${first}, your Juntu Market order ${o.no} has shipped with FedEx. Tracking number: ${o.tracking}. Track it here: ${link}`;
+    if (o.status === "ready") return `Hi ${first}, your Juntu Market order ${o.no} is ready for pickup at 3826 E Shelby Dr, Memphis. See you soon!`;
+    return `Hi ${first}, this is Juntu Market about your order ${o.no}. `;
+  }
+  function ordCard(o) {
+    const ship = o.mode === "ship", d = new Date(o.paid || o.created);
+    const addr = o.ship ? [o.ship.name, o.ship.line1, o.ship.line2, [o.ship.city, o.ship.state, o.ship.postal_code].filter(Boolean).join(" ")].filter(Boolean).map(esc).join("<br>") : "";
+    const btn = (s, t) => `<button type="button" data-s="${s}" class="${o.status === s ? "on" : ""}">${t}</button>`;
+    return `<div class="ord" data-no="${esc(o.no)}">
+      <div class="top"><span>${esc(o.no)}</span><span class="badge ${esc(o.status)}">${LABEL[o.status] || esc(o.status)}</span></div>
+      <div class="sub">${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${ship ? "SHIP" : "PICKUP"} · ${o.total != null ? "$" + Number(o.total).toFixed(2) : ""}</div>
+      <p style="margin:8px 0 4px"><b>${esc(o.name || "")}</b>${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ""}</p>
+      ${(o.items || []).length ? `<div class="sub">${o.items.map(esc).join("<br>")}</div>` : ""}
+      ${ship && addr ? `<p class="sub" style="margin-top:6px"><b>Ship to:</b><br>${addr}</p>` : ""}
+      ${ship ? `<div class="trk"><input inputmode="numeric" placeholder="FedEx tracking number" value="${esc(o.tracking || "")}" aria-label="FedEx tracking number"><button type="button" data-s="shipped">Shipped</button></div>
+        <div class="acts">${btn("packed", "Packed")}${btn("delivered", "Delivered")}</div>`
+        : `<div class="acts">${btn("packed", "Being prepared")}${btn("ready", "Ready for pickup")}${btn("picked_up", "Picked up")}</div>`}
+      <div class="acts">${o.phone ? `<a href="sms:${esc(o.phone)}?&body=${encodeURIComponent(smsText(o))}">Text customer</a>` : ""}${o.tracking ? `<a href="https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">See on FedEx</a>` : ""}</div>
+      <div class="saved" aria-live="polite"></div></div>`;
+  }
+  function drawOrders() {
+    $("#orders").innerHTML = orders.length ? orders.map(ordCard).join("") : `<p class="sub">No paid online orders yet. New orders appear here after the customer pays.</p>`;
+  }
+  $("#orders").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-s]"); if (!b) return;
+    const el = b.closest(".ord"), no = el.dataset.no, msg = el.querySelector(".saved"), inp = el.querySelector(".trk input");
+    const tracking = inp ? inp.value.replace(/\s+/g, "") : "";
+    if (b.dataset.s === "shipped" && !/^\d{12,22}$/.test(tracking)) { msg.textContent = "Type the FedEx tracking number first (12 digits or more)."; msg.classList.add("err"); return; }
+    msg.textContent = "Saving…"; msg.classList.remove("err");
+    try {
+      const j = await ordersApi("POST", { no, status: b.dataset.s, tracking });
+      orders = orders.map(o => o.no === no ? j.order : o);
+      el.outerHTML = ordCard(j.order);
+      const nel = $(`.ord[data-no="${no}"] .saved`); if (nel) nel.textContent = "Saved ✓" + (j.order.phone && ["shipped", "ready"].includes(j.order.status) ? " Tap Text customer to let them know." : "");
+    } catch (er) { msg.textContent = er.code === "bad_tracking" ? "That tracking number doesn’t look right." : "Not saved. Try again."; msg.classList.add("err"); }
+  });
+  $("#reload").addEventListener("click", loadOrders);
+  document.querySelector(".tabs").addEventListener("click", e => {
+    const b = e.target.closest("button[data-tab]"); if (!b) return;
+    document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+    $("#tab-orders").hidden = b.dataset.tab !== "orders"; $("#tab-stock").hidden = b.dataset.tab !== "stock";
+  });
   async function save(el, status, qty) {
     const id = el.dataset.id, msg = el.querySelector(".saved");
     msg.textContent = "Saving…"; msg.classList.remove("err");

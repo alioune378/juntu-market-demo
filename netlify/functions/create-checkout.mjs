@@ -8,6 +8,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { readAvailability } from "../lib/avail.mjs";
+import { newOrderNo, putOrder } from "../lib/orders.mjs";
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -63,7 +64,11 @@ export default async (req) => {
   const origin = (cfg.siteUrl || new URL(req.url).origin).replace(/\/$/, "");
   const f = new URLSearchParams();
   f.set("mode", "payment");
-  f.set("success_url", `${origin}/#order-success?session_id={CHECKOUT_SESSION_ID}`);
+  const orderNo = newOrderNo();
+  f.set("success_url", `${origin}/#order-success?no=${orderNo}&session_id={CHECKOUT_SESSION_ID}`);
+  f.set("client_reference_id", orderNo);
+  f.set("metadata[order_no]", orderNo);
+  f.set("payment_intent_data[metadata][order_no]", orderNo);
   f.set("cancel_url", `${origin}/#checkout`);
   f.set("phone_number_collection[enabled]", "true");
   f.set("billing_address_collection", "auto");
@@ -84,7 +89,7 @@ export default async (req) => {
   if (name) f.set("metadata[customer_name]", name);
   const phone = String(body?.phone || "").replace(/[^\d+()\-\s]/g, "").slice(0, 30);
   if (phone) f.set("metadata[customer_phone]", phone);
-  f.set("payment_intent_data[description]", `Juntu Market online order · ${mode === "ship" ? "Shipping" : "Store pickup"}`);
+  f.set("payment_intent_data[description]", `Juntu Market order ${orderNo} · ${mode === "ship" ? "Shipping" : "Store pickup"}`);
   if (cfg.payments?.statementDescriptorSuffix) f.set("payment_intent_data[statement_descriptor_suffix]", String(cfg.payments.statementDescriptorSuffix).slice(0, 22));
 
   if (mode === "ship") {
@@ -129,7 +134,12 @@ export default async (req) => {
     console.error("stripe_error", r.status, out?.error?.code, out?.error?.message);
     return json(502, { error: "stripe_error" });
   }
-  return json(200, { url: out.url, test: key.includes("_test_") });
+  // Tracking record (status starts "pending" and becomes "received" once Stripe shows it paid).
+  try {
+    await putOrder({ no: orderNo, email: (email || "").toLowerCase(), mode, zip: String(body?.zip || ""), session: out.id,
+      created: new Date().toISOString(), status: "pending", tracking: "", name, phone, history: [{ s: "pending", at: new Date().toISOString() }] });
+  } catch (e) { console.error("order_record_failed", orderNo, String(e)); }
+  return json(200, { url: out.url, no: orderNo, test: key.includes("_test_") });
 };
 
 export const config = { path: "/api/checkout" };

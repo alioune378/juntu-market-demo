@@ -116,3 +116,14 @@ Payments go to the owner's own Stripe account (Juntu Market LLC) and pay out to 
 - Order alerts: in Stripe, turn on email notifications for successful payments. Each payment shows
   "Store pickup (Memphis)" or "Ship to customer", the customer's name, phone and items.
 - Before launch: confirm real prices in `data.js`, then set `demo: false` in `config.js`.
+
+## Order tracking (Dec 2026)
+- Each checkout gets an order number like `JM-261208-K7QD`. It's set as the Stripe `client_reference_id` and appears in the metadata of the session and the payment.
+- A record is saved in Netlify Blobs (store `juntu-orders`). It starts as "pending" and becomes "received" once Stripe shows it paid; the check runs when the owner or the customer opens the order.
+- Customers: `#track` (order number + checkout email) shows the status timeline and the FedEx tracking number with a "Track on FedEx" link. Orders placed on a device are listed under Account and on the track page.
+- Owner: `owner.html` → Orders tab (same PIN as stock).
+  - Shipping orders: Packed → enter tracking number → Shipped → Delivered.
+  - Pickup orders: Being prepared → Ready for pickup → Picked up.
+  - "Text customer" opens a prefilled SMS with the tracking link.
+- APIs: `/api/order` (public, email must match) and `/api/owner-orders` (PIN).
+- Not included: automatic emails or texts. Stripe can email payment receipts (Stripe → Settings → Emails). Tracking emails would need an email service.
