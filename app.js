@@ -748,7 +748,7 @@ const shipTable = () => !FLATCFG ? "" : `<table class="shipt"><thead><tr><th>Pac
 const SHIP_FAQ = !FLATCFG ? [] : [
   ["How much is shipping?", `One flat FedEx price per order, based on how heavy the package is and where it’s going:${shipTable()}`],
   ["How did you set these prices?", "We based them on what FedEx actually charged us to ship real customer orders from our Memphis store to Texas, Illinois, Indiana, Ohio, Georgia, Minnesota, Washington and more. Shipping to western states costs more, so the price is higher there."],
-  ["Why a flat price instead of FedEx’s exact price?", "It’s simpler and there are no surprises: you see the exact shipping price in your cart as soon as you enter your ZIP code, before you pay. On some orders FedEx charges us a little more, on others a little less, and the flat price balances it out."],
+  ["Why a flat price instead of FedEx’s exact price?", "It’s simpler and there are no surprises: you see the exact shipping price in your cart as soon as you enter your ZIP code, before you pay. On some orders FedEx charges us a little more, on others a little less. The flat price also covers the box, tape and packing materials."],
   ["How long does delivery take?", `We ship with FedEx. Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we send them. Delivery times are FedEx estimates, not guarantees.`],
   ["Do you offer free shipping?", "Not at this time. Store pickup in Memphis is always free."],
   ["My order is over 30 lb. Can you ship it?", `Yes, but it needs more than one box, so we price it by phone. Please ${callLine()}, or choose store pickup.`],
