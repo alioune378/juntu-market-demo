@@ -742,23 +742,37 @@ function pFresh() {
   <div class="dept" style="margin-top:0"><div><b>Halal meat</b><span>Beef, lamb, goat and chicken</span></div><div><b>Fish</b><span>From our meat &amp; fish market</span></div><div><b>Fresh vegetables</b><span>Seasonal selection in store</span></div></div>
   <div class="card-box"><b>Ask about today’s selection</b><p style="margin:6px 0 12px">Call us to check what’s available.</p>${storeBtns()}</div>`);
 }
+/* Shipping price table, generated from config.shipping.flat so the FAQ always matches checkout */
+const FLATCFG = CFG.shipping?.flat;
+const shipTable = () => !FLATCFG ? "" : `<table class="shipt"><thead><tr><th>Package weight</th><th>Most states</th><th>Western states*</th></tr></thead><tbody>${FLATCFG.tiers.map((t, i) => `<tr><td>${i ? `${FLATCFG.tiers[i - 1].upToLb}–${t.upToLb} lb` : `Up to ${t.upToLb} lb`}</td><td>${money(t.close)}</td><td>${money(t.far)}</td></tr>`).join("")}</tbody></table><p class="note">*ZIP codes starting with ${FLATCFG.farZipStarts.join(" or ")} (Arizona, California, Colorado, Idaho, Nevada, New Mexico, Oregon, Utah, Washington, Wyoming and nearby). Package weight is the weight of your products plus about ${FLATCFG.boxLb} lb for the box and packing.</p>`;
+const SHIP_FAQ = !FLATCFG ? [] : [
+  ["How much is shipping?", `One flat FedEx price per order, based on how heavy the package is and where it’s going:${shipTable()}`],
+  ["How did you set these prices?", "We based them on what FedEx actually charged us to ship real customer orders from our Memphis store to Texas, Illinois, Indiana, Ohio, Georgia, Minnesota, Washington and more. Shipping to western states costs more, so the price is higher there."],
+  ["Why a flat price instead of FedEx’s exact price?", "It’s simpler and there are no surprises: you see the exact shipping price in your cart as soon as you enter your ZIP code, before you pay. On some orders FedEx charges us a little more, on others a little less, and the flat price balances it out."],
+  ["How long does delivery take?", `We ship with FedEx. Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we send them. Delivery times are FedEx estimates, not guarantees.`],
+  ["Do you offer free shipping?", "Not at this time. Store pickup in Memphis is always free."],
+  ["My order is over 30 lb. Can you ship it?", `Yes, but it needs more than one box, so we price it by phone. Please ${callLine()}, or choose store pickup.`],
+  ["Do you ship to Alaska, Hawaii, Puerto Rico or military addresses?", `Not through the website yet. Please ${callLine()} and we’ll see what we can arrange.`],
+  ["Does my ZIP code have to match my delivery address?", "Yes. The shipping price is set by the ZIP code you enter in your cart, so please use a delivery address in that ZIP code at payment."]
+];
 const DRAFT = `<div class="draft" role="note"><b>Draft for owner review.</b> This policy has not yet been approved by Juntu Market LLC and must be reviewed before publication. Questions in the meantime: <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</div>`;
 const pages = {
   "shipping-info": () => infoPage("Shipping &amp; Pickup", `<p class="psub">Two ways to get your groceries: free pickup at our Memphis store${SHIP_ON ? ", or shipping on eligible products" : ""}.</p>
     <h2>Free Store Pickup</h2><p>Order online and collect your groceries at ${STORE.addr}, ${STORE.cityLong} once your order is ready. Please wait for our message before coming to the store.</p>
     ${SHIP_ON ? `<h2>What can ship</h2><p>Sealed, shelf-stable pantry goods such as grains, millet, flours, sealed cooking oils, seasonings and shelf-stable drinks. Each product page shows whether it can ship.</p>
     <h2>What is pickup only</h2><p>${esc(CFG.shipping?.pickupOnlyNote || "")}</p>
-    <h2>Shipping costs and timing</h2><p>Shipping is calculated at checkout from your address and the weight of your order. You see the cost before you place your order. Delivery areas, fees and timelines will be published here once confirmed by the store.</p>` : ""}
+    <h2>Shipping costs and timing</h2>${FLATCFG ? `<p>One flat FedEx price per order, based on package weight and distance from Memphis. Enter your ZIP code in the cart to see your price before you pay.</p>${shipTable()}<p>Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we ship them (FedEx estimate). Orders over 30 lb, and Alaska, Hawaii, Puerto Rico or military addresses: please ${callLine()}. <a href="#faq">More shipping questions</a>.</p>` : `<p>Shipping is calculated at checkout from your address and the weight of your order. You see the cost before you place your order.</p>`}` : ""}
     <p class="note" style="margin-top:20px">${DEMO ? "Preview note: shipping rules, fees and timelines are configurable and require owner confirmation before launch." : ""}</p>`),
   faq: () => infoPage("Frequently Asked Questions", `<p class="psub">Quick answers about shopping with Juntu African Market.</p>
     ${[["Where is the store?", `Juntu African Market is at ${STORE.addr}, ${STORE.cityLong}. <a href="${STORE.map}" target="_blank" rel="noopener">Get directions</a>.`],
        ["Is store pickup free?", "Yes. Choose <i>Store pickup</i> at checkout and we’ll let you know when your order is ready to collect."],
-       ["Do you ship outside Memphis?", SHIP_ON ? "Shipping is available on eligible shelf-stable products. Each product page shows whether it can ship, and the cost is calculated at checkout." : "Online orders are currently available for store pickup."],
+       ["Do you ship outside Memphis?", SHIP_ON ? "Yes, with FedEx to most U.S. addresses, on eligible shelf-stable products. Each product page shows whether it can ship." : "Online orders are currently available for store pickup."],
+       ...(SHIP_ON ? SHIP_FAQ : []),
        ["Can fresh meat, frozen food or produce be shipped?", "No. Fresh meat, fish, frozen foods and produce are available for store pickup only."],
        ["What is the Juntu Signature Collection?", "Traditional ingredients packed under Juntu Market’s own label, such as red palm oil, baobab powder, thiakry, noflaye and arraw. <a href=\"#juntu-collection\">Shop the collection</a>."],
        ["I can’t find a product online.", `Our store carries more than is listed online — ${callLine()} and we’ll check for you.`],
        ["What are your store hours?", STORE.hours ? esc(STORE.hours) : `Please ${callLine()} for current store hours.`]
-      ].map(([q, a]) => `<details class="acc"><summary>${q}</summary><p>${a}</p></details>`).join("")}`),
+      ].map(([q, a]) => `<details class="acc"><summary>${q}</summary>${a.includes("<table") ? `<div class="acc-b">${a}</div>` : `<p>${a}</p>`}</details>`).join("")}`),
   returns: () => infoPage("Returns &amp; Refunds", `${DRAFT}<p class="psub">Juntu Market will publish its approved returns and refunds policy here before the online store opens.</p><div class="card-box"><b>Problem with an order?</b><p style="margin:6px 0 12px">Contact us with your order number and we’ll help.</p>${storeBtns()}</div>`),
   privacy: () => infoPage("Privacy Policy", `${DRAFT}<p class="psub">Juntu Market will publish its approved privacy policy here before the online store opens.</p><p>Draft summary: contact details are used only to process orders and send order updates.</p>`),
   terms: () => infoPage("Terms &amp; Conditions", `${DRAFT}<p class="psub">Juntu Market will publish its approved terms and conditions here before the online store opens.</p>`),

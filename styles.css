@@ -1009,3 +1009,10 @@ h1,h2,h3{letter-spacing:-.01em}
 .av{display:block;font-size:12px;font-weight:700;color:#5a5a5a;margin-top:2px}
 .av.in{color:var(--g)}
 .av.out{color:var(--r)}
+
+/* shipping price table (FAQ / shipping page) */
+.shipt{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:15px}
+.shipt th,.shipt td{border:2px solid var(--ink);padding:8px 10px;text-align:left}
+.shipt th{background:var(--ink);color:#fff;font-size:13px}
+.shipt td+td{font-weight:800}
+.acc .acc-b{padding:0 0 14px;font-size:14.5px}
