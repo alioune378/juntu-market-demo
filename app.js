@@ -304,7 +304,8 @@ function rateBlock(ctx) {
   const r = rates();
   if (STRIPE() && CFG.shipping?.flat) {
     const q = shipQuote() || {};
-    return `<form class="zipf" data-form="zip"><label class="sr" for="z-${ctx}">Delivery ZIP code</label><input id="z-${ctx}" inputmode="numeric" maxlength="5" placeholder="Delivery ZIP code" value="${esc(S.zip)}"><button type="submit">${S.zip ? "Update" : "Get price"}</button></form>
+    /* not a <form>: on the checkout page this sits inside the checkout form, and nested forms break the button */
+    return `<div class="zipf" data-zipbox><label class="sr" for="z-${ctx}">Delivery ZIP code</label><input id="z-${ctx}" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Delivery ZIP code" value="${esc(S.zip)}"><button type="button" data-act="zipgo">${S.zip ? "Update" : "Get price"}</button></div>
     <p class="err" role="alert" data-err="zip"></p>
     ${r ? `<div class="rates" role="radiogroup" aria-label="Shipping"><label><input type="radio" name="rate-${ctx}" value="fedex" data-act="rate" checked><span>${esc(r[0].name)}<br><small class="note">${r[0].eta}</small></span><span class="rp">${money(r[0].cost)}</span></label></div><p class="note">Flat price by weight and distance from Memphis. Enter an address in this ZIP code on the secure payment page.</p>`
       : `<p class="note">${SHIP_WHY[q.reason] || SHIP_WHY.bad_zip}</p>`}`;
@@ -897,6 +898,7 @@ document.addEventListener("click", e => {
   const a = t.dataset.act, id = t.dataset.id;
   if (t.dataset.blocked) { e.preventDefault(); toast(conflicts().length ? "Resolve the pickup-only items first" : STRIPE() ? "Online shipping opens soon. Choose store pickup or call us." : "Enter a ZIP code to estimate shipping"); return; }
   switch (a) {
+    case "zipgo": setZip(t.closest("[data-zipbox]")); break;
     case "add": add(id); break;
     case "q": e.preventDefault(); runSearch(t.dataset.q); break;
     case "lb-open": lbOpen(+t.dataset.i); break;
@@ -912,7 +914,7 @@ document.addEventListener("click", e => {
     case "close": closeAll(); break;
     case "close-nav": closeAll(); break;
     case "fulfil": fulfilModal(); break;
-    case "set-mode": S.mode = t.dataset.m; save(); renderHeader(); if ($("#modal").classList.contains("on")) { if (conflicts().length === 0 && $("#mbox h2")?.textContent.includes("pickup-only")) closeAll(); else fulfilModal(); } if ($("#drawer").classList.contains("on")) renderDrawer(); if (["cart", "checkout"].includes(route)) render(); break;
+    case "set-mode": if (route === "checkout") syncForm(); S.mode = t.dataset.m; save(); renderHeader(); if ($("#modal").classList.contains("on")) { if (conflicts().length === 0 && $("#mbox h2")?.textContent.includes("pickup-only")) closeAll(); else fulfilModal(); } if ($("#drawer").classList.contains("on")) renderDrawer(); if (["cart", "checkout"].includes(route)) render(); break;
     case "shop-pickup": S.mode = "pickup"; save(); location.hash = "shop"; renderHeader(); toast("Store pickup selected — free at our Memphis store"); break;
     case "rate": S.rate = t.value; save(); if ($("#drawer").classList.contains("on")) renderDrawer(); if (["cart", "checkout"].includes(route)) { const y = scrollY; render(); scrollTo(0, y); } break;
     case "mega": { const m = $("#mega"); const on = !m.classList.contains("on"); m.classList.toggle("on", on); t.setAttribute("aria-expanded", on); break; }
@@ -992,7 +994,17 @@ document.addEventListener("submit", e => {
       : `<p class="err">We couldn’t find an order with that number and email. Check your confirmation email, or call <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</p>`;
   }
 });
+function setZip(box) {
+  if (!box) return;
+  const inp = $("input", box), v = inp.value.trim(), er = box.nextElementSibling;
+  if (!zone(v)) { if (er) er.textContent = "Enter a valid 5-digit U.S. ZIP code."; inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
+  if (route === "checkout" && typeof syncForm === "function") syncForm();
+  S.zip = v; S.mode = "ship"; save(); renderHeader();
+  if ($("#drawer").classList.contains("on")) renderDrawer();
+  if (["cart", "checkout"].includes(route)) { const y = scrollY; render(); scrollTo(0, y); }
+}
 document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.closest?.("[data-zipbox] input")) { e.preventDefault(); setZip(e.target.closest("[data-zipbox]")); return; }
   if (!$("#lb").hidden) { if (e.key === "ArrowLeft") lbGo(-1); else if (e.key === "ArrowRight") lbGo(1); else if (e.key === "Tab") { const f = $$("#lb button"); const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } }
   if (e.key === "Escape") closeAll();
 });
