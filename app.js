@@ -156,7 +156,17 @@ function zone(zip) {
   if (p >= 370 && p <= 385) return 2;
   return { 3: 3, 2: 4, 4: 4, 7: 4, 1: 5, 5: 5, 6: 5, 0: 6, 8: 6, 9: 7 }[zip[0]] || 0;
 }
+/* FedEx flat shipping (config.shipping.flat) — the same quote the checkout function charges */
+const shipQuote = () => (CFG.shipping?.flat && window.JUNTU_SHIP_QUOTE) ? window.JUNTU_SHIP_QUOTE(S.zip, weight()) : null;
+const SHIP_WHY = { bad_zip: "Enter your delivery ZIP code to see the shipping price.",
+  area: "Online shipping isn’t available to Alaska, Hawaii, Puerto Rico or military addresses yet. Please call us to arrange it.",
+  heavy: "This order is over 30 lb, so it ships in more than one box. Call us for a shipping price, or choose store pickup." };
 function rates() {
+  if (STRIPE() && CFG.shipping?.flat) {
+    if (!count()) return null;
+    const q = shipQuote(); if (!q || !q.ok) return null;
+    return [{ id: "fedex", name: q.name || "FedEx shipping", eta: `Estimated ${q.minDays}–${q.maxDays} business days · about ${q.lb} lb`, cost: q.amount }];
+  }
   if (STRIPE()) {
     if (!FLAT.length || !count()) return null;
     return FLAT.map(r => ({ id: r.id || r.name, name: r.name, eta: r.minDays && r.maxDays ? `Estimated ${r.minDays}–${r.maxDays} business days` : "",
@@ -292,6 +302,13 @@ function fulfilModal() {
 function rateBlock(ctx) {
   if (S.mode !== "ship") return `<div class="addr" style="border:0;padding:6px 0">${ic("store")}<div>Pickup at ${STORE.addr}<span>Free · we’ll notify you when it’s ready</span></div></div>`;
   const r = rates();
+  if (STRIPE() && CFG.shipping?.flat) {
+    const q = shipQuote() || {};
+    return `<form class="zipf" data-form="zip"><label class="sr" for="z-${ctx}">Delivery ZIP code</label><input id="z-${ctx}" inputmode="numeric" maxlength="5" placeholder="Delivery ZIP code" value="${esc(S.zip)}"><button type="submit">${S.zip ? "Update" : "Get price"}</button></form>
+    <p class="err" role="alert" data-err="zip"></p>
+    ${r ? `<div class="rates" role="radiogroup" aria-label="Shipping"><label><input type="radio" name="rate-${ctx}" value="fedex" data-act="rate" checked><span>${esc(r[0].name)}<br><small class="note">${r[0].eta}</small></span><span class="rp">${money(r[0].cost)}</span></label></div><p class="note">Flat price by weight and distance from Memphis. Enter an address in this ZIP code on the secure payment page.</p>`
+      : `<p class="note">${SHIP_WHY[q.reason] || SHIP_WHY.bad_zip}</p>`}`;
+  }
   if (STRIPE()) return r ? `<div class="rates" role="radiogroup" aria-label="Shipping options">${r.map(x => `<label><input type="radio" name="rate-${ctx}" value="${x.id}" data-act="rate" ${S.rate === x.id ? "checked" : ""}><span>${esc(x.name)}${x.eta ? `<br><small class="note">${x.eta}</small>` : ""}</span><span class="rp">${x.cost ? money(x.cost) : "Free"}</span></label>`).join("")}</div><p class="note">You’ll enter your delivery address on the secure payment page.</p>`
     : `<p class="note">${SHIP_CLOSED}</p>`;
   return `<form class="zipf" data-form="zip"><label class="sr" for="z-${ctx}">Delivery ZIP code</label><input id="z-${ctx}" inputmode="numeric" maxlength="5" placeholder="Delivery ZIP code" value="${esc(S.zip)}"><button type="submit">Estimate</button></form>
@@ -635,12 +652,12 @@ async function payWithStripe(btn) {
   btn.disabled = true; const label = btn.innerHTML; btn.textContent = "Opening secure payment…";
   try {
     const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ items: S.cart.map(l => ({ id: l.id, qty: l.qty })), mode: S.mode, rate: S.rate,
+      body: JSON.stringify({ items: S.cart.map(l => ({ id: l.id, qty: l.qty })), mode: S.mode, rate: S.rate, zip: S.zip,
         email: co.d.email, phone: co.d.phone, first: co.d.first, last: co.d.last }) });
     const out = await r.json().catch(() => ({}));
     if (r.ok && out.url) { location.href = out.url; return; }
     if (out.error === "not_configured") { payOff = true; render(); toast("Card payments aren’t switched on yet — you can place a test order."); return; }
-    const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", sold_out: "One of your items just sold out. Please remove it and try again.", shipping_not_configured: SHIP_CLOSED };
+    const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", sold_out: "One of your items just sold out. Please remove it and try again.", shipping_not_configured: SHIP_CLOSED, ship_quote: SHIP_WHY[out.reason] || "Please check your delivery ZIP code." };
     throw new Error(why[out.error] || "");
   } catch (e) {
     btn.disabled = false; btn.innerHTML = label;

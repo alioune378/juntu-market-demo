@@ -44,7 +44,23 @@ window.JUNTU_CONFIG = {
        choose store pickup or call. Each rate is a flat fee per order; freeOver (optional) makes it
        free once the cart subtotal reaches that amount. Example:
        { id: "ground", name: "FedEx Ground", amount: 15, freeOver: 150, minDays: 2, maxDays: 6 } */
-    rates: []
+    rates: [],
+
+    /* Flat FedEx shipping by package weight and distance from Memphis (checked against 15+ of
+       Jamila's real FedEx receipts, Dec 2026). When set, it replaces "rates" above.
+       Package weight = items (product "wt") + boxLb for the box and packing.
+       "far" = ZIP codes starting with farZipStarts (West / Mountain states). No free shipping. */
+    flat: {
+      name: "FedEx shipping",
+      minDays: 2, maxDays: 6,
+      boxLb: 1,
+      farZipStarts: ["8", "9"],
+      tiers: [
+        { upToLb: 10, close: 30, far: 30 },
+        { upToLb: 20, close: 40, far: 55 },
+        { upToLb: 30, close: 45, far: 75 }
+      ]
+    }
   },
 
   /* Card payments through the owner's own Stripe account. The secret key is never stored here:
@@ -54,4 +70,20 @@ window.JUNTU_CONFIG = {
     stripe: true,
     statementDescriptorSuffix: ""   // optional; the statement name is set in Stripe → Settings → Public details
   }
+};
+
+/* Shipping quote shared by the website and the checkout function, so both always agree.
+   Returns { ok, amount, far, lb } or { ok: false, reason }. */
+window.JUNTU_SHIP_QUOTE = function (zip, itemsLb) {
+  const f = (window.JUNTU_CONFIG.shipping || {}).flat;
+  if (!f || !f.tiers || !f.tiers.length) return { ok: false, reason: "not_configured" };
+  zip = String(zip || "").trim();
+  if (!/^\d{5}$/.test(zip) || zip === "00000") return { ok: false, reason: "bad_zip" };
+  const p = +zip.slice(0, 3);
+  if (p <= 9 || (p >= 967 && p <= 969) || p >= 995 || (p >= 340 && p <= 349)) return { ok: false, reason: "area" }; // PR/VI, HI/GU, AK, military
+  const lb = Math.round(((Number(itemsLb) || 0) + (f.boxLb || 0)) * 10) / 10;
+  const tier = f.tiers.find(t => lb <= t.upToLb);
+  if (!tier) return { ok: false, reason: "heavy", lb };
+  const far = (f.farZipStarts || []).includes(zip[0]);
+  return { ok: true, amount: far ? tier.far : tier.close, far, lb, name: f.name, minDays: f.minDays, maxDays: f.maxDays };
 };

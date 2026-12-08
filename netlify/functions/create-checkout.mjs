@@ -26,7 +26,7 @@ function site() {
   vm.runInContext(loadSiteFile("data.js"), sandbox);
   vm.runInContext(loadSiteFile("catalog.js"), sandbox); // live products added through tools/catalog.py
   const products = new Map((sandbox.window.JUNTU_PRODUCTS || []).map(p => [p.id, p]));
-  SITE = { cfg: sandbox.window.JUNTU_CONFIG || {}, products };
+  SITE = { cfg: sandbox.window.JUNTU_CONFIG || {}, products, quote: sandbox.window.JUNTU_SHIP_QUOTE };
   return SITE;
 }
 
@@ -40,7 +40,7 @@ export default async (req) => {
 
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "bad_request" }); }
-  const { cfg, products } = site();
+  const { cfg, products, quote } = site();
   if (cfg.payments?.stripe !== true) return json(503, { error: "not_configured" });
 
   const mode = body?.mode === "ship" ? "ship" : "pickup";
@@ -89,7 +89,18 @@ export default async (req) => {
 
   if (mode === "ship") {
     if (cfg.shipping?.enabled === false) return json(400, { error: "shipping_disabled" });
-    const rates = (cfg.shipping?.rates || []).filter(r => r && r.name && Number(r.amount) >= 0);
+    let rates = (cfg.shipping?.rates || []).filter(r => r && r.name && Number(r.amount) >= 0);
+    if (cfg.shipping?.flat) {
+      // FedEx flat price from the cart's weight and the ZIP code (same function the website shows)
+      const lb = lines.reduce((a, l) => a + l.q * (Number(l.p.wt) || 1), 0);
+      const zip = String(body?.zip || "").trim();
+      const q = typeof quote === "function" ? quote(zip, lb) : { ok: false, reason: "not_configured" };
+      if (!q.ok) return json(400, { error: "ship_quote", reason: q.reason });
+      rates = [{ id: "fedex", name: `${q.name || "FedEx shipping"} (ZIP ${zip})`, amount: q.amount, minDays: q.minDays, maxDays: q.maxDays }];
+      f.set("metadata[ship_zip]", zip);
+      f.set("metadata[ship_weight_lb]", String(q.lb));
+      f.set("custom_text[shipping_address][message]", `Shipping was priced for ZIP ${zip}. Please use a delivery address in that ZIP code.`);
+    }
     if (!rates.length) return json(400, { error: "shipping_not_configured" });
     const chosen = String(body?.rate || "");
     rates.sort((a, b) => (b.id === chosen) - (a.id === chosen));
