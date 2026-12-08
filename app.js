@@ -335,9 +335,9 @@ let featTab = "all";
 /* Homepage curation: each product appears in only one homepage section (19 products, no repeats).
    Featured = everyday West African staples · Signature = Juntu label · African = more kitchen staples
    · Caribbean = island favorites · Pantry = cupboard basics. Tabs other than "Featured" are user-driven. */
-const FEAT = ["afrigrid-ijebu-garri", "tropiway-cocoyam-fufu", "honey-beans-oloyin", "maggi-chicken-cubes", "milo-tin-1-5kg", "sunquick-mandarin"];
-const AFR = ["titus-sardines", "indomie-onion-chicken", "birds-custard"];
-const PAN = ["nido-fortificada", "rosa-margarine-450g", "peak-evaporated-milk"];
+const FEAT = ["tropiway-cocoyam-fufu", "tropiway-plantain-fufu", "honey-beans-oloyin", "exeter-corned-beef", "zwan-chicken-luncheon-loaf", "safi-sardines"];
+const AFR = ["belma-sardines", "hot-safi-sardines", "indomie-onion-chicken"];
+const PAN = ["peak-evaporated-milk", "zwan-chicken-beef-luncheon-loaf"];
 const featList = () => (featTab === "all" ? FEAT.map(byId).filter(Boolean) : inCat(featTab)).slice(0, 6);
 const featTabs = [["all", "Best sellers"], ["juntu", "Juntu"], ["rice-grains", "Grains & Flours"], ["pantry", "Pantry"], ["drinks", "Beverages"]];
 
@@ -413,7 +413,7 @@ function pHome() {
       <div class="hero-copy">
         <span class="eyebrow">African &amp; Caribbean grocery · Memphis</span>
         <h1 class="disp">Groceries from home, packed in Memphis.</h1>
-        <p class="lead">Rice, palm oil, garri, thiakry and the brands you know, straight from our shelves on E Shelby Dr. Pick up in the store or get it shipped.</p>
+        <p class="lead">Palm oil, thiakry, fufu and the brands you know, straight from our shelves on E Shelby Dr. Pick up in the store or get it shipped.</p>
         <div class="ctas"><a class="btn lg" href="#shop">${ic("bag", 18, 2)} Shop Now</a><a class="btn ghost lg" href="#juntu-collection">Discover Juntu Products</a></div>
         <div class="facts"><span>${ic("store", 18)} Free pickup in Memphis</span>${SHIP_ON ? `<span>${ic("truck", 18)} Shipping on eligible items</span>` : ""}<span>${ic("check", 18)} ${P.length} products online</span></div>
       </div>
@@ -429,7 +429,7 @@ function pHome() {
 
   <section class="sec" style="padding-top:0" aria-labelledby="fh"><div class="wrap">
     ${sh('<span id="fh">Shop our shelves</span>', "Everyday West African staples from our Memphis shelves.", '<a class="more" href="#shop">See all ' + P.length + ' →</a>')}
-    <div class="tabs" role="tablist" aria-label="Product groups">${featTabs.map(([k, t]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${featTab === k}">${t}</button>`).join("")}</div>
+    <div class="tabs" role="tablist" aria-label="Product groups">${featTabs.filter(([k]) => k === "all" || inCat(k).length).map(([k, t]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${featTab === k}">${t}</button>`).join("")}</div>
     <div id="featgrid">${grid(featList(), "g6")}</div>
   </div></section>
 
@@ -448,21 +448,21 @@ function pHome() {
 
   <section class="sec" aria-labelledby="ah"><div class="wrap feat">
     <a class="feat-img afr" href="#shop-african"><img src="assets/brand/pantry-wide.webp" alt="Kente cloth beneath bowls of hibiscus, rice, beans, millet, flour and spices with cassava, plantain and palm oil" width="1000" height="667" loading="lazy">
-      <div><span class="fi-k">African Favorites</span><h2 id="ah">The flavors of a West African kitchen.</h2><p>Sardines, noodles, custard and the everyday staples you grew up cooking with.</p><b>Shop African Favorites →</b></div></a>
+      <div><span class="fi-k">African Favorites</span><h2 id="ah">The flavors of a West African kitchen.</h2><p>Sardines, noodles and the everyday staples you grew up cooking with.</p><b>Shop African Favorites →</b></div></a>
     <div class="grid g3 rail">${afr.map(card).join("")}</div>
   </div></section>
 
-  <section class="sec" style="padding-top:0" aria-labelledby="ch"><div class="wrap"><div class="carib">
+${car.length ? `  <section class="sec" style="padding-top:0" aria-labelledby="ch"><div class="wrap"><div class="carib">
     <div class="carib-img"><img src="assets/brand/caribbean-wide.webp" alt="Red kidney beans for rice and peas beside scotch bonnet peppers and whole cloves" width="640" height="320" loading="lazy"></div>
     <div class="carib-body"><span class="eyebrow carib-k">Caribbean Favorites</span>
-      <h2 id="ch">A taste of the islands, too.</h2><p>Fragrant rice for rice and peas, sea moss and pantry essentials from across the Caribbean.</p>
+      <h2 id="ch">A taste of the islands, too.</h2><p>Pantry essentials loved across the Caribbean.</p>
       <div class="hcards">${car.map(hcard).join("")}</div>
       <p class="ask">${ic("chat", 18)}<span>Looking for a Caribbean staple you don’t see online? Our store carries more — ${callLine()}.</span></p>
       <a class="more" href="#shop-caribbean">Shop Caribbean Favorites →</a>
-    </div></div></div></section>
+    </div></div></div></section>` : ""}
 
   <section class="sec" style="padding-top:0" aria-labelledby="ph"><div class="wrap">
-    ${sh('<span id="ph">Pantry essentials</span>', "Powdered milk, evaporated milk and margarine — the cupboard basics.", '<a class="more" href="#shop-pantry">Shop pantry →</a>')}
+    ${sh('<span id="ph">Pantry essentials</span>', "Evaporated milk, luncheon loaf and the cupboard basics.", '<a class="more" href="#shop-pantry">Shop pantry →</a>')}
     <div class="plist">${pan.map(hcard).join("")}</div>
   </div></section>
 
@@ -788,7 +788,7 @@ function render() {
 }
 
 /* ---------- search box ---------- */
-const POPULAR = ["palm oil", "thiakry", "baobab", "garri", "fufu", "Maggi", "rice", "sea moss"];
+const POPULAR = ["palm oil", "thiakry", "baobab", "fufu", "sardines", "corned beef", "honey beans", "noflaye"];
 function runSearch(v) { Q = v; qi.value = v; F = { brands: [], min: "", max: "", sort: "featured" }; sg.classList.remove("on"); qi.blur(); if (location.hash === "#search") render(); else location.hash = "search"; }
 const qi = $("#q"), sg = $("#sugg");
 let sIdx = -1;
