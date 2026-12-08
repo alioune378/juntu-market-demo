@@ -23,6 +23,7 @@ export default async (req) => {
   if (!o) return json(404, { error: "not_found" });
   if (o.mode !== "ship") return json(400, { error: "not_shipping" });
   if (["pending", "cancelled"].includes(o.status)) return json(400, { error: "not_paid" });
+  if (!o.label && /priced for ZIP/.test(o.alert || "") && !b.force) return json(409, { error: "zip_mismatch" });
   try {
     if (o.label?.txId) {                       // never buy twice
       if (b.reprint) { o.label.url = await labelUrl(o.label.txId); await putOrder(o); }

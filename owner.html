@@ -142,7 +142,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     return j;
   }
   const done = o => ["shipped", "delivered", "picked_up"].includes(o.status);
-  const needsLabel = o => o.mode === "ship" && o.status === "received" && !o.label;
+  const needsLabel = o => o.mode === "ship" && o.status === "received" && !o.label && !/priced for ZIP/.test(o.alert || "");
   const toPrint = () => orders.filter(o => o.label && o.label.url && !printed[o.no]);
   async function loadOrders() {
     $("#orders").innerHTML = `<p class="sub">Loading…</p>`;
@@ -209,7 +209,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
       for (let i = 0; i < list.length; i++) {
         prog.textContent = `Creating label ${i + 1} of ${list.length}…`;
         try { const j = await oapi("/api/labels", "POST", { no: list[i].no }); orders = orders.map(o => o.no === j.order.no ? j.order : o); ok++; }
-        catch (er) { bad++; const o = orders.find(x => x.no === list[i].no); if (o) o.alert = er.code === "no_address" ? "Missing delivery address. Call the customer." : er.code === "no_fedex_rate" ? "FedEx could not price this address. Check it, or ship at the counter." : "Label not created. Try again."; }
+        catch (er) { bad++; const o = orders.find(x => x.no === list[i].no); if (o) o.alert = er.code === "zip_mismatch" ? (o.alert || "Address ZIP does not match the shipping price. Call the customer.") : er.code === "no_address" ? "Missing delivery address. Call the customer." : er.code === "no_fedex_rate" ? "FedEx could not price this address. Check it, or ship at the counter." : "Label not created. Try again."; }
       }
       drawOrders(); $("#prog").textContent = `${ok} label${ok === 1 ? "" : "s"} created${bad ? `, ${bad} need attention (see red notes)` : ""}. Tap Print labels.`;
       return;

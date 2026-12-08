@@ -15,6 +15,6 @@ export function site() {
   const sandbox = { window: {} };
   vm.createContext(sandbox);
   vm.runInContext(load("config.js"), sandbox);
-  SITE = { cfg: sandbox.window.JUNTU_CONFIG || {} };
+  SITE = { cfg: sandbox.window.JUNTU_CONFIG || {}, quote: sandbox.window.JUNTU_SHIP_QUOTE };
   return SITE;
 }

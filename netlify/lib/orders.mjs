@@ -41,6 +41,22 @@ export async function listOrders(limit = 100) {
   for (const no of idx) { const o = await s.get("o/" + no, { type: "json" }); if (o) out.push(o); }
   return out;
 }
+/* If the customer priced shipping with one ZIP but entered a delivery address that costs more, flag it for the owner. */
+import { site } from "./site.mjs";
+export function shipMismatch(o) {
+  try {
+    if (o.mode !== "ship" || !o.zip || !o.ship?.postal_code) return "";
+    const real = String(o.ship.postal_code).slice(0, 5);
+    if (real === o.zip) return "";
+    const { cfg, quote } = site();
+    if (typeof quote !== "function") return "";
+    const box = cfg.shipping?.flat?.boxLb || 0, items = Math.max(0, (Number(o.lb) || 0) - box);
+    const a = quote(o.zip, items), b = quote(real, items);
+    if (!b.ok) return `Shipping was priced for ZIP ${o.zip}, but the address is ZIP ${real}, which we don't ship to online. Call the customer before shipping.`;
+    if (a.ok && b.amount > a.amount) return `Shipping was priced for ZIP ${o.zip} ($${a.amount}), but the address is ZIP ${real} ($${b.amount}). Call the customer before shipping.`;
+    return "";
+  } catch { return ""; }
+}
 /* Stripe helpers (REST, no SDK) */
 export async function stripeGet(path, key) {
   const r = await fetch("https://api.stripe.com/v1/" + path, { headers: { authorization: `Bearer ${key}`, "stripe-version": "2024-06-20" } });
@@ -68,6 +84,7 @@ export async function syncPaid(o, key) {
       ship: sd ? { name: sd.name, ...sd.address } : null
     });
     o.history = [...(o.history || []), { s: "received", at: new Date().toISOString() }];
+    const mm = shipMismatch(o); if (mm) o.alert = mm;
     await putOrder(o);
   } catch (e) { console.error("sync_failed", o.no, String(e)); }
   return o;
