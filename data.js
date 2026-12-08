@@ -79,7 +79,7 @@ window.JUNTU_PRODUCTS = [
   { id: "safi-sardines", src: "juntu", img: "safi-sardines-v2", hi: true, brand: "Safi", name: "Safi Sardines in Sunflower Oil", size: "4.4 oz (125 g)",
     price: 2.99, wt: 0.4, ship: true, cats: ["pantry", "african"], tags: ["safi", "sardines", "sardine", "fish tin", "tinned fish", "tournesol"],
     desc: "Safi Moroccan sardines in sunflower oil, 125 g tin." },
-  { id: "hot-safi-sardines", src: "juntu", img: "hot-safi-sardines-v2", hi: true, brand: "Safi", name: "Hot Safi Sardines in Spicy Sunflower Oil", size: "4.4 oz (125 g)",
+  { id: "hot-safi-sardines", src: "brand", img: "hot-safi-sardines-v3", hi: true, brand: "Safi", name: "Hot Safi Sardines in Spicy Sunflower Oil", size: "4.4 oz (125 g)",
     price: 2.99, wt: 0.4, ship: true, cats: ["pantry", "african"], tags: ["safi", "hot safi", "spicy sardines", "sardines", "pimentée", "tinned fish"],
     desc: "Hot Safi Moroccan sardines in spicy sunflower oil, 125 g tin." },
 ];
