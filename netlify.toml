@@ -37,6 +37,12 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "public, max-age=0, must-revalidate"
 
+[[headers]]
+  for = "/owner.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # Catalog source files and tools are not part of the public site
 [[redirects]]
   from = "/tools/*"
@@ -45,6 +51,11 @@
   force = true
 [[redirects]]
   from = "/catalog/*"
+  to = "/index.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
   to = "/index.html"
   status = 404
   force = true

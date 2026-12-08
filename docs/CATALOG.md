@@ -68,3 +68,13 @@ See `docs/catalog-image-sources.csv` for the image route for every product.
 - **Commercial brands**: use clean manufacturer or authorized distributor shots that match the exact flavor, size and selling unit. Never use damaged cartons, tilted cans or AI-made versions.
 - **Juntu Signature**: enhanced photos may fix wrinkles, light and perspective. They must keep the label, colour, texture and quantity, and Jamila must approve them before they are switched on.
 - `docs/image-register.csv` records the source, permission or approval, quality and next action for every live image.
+
+## Availability (owner page)
+- `owner.html` is the owner's stock page. She signs in with a PIN, stored as the `OWNER_PIN` variable in Netlify. For each live product she taps **Available**, **Ask** or **Sold out**, and can optionally add a quantity, which only she sees.
+- Changes save to Netlify Blobs (store `juntu-availability`) through `/api/availability` and show on the site right away.
+- What customers see:
+  - **Ask**, the default: "Subject to availability"; the store confirms items before packing the order.
+  - **Available**: "Available".
+  - **Sold out**: can't be added to the cart, and checkout rejects it on the server.
+- If the storage service can't be reached, every product shows "Subject to availability" and sales are never blocked.
+- `promote` no longer requires a stock count. Availability is managed on the owner page instead.

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<title>Stock | Juntu Market (owner only)</title>
+<style>
+@font-face { font-family: "Archivo Black"; src: url(assets/fonts/ArchivoBlack.woff) format("woff"); font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(assets/fonts/DMSans-var.woff) format("woff"); font-weight: 100 1000; font-display: swap; }
+:root { --ink: #141414; --r: #C8292F; --y: #F5BE1E; --g: #087C36; --mute: #555; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.45 "DM Sans", system-ui, sans-serif; color: var(--ink); background: #f3f1ec; }
+header { background: var(--ink); color: #fff; padding: 16px; position: sticky; top: 0; z-index: 5; }
+header h1 { font: 22px/1.1 "Archivo Black", sans-serif; margin: 0; }
+header p { margin: 4px 0 0; font-size: 14px; color: #ddd; }
+main { max-width: 680px; margin: 0 auto; padding: 14px 12px 60px; }
+.box { background: #fff; border: 2px solid var(--ink); padding: 14px; margin-bottom: 14px; }
+.help { background: var(--y); }
+.help b { font: 18px "Archivo Black", sans-serif; display: block; margin-bottom: 6px; }
+.help ul { margin: 0; padding-left: 20px; }
+label { font-weight: 700; font-size: 15px; display: block; }
+input { font: 18px "DM Sans"; padding: 10px; border: 2px solid var(--ink); width: 100%; margin-top: 6px; background: #fff; }
+.btn { min-height: 48px; font: 800 16px "DM Sans"; border: 2px solid var(--ink); background: var(--ink); color: #fff; padding: 0 16px; width: 100%; margin-top: 10px; }
+.it { display: grid; grid-template-columns: 64px 1fr; gap: 10px; background: #fff; border: 2px solid var(--ink); padding: 10px; margin-bottom: 10px; }
+.it img { width: 64px; height: 64px; object-fit: contain; background: #fff; }
+.nm { font-weight: 800; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--mute); }
+.st { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.st button { min-height: 46px; font: 800 14px "DM Sans"; border: 2px solid var(--ink); background: #fff; color: var(--ink); padding: 4px; }
+.st [data-s=in][aria-pressed=true] { background: var(--g); border-color: var(--g); color: #fff; }
+.st [data-s=ask][aria-pressed=true] { background: var(--y); }
+.st [data-s=out][aria-pressed=true] { background: var(--r); border-color: var(--r); color: #fff; }
+.qty { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.qty input { width: 90px; margin: 0; padding: 6px 8px; font-size: 16px; }
+.saved { font-size: 13px; color: var(--g); font-weight: 700; min-height: 18px; }
+.err { color: var(--r); font-weight: 700; }
+h2 { font: 16px "Archivo Black", sans-serif; text-transform: uppercase; margin: 20px 0 8px; }
+a { color: var(--ink); }
+footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24px; }
+</style>
+</head>
+<body>
+<header><h1>Juntu stock</h1><p>Tap to change. It saves right away and the website updates.</p></header>
+<main>
+  <section id="login" class="box">
+    <label for="pin">Your PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
+    <button class="btn" id="go" type="button">Open</button>
+    <p id="lerr" class="err" role="alert"></p>
+  </section>
+  <section id="app" hidden>
+    <div class="box help">
+      <b>For each product, tap one:</b>
+      <ul>
+        <li><strong>Available</strong>: you have it now.</li>
+        <li><strong>Ask</strong>: not sure. Customers see “Subject to availability” and you confirm before packing.</li>
+        <li><strong>Sold out</strong>: customers can’t buy it.</li>
+      </ul>
+      <p style="margin:8px 0 0">“How many” is only for you. Customers never see the number. If you type 0, it switches to Sold out.</p>
+    </div>
+    <div id="list"></div>
+    <div class="box"><a href="owner-review.html">Check new products to add →</a></div>
+  </section>
+  <footer>Juntu Market · owner page · made by Dalal Technologies</footer>
+</main>
+<script src="config.js?v=20261207-5"></script>
+<script src="data.js?v=20261207-5"></script>
+<script src="catalog.js?v=20261207-5"></script>
+<script>
+(() => {
+  const KEY = "juntu_owner_pin";
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const img = p => p.src === "list" ? `assets/products/list/${p.file}` : p.src === "cat" ? `assets/products/${p.dir}/${p.img}-480.webp` : `assets/products/${p.img}-480.webp`;
+  const products = (window.JUNTU_PRODUCTS || []).filter(p => p.price > 0);
+  let pin = ""; try { pin = localStorage.getItem(KEY) || ""; } catch (e) {}
+  let map = {};
+  async function api(body) {
+    const r = await fetch("/api/availability", { method: "POST", headers: { "content-type": "application/json", "x-owner-pin": pin }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || "error"), { code: j.error });
+    return j;
+  }
+  async function login() {
+    $("#lerr").textContent = "";
+    try { await api({ check: true }); try { localStorage.setItem(KEY, pin); } catch (e) {} await load(); }
+    catch (e) { $("#lerr").textContent = e.code === "wrong_pin" ? "That PIN is not right. Try again." : e.code === "not_configured" ? "The owner page is not switched on yet. Ask Pape." : "Could not connect. Check your internet and try again."; $("#login").hidden = false; }
+  }
+  async function load() {
+    const j = await (await fetch("/api/availability", { cache: "no-store" })).json();
+    map = j.map || {};
+    $("#login").hidden = true; $("#app").hidden = false; draw();
+  }
+  function row(p) {
+    const a = map[p.id] || { status: "ask", qty: null };
+    return `<div class="it" data-id="${esc(p.id)}"><img src="${img(p)}" alt="">
+      <div><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.size || "")} · $${p.price.toFixed(2)}</div><div class="saved" aria-live="polite"></div></div>
+      <div class="st" role="group" aria-label="Stock for ${esc(p.name)}">
+        <button type="button" data-s="in" aria-pressed="${a.status === "in"}">Available</button>
+        <button type="button" data-s="ask" aria-pressed="${a.status === "ask"}">Ask</button>
+        <button type="button" data-s="out" aria-pressed="${a.status === "out"}">Sold out</button></div>
+      <div class="qty"><label for="q-${esc(p.id)}" style="font-size:14px">How many (optional)</label><input id="q-${esc(p.id)}" inputmode="numeric" value="${a.qty ?? ""}"></div></div>`;
+  }
+  function draw() { $("#list").innerHTML = products.map(row).join(""); }
+  async function save(el, status, qty) {
+    const id = el.dataset.id, msg = el.querySelector(".saved");
+    msg.textContent = "Saving…"; msg.classList.remove("err");
+    try {
+      const j = await api({ updates: [{ id, status, qty }] }); map = j.map;
+      el.querySelectorAll(".st button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === status));
+      msg.textContent = "Saved ✓";
+    } catch (e) { msg.textContent = "Not saved. Try again."; msg.classList.add("err"); }
+  }
+  $("#list").addEventListener("click", e => {
+    const b = e.target.closest(".st button"); if (!b) return;
+    const el = b.closest(".it"), q = el.querySelector(".qty input").value.trim();
+    save(el, b.dataset.s, q === "" ? null : Math.max(0, parseInt(q, 10) || 0));
+  });
+  $("#list").addEventListener("change", e => {
+    const inp = e.target.closest(".qty input"); if (!inp) return;
+    const el = inp.closest(".it"), q = inp.value.trim(), cur = (map[el.dataset.id] || {}).status || "ask";
+    const n = q === "" ? null : Math.max(0, parseInt(q, 10) || 0);
+    save(el, n === 0 ? "out" : (n > 0 && cur === "out" ? "in" : cur), n);
+  });
+  $("#go").addEventListener("click", () => { pin = $("#pin").value.trim(); login(); });
+  $("#pin").addEventListener("keydown", e => { if (e.key === "Enter") $("#go").click(); });
+  if (pin) login();
+})();
+</script>
+</body>
+</html>

@@ -27,8 +27,11 @@ const PHOTOS = [
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => n == null ? "Price soon" : "$" + (Math.round(n * 100) / 100).toFixed(2);
-const priced = p => p && p.price > 0 && p.stock !== 0;
-const soldOut = p => p && p.price > 0 && p.stock === 0;
+/* Availability comes from the owner dashboard (/api/availability): "in" Available, "ask" Subject to availability
+   (default until the owner confirms), "out" Sold out. Stock numbers are never shown to customers. */
+const soldOut = p => p && p.price > 0 && (p.stock === 0 || p.avail === "out");
+const priced = p => p && p.price > 0 && !soldOut(p);
+const availTag = p => !(p.price > 0) ? "" : soldOut(p) ? `<span class="av out">Sold out</span>` : p.avail === "in" ? `<span class="av in">Available</span>` : `<span class="av">Subject to availability</span>`;
 
 /* ---------- icons ---------- */
 const I = {
@@ -212,11 +215,11 @@ const card = p => `<article class="card">
   <a class="im" href="#p-${p.id}" tabindex="-1" aria-hidden="true"><img src="${imgS(p)}" alt="${esc(alt(p))}" width="480" height="480" loading="lazy"></a>
   ${p.src === "juntu" && p.brand === "Juntu" ? '<span class="tagj">Juntu</span>' : ""}
   <div class="bd"><span class="br">${esc(p.brand)}</span>
-  <h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>${p.size ? `<span class="sz">${esc(p.size)}</span>` : ""}
+  <h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>${p.size ? `<span class="sz">${esc(p.size)}</span>` : ""}${availTag(p)}
   <div class="row"><span class="price">${money(p.price)}</span>${chip(p)}</div>
   <div class="add" data-add="${p.id}">${addCtl(p)}</div></div></article>`;
 const hcard = p => `<article class="hc"><a class="im" href="#p-${p.id}" tabindex="-1" aria-hidden="true"><img src="${imgS(p)}" alt="${esc(alt(p))}" width="160" height="160" loading="lazy"></a>
-  <div><span class="br">${esc(p.brand)}${p.size ? " · " + esc(p.size) : ""}</span><h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>
+  <div><span class="br">${esc(p.brand)}${p.size ? " · " + esc(p.size) : ""}</span><h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>${availTag(p)}
   <div class="pr"><span class="price">${money(p.price)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
 const grid = (list, cls = "") => `<div class="grid ${cls}">${list.map(card).join("")}</div>`;
 const sh = (title, sub, link) => `<div class="sh"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${link || ""}</div>`;
@@ -541,7 +544,7 @@ function pProduct(id) {
     <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button></div>
     <div class="pinfo"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
       ${p.size ? `<div class="sz">${esc(p.size)}</div>` : `<div class="sz">Size: see package</div>`}
-      <div class="price">${money(p.price)}</div>${DEMO ? `<p class="pnote">Preview price — to be confirmed by the store</p>` : `<div style="height:14px"></div>`}
+      <div class="price">${money(p.price)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
       <div class="buy"><div class="step" role="group" aria-label="Quantity"><button type="button" data-act="pq-" aria-label="Decrease quantity">−</button><output id="pq">1</output><button type="button" data-act="pq+" aria-label="Increase quantity">+</button></div>
       <button class="btn" type="button" data-act="add-n" data-id="${p.id}">${ic("bag", 18, 2)} Add to cart</button></div>
       <div class="incart" data-add="${p.id}" data-pdp="1">${qty(p.id) ? `${ic("check", 16, 2.4)} ${qty(p.id)} in your cart · <button class="link" type="button" data-act="open-cart">View cart</button>` : ""}</div>
@@ -637,7 +640,7 @@ async function payWithStripe(btn) {
     const out = await r.json().catch(() => ({}));
     if (r.ok && out.url) { location.href = out.url; return; }
     if (out.error === "not_configured") { payOff = true; render(); toast("Card payments aren’t switched on yet — you can place a test order."); return; }
-    const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", shipping_not_configured: SHIP_CLOSED };
+    const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", sold_out: "One of your items just sold out. Please remove it and try again.", shipping_not_configured: SHIP_CLOSED };
     throw new Error(why[out.error] || "");
   } catch (e) {
     btn.disabled = false; btn.innerHTML = label;
@@ -976,6 +979,12 @@ syncFooter(); window.addEventListener("resize", syncFooter);
 $$(".fd summary").forEach(su => su.addEventListener("click", e => { if (innerWidth > 760) e.preventDefault(); }));
 
 render();
+
+/* Owner availability settings (Available / Subject to availability / Sold out). Until they load, or if the
+   service is unreachable, every priced product shows "Subject to availability". */
+const applyAvail = map => { for (const p of ALL) { const a = map[p.id]; p.avail = a ? a.status : "ask"; } };
+applyAvail({});
+fetch("/api/availability", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.map) { applyAvail(j.map); S.cart = S.cart.filter(l => !soldOut(byId(l.id))); save(); render(); renderHeader(); } }).catch(() => {});
 
 window.__juntu = { S, ALL, get P() { return P; }, search, rates, zone, okList, rebuild, render };
 }

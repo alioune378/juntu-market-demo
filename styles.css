@@ -1004,3 +1004,8 @@ h1,h2,h3{letter-spacing:-.01em}
 .btn.soon{background:#fff;color:var(--ink);border-style:dashed}
 .btn.soon:hover{background:var(--y);border-style:solid}
 .price:empty{display:none}
+
+/* availability label (owner dashboard) */
+.av{display:block;font-size:12px;font-weight:700;color:#5a5a5a;margin-top:2px}
+.av.in{color:var(--g)}
+.av.out{color:var(--r)}

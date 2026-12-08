@@ -25,7 +25,7 @@ Commands
   python3 tools/catalog.py report                counts and what is missing per product
 
 Nothing here ever invents a price, size, stock level or image. Promotion requires:
-  owner_confirmed date, price > 0, size, stock >= 0, image files present in all three sizes,
+  owner_confirmed date, price > 0, size, image files present in all three sizes,
   img_source_url and img_permission recorded, img_permission not "none"/"not obtained".
 """
 import csv, json, os, re, sys, datetime
@@ -78,8 +78,8 @@ def problems(r):
         out.append("price missing")
     if not r["size"].strip():
         out.append("size missing")
-    if not r["stock"].strip().isdigit():
-        out.append("stock missing")
+    if r["stock"].strip() and not r["stock"].strip().isdigit():
+        out.append("stock must be a whole number (or blank)")
     files = img_files(r)
     if not files or not all(os.path.exists(p) for p in files):
         out.append("image files missing")
@@ -113,7 +113,7 @@ def live_entry(r):
         "id": r["site_id"] or slug(f"{r['brand']} {r['name']}"),
         "sku": r["sku"], "upc": r["upc"] or None, "src": "cat", "dir": r["folder"], "img": r["img"], "hi": True,
         "brand": r["brand"], "name": r["name"], "size": r["size"], "price": round(float(r["price"]), 2),
-        "stock": int(r["stock"]), "wt": float(r["wt"]) if r["wt"] else None, "ship": True,
+        "stock": int(r["stock"]) if r["stock"].strip() else None, "wt": float(r["wt"]) if r["wt"] else None, "ship": True,
         "cats": [c for c in r["cats"].split("|") if c], "tags": [t for t in r["tags"].split("|") if t],
         "desc": r["desc"] or f"{r['name']}, {r['size']}.",
     }

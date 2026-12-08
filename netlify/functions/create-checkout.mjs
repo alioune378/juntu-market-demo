@@ -7,6 +7,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { readAvailability } from "../lib/avail.mjs";
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -48,11 +49,13 @@ export default async (req) => {
 
   const lines = [];
   let subtotal = 0;
+  const avail = (await readAvailability()) || {}; // owner's stock settings; unavailable storage never blocks a sale
   for (const it of items) {
     const p = products.get(String(it?.id || ""));
     const q = Math.floor(Number(it?.qty));
     if (!p || !(q >= 1 && q <= 99) || !(p.price > 0) || p.stock === 0) return json(400, { error: "invalid_item", id: it?.id });
     if (mode === "ship" && !p.ship) return json(400, { error: "pickup_only_item", id: p.id });
+    if (avail[p.id]?.status === "out") return json(400, { error: "sold_out", id: p.id });
     lines.push({ p, q });
     subtotal += cents(p.price) * q;
   }
