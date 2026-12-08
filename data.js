@@ -65,7 +65,7 @@ window.JUNTU_PRODUCTS = [
   { id: "tropical-sun-fragrant-rice", src: "brand", img: "tropical-sun-fragrant-rice-v2", brand: "Tropical Sun", name: "Tropical Sun Fragrant Rice", size: "",
     price: 14.99, wt: 11, ship: true, cats: ["rice-grains", "caribbean"], tags: ["rice", "fragrant rice", "jasmine", "tropical sun", "riz"],
     desc: "Tropical Sun fragrant long-grain rice for everyday meals, rice and peas or jollof." },
-  { id: "afrigrid-ijebu-garri", src: "list", file: "07_ijebu_garri_afrigrid.webp", brand: "Afrigrid", name: "Afrigrid Ijebu Garri", size: "2 kg (4.4 lb)",
+  { id: "afrigrid-ijebu-garri", src: "brand", img: "afrigrid-ijebu-garri-v2", brand: "Afrigrid", name: "Afrigrid Ijebu Garri", size: "2 kg (4.4 lb)",
     price: 9.99, wt: 4.6, ship: true, cats: ["rice-grains", "african"], tags: ["garri", "gari", "ijebu", "cassava flakes", "eba", "cassava", "afrigrid"],
     desc: "Afrigrid Ijebu garri, crisp cassava granules for soaking or making eba." },
   { id: "honey-beans-oloyin", src: "list", file: "10_honey_beans_oloyin_5lbs.webp", brand: "Market pack", name: "Honey Beans (Oloyin)", size: "5 lb",
