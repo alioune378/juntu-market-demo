@@ -41,6 +41,7 @@ const I = {
   lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   phone: '<path d="M5 3.5h3.5l1.7 4.3-2.3 1.4a11 11 0 0 0 5 5l1.4-2.3 4.3 1.7V17a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  vol: '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
   chat: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8.4 19.4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   bag: '<path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>',
@@ -381,6 +382,31 @@ function storeInfo(h) {
       <a class="btn ghost" href="#shop">${ic("bag", 18)} Shop Online</a>${waBtn()}
     </div></div>`;
 }
+/* Store tour video (owner's own footage, edited by Pape Sene). Plays muted only while on screen. */
+const tourSection = () => `<section class="tour" aria-labelledby="tvh"><div class="wrap tour-in">
+    <div class="tour-ph">
+      <video id="tourv" src="assets/video/juntu-store-tour-720.mp4" poster="assets/video/juntu-store-tour-poster.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="Short video tour of Juntu African Market: fresh peppers and garden eggs, fish, pantry shelves, teas and milk"></video>
+      <button type="button" class="tour-snd" data-act="tour-snd" aria-pressed="false">${ic("vol", 16)}<span>Sound on</span></button>
+    </div>
+    <div class="tour-copy">
+      <span class="eyebrow">Inside the store</span>
+      <h2 id="tvh" class="disp">Walk our aisles.</h2>
+      <p>Fresh peppers and garden eggs, fish, fufu, teas, milk and the brands you grew up with. This is what is on our shelves at ${esc(STORE.addr)} right now.</p>
+      <div class="ctas"><a class="btn lg" href="#shop">${ic("bag", 18, 2)} Shop the shelves</a><a class="btn ghost lg" href="${STORE.map}" target="_blank" rel="noopener">Get directions</a></div>
+    </div>
+  </div></section>`;
+let tourIO = null;
+function tourInit() {
+  const v = document.getElementById("tourv"); if (tourIO) { tourIO.disconnect(); tourIO = null; }
+  if (!v || !("IntersectionObserver" in window)) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) { v.controls = true; return; }
+  tourIO = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { v.preload = "auto"; const pr = v.play(); if (pr && pr.catch) pr.catch(() => { v.controls = true; }); }
+    else v.pause();
+  }), { threshold: 0.35 });
+  tourIO.observe(v);
+}
 function storeSection(h1) {
   const T = h1 ? "h1" : "h2";
   return `<section class="market" aria-labelledby="mkh"><div class="wrap">
@@ -453,6 +479,8 @@ function pHome() {
     <div class="tabs" role="tablist" aria-label="Product groups">${featTabs.filter(([k]) => k === "all" || inCat(k).length).map(([k, t]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${featTab === k}">${t}</button>`).join("")}</div>
     <div id="featgrid">${grid(featList(), "g6")}</div>
   </div></section>
+
+  ${tourSection()}
 
   <section class="sig" aria-labelledby="sgh"><div class="wrap">
     <div class="sig-panel">
@@ -842,6 +870,7 @@ function render() {
   else html = notFound();
   document.title = title;
   $("#main").innerHTML = html;
+  tourInit();
   renderHeader();
   if (prev !== h) {
     sg.classList.remove("on"); qi.setAttribute("aria-expanded", "false");
@@ -902,6 +931,7 @@ document.addEventListener("click", e => {
     case "add": add(id); break;
     case "q": e.preventDefault(); runSearch(t.dataset.q); break;
     case "lb-open": lbOpen(+t.dataset.i); break;
+    case "tour-snd": { const v = document.getElementById("tourv"); if (v) { v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); t.setAttribute("aria-pressed", String(!v.muted)); t.querySelector("span").textContent = v.muted ? "Sound on" : "Sound off"; } break; }
     case "lb-close": lbClose(); break;
     case "lb-prev": lbGo(-1); break;
     case "lb-next": lbGo(1); break;

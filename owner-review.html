@@ -30,6 +30,7 @@ h2 { font: 16px "Archivo Black", sans-serif; margin: 22px 0 8px; text-transform:
 .it.no { opacity: .6; }
 .nm { font-weight: 800; font-size: 18px; }
 .hint { color: var(--mute); font-size: 14px; }
+.it .ph { display: block; width: 100%; max-width: 260px; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; margin: 0 auto 10px; }
 .yn { display: flex; gap: 8px; margin-top: 10px; }
 .yn button { flex: 1; min-height: 48px; font: 800 16px "DM Sans"; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
 .yn .y[aria-pressed=true] { background: var(--g); border-color: var(--g); color: #fff; }
@@ -90,7 +91,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 30
   <button type="button" id="dl" class="alt">Save file</button>
 </div>
 <div id="toast" role="status"></div>
-<script src="staged.js?v=20261208-5"></script>
+<script src="staged.js?v=20261210-1"></script>
 <script>
 (() => {
   const KEY = "juntu_owner_review_v1";
@@ -110,7 +111,9 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 30
     const a = A[i.sku] || {}, s = a.sells || "";
     const v = k => esc(a[k] ?? (k === "brand" ? i.brand : k === "size" ? i.size : "") ?? "");
     return `<div class="it ${s}" data-sku="${esc(i.sku)}">
+      ${i.img ? `<img class="ph" src="${esc(i.img)}" alt="" width="480" height="480" loading="lazy">` : ""}
       <div class="nm">${esc(i.name)}</div>
+      ${i.note ? `<div class="hint">${esc(i.note.replace(/^shelf label: /, "Shelf label: "))}</div>` : ""}
       ${i.brand ? `<div class="hint">Brand we saw: ${esc(i.brand)}</div>` : ""}
       <div class="yn"><button class="y" type="button" data-s="yes" aria-pressed="${s === "yes"}">YES, I sell it</button><button class="n" type="button" data-s="no" aria-pressed="${s === "no"}">NO</button></div>
       <div class="f">
@@ -124,7 +127,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 30
   function draw() {
     const list = all().filter(i => { const s = (A[i.sku] || {}).sells; return view === "todo" ? !s : s === view; });
     const groups = {};
-    list.forEach(i => (groups[i.category] = groups[i.category] || []).push(i));
+    list.forEach(i => { const g = i.img ? "From your videos" : i.category; (groups[g] = groups[g] || []).push(i); });
     document.getElementById("list").innerHTML = list.length
       ? Object.keys(groups).map(g => `<h2>${esc(g)}</h2>` + groups[g].map(card).join("")).join("")
       : `<p class="empty">${view === "todo" ? "All done. Tap Send my answers." : "Nothing here yet."}</p>`;

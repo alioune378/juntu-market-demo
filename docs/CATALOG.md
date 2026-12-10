@@ -78,3 +78,10 @@ See `docs/catalog-image-sources.csv` for the image route for every product.
   - **Sold out**: can't be added to the cart, and checkout rejects it on the server.
 - If the storage service can't be reached, every product shows "Subject to availability" and sales are never blocked.
 - `promote` no longer requires a stock count. Availability is managed on the owner page instead.
+
+## Photos from the owner's shelf videos (Dec 10 2026)
+- Jamila sent 8 shelf videos (Dec 8-9 2026). One frame per product was cropped (no retouching) and saved as `<name>-own-480/900/1600.webp`; the crops are archived in `docs/source-photos/videos/`.
+- 12 ready products with confirmed price and size went live with these photos (JM-145, 152, 182, 193, 207, 214, 217, 218, 220, 223, 225, 226).
+- 74 other products seen in the videos were added as `staged` with their photo and any shelf-label price in `owner_note`. They show first on `owner-review.html` under "From your videos", with the photo, so Jamila can say yes/no and give size and price.
+- These are video frames (about 0.5 MP), so they are soft and keep the shelf behind the product. Replace them with still photos (one product, plain background) or authorized brand images when possible.
+- Store tour video: `assets/video/juntu-store-tour-720.mp4` (720x1280, ~4.4 MB, compressed from Pape's 4K edit), shown in the yellow "Walk our aisles" section on the home page; it plays muted only while on screen, with a Sound on button.
