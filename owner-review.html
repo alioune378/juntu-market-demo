@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#141414">
-<title>Product check | Juntu Market (owner only)</title>
+<title>Prices | Juntu Market (owner only)</title>
 <style>
 @font-face { font-family: "Archivo Black"; src: url(assets/fonts/ArchivoBlack.woff) format("woff"); font-display: swap; }
 @font-face { font-family: "DM Sans"; src: url(assets/fonts/DMSans-var.woff) format("woff"); font-weight: 100 1000; font-display: swap; }
@@ -26,7 +26,8 @@ main { max-width: 640px; margin: 0 auto; padding: 14px 12px 120px; }
 .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; }
 h2 { font: 16px "Archivo Black", sans-serif; margin: 22px 0 8px; text-transform: uppercase; }
 .it { background: #fff; border: 2px solid var(--ink); padding: 12px; margin-bottom: 10px; }
-.it.yes { border-color: var(--g); box-shadow: inset 6px 0 0 var(--g); }
+.it.done { border-color: var(--g); box-shadow: inset 6px 0 0 var(--g); }
+.ok { color: var(--g); font-weight: 800; font-size: 14px; }
 .it.no { opacity: .6; }
 .nm { font-weight: 800; font-size: 18px; }
 .hint { color: var(--mute); font-size: 14px; }
@@ -35,8 +36,7 @@ h2 { font: 16px "Archivo Black", sans-serif; margin: 22px 0 8px; text-transform:
 .yn button { flex: 1; min-height: 48px; font: 800 16px "DM Sans"; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
 .yn .y[aria-pressed=true] { background: var(--g); border-color: var(--g); color: #fff; }
 .yn .n[aria-pressed=true] { background: var(--r); border-color: var(--r); color: #fff; }
-.f { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.it.yes .f { display: grid; }
+.f { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 label { font-size: 14px; font-weight: 700; display: block; }
 input { width: 100%; font: 17px "DM Sans"; padding: 10px; border: 2px solid var(--ink); margin-top: 4px; background: #fff; }
 .full { grid-column: 1 / -1; }
@@ -52,7 +52,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 30
 </head>
 <body>
 <header>
-  <h1>Do you sell these?</h1>
+  <h1>Your prices</h1>
   <div class="bar" aria-hidden="true"><i id="pg"></i></div>
   <div class="count" id="ct" aria-live="polite"></div>
 </header>
@@ -60,111 +60,92 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 30
   <div class="help">
     <b>Jamila, this page is just for you.</b>
     <ol>
-      <li>Tap <strong>YES</strong> if you sell it. Tap <strong>NO</strong> if you don't.</li>
-      <li>For YES, write the brand, the size on the package, your price and how many you have.</li>
-      <li>Skip anything you are not sure about. Your answers save on this phone.</li>
+      <li>For each product, write <strong>your price</strong>.</li>
+      <li>Check the <strong>size</strong> on the package. Fix it if it is wrong.</li>
       <li>When you finish, tap <strong>Send my answers</strong>.</li>
     </ol>
-    <p style="margin:8px 0 0">Nothing here shows on the website until you say yes and we add a good photo.</p>
+    <p style="margin:8px 0 0">Your answers save on this phone. You can stop and come back later.</p>
   </div>
   <div class="tabs" role="group" aria-label="Show">
-    <button data-v="todo" aria-pressed="true">To answer</button>
-    <button data-v="yes" aria-pressed="false">Yes</button>
-    <button data-v="no" aria-pressed="false">No</button>
+    <button data-v="todo" aria-pressed="true">To do</button>
+    <button data-v="done" aria-pressed="false">Done</button>
   </div>
   <div id="list"></div>
   <div class="add">
-    <strong>You sell something not on this list?</strong>
-    <div class="f" style="display:grid">
+    <strong>Something missing from the website?</strong>
+    <div class="f">
       <label class="full">Product name<input id="nn" autocomplete="off"></label>
-      <label>Brand<input id="nb" autocomplete="off"></label>
       <label>Size<input id="ns" placeholder="e.g. 2 lb" autocomplete="off"></label>
       <label>Price $<input id="np" inputmode="decimal" autocomplete="off"></label>
-      <label>How many?<input id="nq" inputmode="numeric" autocomplete="off"></label>
     </div>
     <button id="addb" type="button">Add it</button>
   </div>
-  <footer>Juntu Market · product check · made by Dalal Technologies</footer>
+  <footer>Juntu Market · prices · made by Dalal Technologies</footer>
 </main>
 <div class="send">
   <button type="button" id="send">Send my answers</button>
   <button type="button" id="dl" class="alt">Save file</button>
 </div>
 <div id="toast" role="status"></div>
-<script src="staged.js?v=20261210-1"></script>
+<script src="staged.js?v=20261210-3"></script>
 <script>
 (() => {
-  const KEY = "juntu_owner_review_v1";
-  const items = (window.JUNTU_STAGED || []).slice();
+  const KEY = "juntu_owner_prices_v2";
+  const items = (window.JUNTU_PRICE_CHECK || []).slice();
   let A = {}; try { A = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
   let view = "todo";
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} };
-  const all = () => items.concat(Object.keys(A).filter(k => k.startsWith("NEW-")).map(k => ({ sku: k, name: A[k].name, category: "Added by you" })));
+  const added = () => Object.keys(A).filter(k => k.startsWith("NEW-")).map(k => ({ sku: k, name: A[k].name }));
+  const val = (i, k) => (A[i.sku] && A[i.sku][k] != null) ? A[i.sku][k] : (k === "size" ? i.size || "" : k === "price" ? i.price || "" : "");
+  const done = i => !!String(val(i, "price")).trim() && !!String(val(i, "size")).trim();
   const toast = t => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2200); };
   function head() {
-    const n = items.length, done = items.filter(i => A[i.sku] && A[i.sku].sells).length, y = all().filter(i => A[i.sku] && A[i.sku].sells === "yes").length;
-    document.getElementById("pg").style.width = (n ? done / n * 100 : 0) + "%";
-    document.getElementById("ct").textContent = `${done} of ${n} answered · ${y} yes`;
+    const n = items.length, d = items.filter(done).length;
+    document.getElementById("pg").style.width = (n ? d / n * 100 : 0) + "%";
+    document.getElementById("ct").textContent = `${d} of ${n} done`;
   }
   function card(i) {
-    const a = A[i.sku] || {}, s = a.sells || "";
-    const v = k => esc(a[k] ?? (k === "brand" ? i.brand : k === "size" ? i.size : "") ?? "");
-    return `<div class="it ${s}" data-sku="${esc(i.sku)}">
+    return `<div class="it${done(i) ? " done" : ""}" data-sku="${esc(i.sku)}">
       ${i.img ? `<img class="ph" src="${esc(i.img)}" alt="" width="480" height="480" loading="lazy">` : ""}
       <div class="nm">${esc(i.name)}</div>
       ${i.note ? `<div class="hint">${esc(i.note.replace(/^shelf label: /, "Shelf label: "))}</div>` : ""}
-      ${i.brand ? `<div class="hint">Brand we saw: ${esc(i.brand)}</div>` : ""}
-      <div class="yn"><button class="y" type="button" data-s="yes" aria-pressed="${s === "yes"}">YES, I sell it</button><button class="n" type="button" data-s="no" aria-pressed="${s === "no"}">NO</button></div>
       <div class="f">
-        <label>Brand<input data-k="brand" value="${v("brand")}" autocomplete="off"></label>
-        <label>Size<input data-k="size" value="${v("size")}" placeholder="e.g. 2 lb, 400 g" autocomplete="off"></label>
-        <label>Price $<input data-k="price" value="${v("price")}" inputmode="decimal" autocomplete="off"></label>
-        <label>How many?<input data-k="stock" value="${v("stock")}" inputmode="numeric" autocomplete="off"></label>
-        <label class="full">Note (optional)<input data-k="note" value="${v("note")}" autocomplete="off"></label>
-      </div></div>`;
+        <label>Price $<input data-k="price" value="${esc(val(i, "price"))}" inputmode="decimal" autocomplete="off"></label>
+        <label>Size<input data-k="size" value="${esc(val(i, "size"))}" placeholder="e.g. 400 g" autocomplete="off"></label>
+      </div>
+      <div class="ok" ${done(i) ? "" : "hidden"}>Done</div></div>`;
   }
   function draw() {
-    const list = all().filter(i => { const s = (A[i.sku] || {}).sells; return view === "todo" ? !s : s === view; });
-    const groups = {};
-    list.forEach(i => { const g = i.img ? "From your videos" : i.category; (groups[g] = groups[g] || []).push(i); });
-    document.getElementById("list").innerHTML = list.length
-      ? Object.keys(groups).map(g => `<h2>${esc(g)}</h2>` + groups[g].map(card).join("")).join("")
+    const list = items.filter(i => view === "done" ? done(i) : !done(i));
+    document.getElementById("list").innerHTML = list.length ? list.map(card).join("")
       : `<p class="empty">${view === "todo" ? "All done. Tap Send my answers." : "Nothing here yet."}</p>`;
     document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
     head();
   }
   document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; draw(); scrollTo(0, 0); } });
-  document.getElementById("list").addEventListener("click", e => {
-    const b = e.target.closest(".yn button"); if (!b) return;
-    const el = b.closest(".it"), sku = el.dataset.sku, a = A[sku] = A[sku] || {};
-    a.sells = a.sells === b.dataset.s ? "" : b.dataset.s; store();
-    el.className = "it " + a.sells;
-    el.querySelectorAll(".yn button").forEach(x => x.setAttribute("aria-pressed", x.dataset.s === a.sells));
-    head();
-    if (a.sells === "yes") el.querySelector("input").focus();
-  });
   document.getElementById("list").addEventListener("input", e => {
     const inp = e.target.closest("input[data-k]"); if (!inp) return;
-    const sku = inp.closest(".it").dataset.sku; (A[sku] = A[sku] || {})[inp.dataset.k] = inp.value.trim(); store();
+    const el = inp.closest(".it"), sku = el.dataset.sku, i = items.find(x => x.sku === sku);
+    (A[sku] = A[sku] || {})[inp.dataset.k] = inp.value.trim(); store();
+    el.classList.toggle("done", done(i)); el.querySelector(".ok").hidden = !done(i); head();
   });
   document.getElementById("addb").addEventListener("click", () => {
     const g = id => document.getElementById(id).value.trim(), name = g("nn");
     if (!name) { toast("Write the product name first"); return; }
-    A["NEW-" + Date.now()] = { sells: "yes", name, brand: g("nb"), size: g("ns"), price: g("np"), stock: g("nq") }; store();
-    ["nn", "nb", "ns", "np", "nq"].forEach(id => document.getElementById(id).value = "");
-    toast("Added"); draw();
+    A["NEW-" + Date.now()] = { name, size: g("ns"), price: g("np") }; store();
+    ["nn", "ns", "np"].forEach(id => document.getElementById(id).value = "");
+    toast("Added");
   });
   const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : String(s ?? "");
+  const answered = () => items.filter(i => A[i.sku] && (A[i.sku].price || A[i.sku].size)).concat(added());
   function csv() {
     const rows = [["sku", "name", "sells", "brand", "size", "price", "stock", "note"]];
-    all().forEach(i => { const a = A[i.sku]; if (a && a.sells) rows.push([i.sku, i.name, a.sells, a.brand || "", a.size || "", (a.price || "").replace(/^\$/, ""), a.stock || "", a.note || ""]); });
+    answered().forEach(i => rows.push([i.sku, i.name, "yes", "", val(i, "size") || (A[i.sku] || {}).size || "", String(val(i, "price") || (A[i.sku] || {}).price || "").replace(/^\$/, ""), "", ""]));
     return rows.map(r => r.map(q).join(",")).join("\n") + "\n";
   }
   function text() {
-    const yes = [], no = [];
-    all().forEach(i => { const a = A[i.sku]; if (!a) return; if (a.sells === "yes") yes.push(`${i.sku} ${i.name}: ${[a.brand, a.size, a.price && "$" + a.price.replace(/^\$/, ""), a.stock && a.stock + " in store"].filter(Boolean).join(", ")}`); if (a.sells === "no") no.push(i.sku); });
-    return `Juntu product check\n\nYES (${yes.length}):\n${yes.join("\n")}\n\nNO (${no.length}): ${no.join(", ")}`;
+    return "Juntu prices\n\n" + answered().map(i => `${i.sku} ${i.name}: ${[val(i, "size") || (A[i.sku] || {}).size, (val(i, "price") || (A[i.sku] || {}).price) && "$" + String(val(i, "price") || A[i.sku].price).replace(/^\$/, "")].filter(Boolean).join(", ")}`).join("\n");
   }
   const fname = () => `juntu-owner-answers-${new Date().toISOString().slice(0, 10)}.csv`;
   function download() {
@@ -173,11 +154,11 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 30
   }
   document.getElementById("dl").addEventListener("click", download);
   document.getElementById("send").addEventListener("click", async () => {
-    if (!all().some(i => A[i.sku] && A[i.sku].sells)) { toast("Answer at least one product first"); return; }
+    if (!answered().length) { toast("Write at least one price first"); return; }
     const file = new File([csv()], fname(), { type: "text/csv" });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Juntu product check", text: "My answers" }); return; }
-      if (navigator.share) { await navigator.share({ title: "Juntu product check", text: text() }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Juntu prices", text: "My prices" }); return; }
+      if (navigator.share) { await navigator.share({ title: "Juntu prices", text: text() }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
     location.href = "https://wa.me/?text=" + encodeURIComponent(text());
   });

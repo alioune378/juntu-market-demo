@@ -159,6 +159,9 @@ def build(rows):
     with open(os.path.join(ROOT, "staged.js"), "w", encoding="utf-8") as f:
         f.write(head + "/* Owner-review list only. These products are NOT published. */\n")
         f.write("window.JUNTU_STAGED = [\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in staged) + "\n];\n")
+        # Products already on the website (with a photo) that still need the owner's price or size
+        need = [dict(staged_entry(r), price=r["price"]) for r in rows if r["status"] in ("staged", "ready") and r["img"]]
+        f.write("window.JUNTU_PRICE_CHECK = [\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in need) + "\n];\n")
     print(f"catalog.js: {len(live)} live added products | staged.js: {len(staged)} awaiting owner")
 
 
@@ -170,6 +173,8 @@ def answers(rows, path):
     with open(path, newline="", encoding="utf-8") as f:
         for a in csv.DictReader(f):
             sku, ans = a.get("sku", "").strip(), a.get("sells", "").strip().lower()
+            if not ans and (a.get("price", "").strip() or a.get("size", "").strip()):
+                ans = "yes"  # price-check page: every product on it is sold by the store
             if sku.startswith("NEW-") or sku not in by:
                 if ans == "yes" and a.get("name"):
                     nxt = 1 + max(int(r["sku"][3:]) for r in rows if re.fullmatch(r"JM-\d+", r["sku"]))
