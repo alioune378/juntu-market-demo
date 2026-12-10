@@ -26,7 +26,7 @@ const PHOTOS = [
     alt: "Inside Juntu African Market: a long aisle with fully stocked shelves of rice sacks, grains, flours, beans, spreads, cooking oils and packaged African and Caribbean groceries on both sides of a checkered floor" }
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = n => n == null ? "Price soon" : "$" + (Math.round(n * 100) / 100).toFixed(2);
+const money = n => n == null ? "No price yet" : "$" + (Math.round(n * 100) / 100).toFixed(2);
 /* Availability comes from the owner dashboard (/api/availability): "in" Available, "ask" Subject to availability
    (default until the owner confirms), "out" Sold out. Stock numbers are never shown to customers. */
 const soldOut = p => p && p.price > 0 && (p.stock === 0 || p.avail === "out");
@@ -227,11 +227,11 @@ const card = p => `<article class="card">
   ${p.src === "juntu" && p.brand === "Juntu" ? '<span class="tagj">Juntu</span>' : ""}
   <div class="bd"><span class="br">${esc(p.brand)}</span>
   <h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>${p.size ? `<span class="sz">${esc(p.size)}</span>` : ""}${availTag(p)}
-  <div class="row"><span class="price">${money(p.price)}</span>${chip(p)}</div>
+  <div class="row"><span class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</span>${chip(p)}</div>
   <div class="add" data-add="${p.id}">${addCtl(p)}</div></div></article>`;
 const hcard = p => `<article class="hc"><a class="im" href="#p-${p.id}" tabindex="-1" aria-hidden="true"><img src="${imgS(p)}" alt="${esc(alt(p))}" width="160" height="160" loading="lazy"></a>
   <div><span class="br">${esc(p.brand)}${p.size ? " · " + esc(p.size) : ""}</span><h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>${availTag(p)}
-  <div class="pr"><span class="price">${money(p.price)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
+  <div class="pr"><span class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
 const grid = (list, cls = "") => `<div class="grid ${cls}">${list.map(card).join("")}</div>`;
 const sh = (title, sub, link) => `<div class="sh"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${link || ""}</div>`;
 const waBtn = () => STORE.wa ? `<a class="btn ghost" href="${STORE.wa}" target="_blank" rel="noopener">${ic("chat", 18)} WhatsApp</a>` : "";
@@ -407,6 +407,10 @@ function tourInit() {
   }), { threshold: 0.35 });
   tourIO.observe(v);
 }
+const pdpBuy = p => `      <div class="buy"><div class="step" role="group" aria-label="Quantity"><button type="button" data-act="pq-" aria-label="Decrease quantity">−</button><output id="pq">1</output><button type="button" data-act="pq+" aria-label="Increase quantity">+</button></div>
+      <button class="btn" type="button" data-act="add-n" data-id="${p.id}">${ic("bag", 18, 2)} Add to cart</button></div>
+      <div class="incart" data-add="${p.id}" data-pdp="1">${qty(p.id) ? `${ic("check", 16, 2.4)} ${qty(p.id)} in your cart · <button class="link" type="button" data-act="open-cart">View cart</button>` : ""}</div>
+      <button class="btn ghost block" type="button" data-act="buy-now" data-id="${p.id}">Buy now</button>`;
 function storeSection(h1) {
   const T = h1 ? "h1" : "h2";
   return `<section class="market" aria-labelledby="mkh"><div class="wrap">
@@ -434,7 +438,7 @@ const sigCard = p => `<article class="scard">
   <div class="sc-bd"><span class="sc-k">Juntu Signature${p.size ? " · " + esc(p.size) : ""}</span>
   <h3><a href="#p-${p.id}">${esc(p.name.replace(/^Juntu /, ""))}</a></h3>
   ${p.aka ? `<span class="sc-aka">${esc(p.aka)}</span>` : ""}
-  <div class="sc-row"><span class="price">${money(p.price)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
+  <div class="sc-row"><span class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
 function fulfilSection() {
   return `<section class="sec ffx-s" aria-labelledby="sph"><div class="wrap">
     ${sh('<span id="sph">Two easy ways to shop</span>', "Choose at checkout. Every product page shows whether it can ship.")}
@@ -537,7 +541,7 @@ function filtered(base) {
 function pShop(cat, isSearch) {
   const base = isSearch ? search(Q) : cat ? inCat(cat) : P;
   const L = filtered(base);
-  const brands = [...new Set(base.map(p => p.brand))].sort();
+  const brands = [...new Set(base.map(p => p.brand).filter(Boolean))].sort();
   const title = isSearch ? `Results for “${esc(Q)}”` : cat ? esc(catName(cat)) : "Shop all products";
   const sub = isSearch ? `${base.length} product${base.length === 1 ? "" : "s"} match your search.` : cat === "caribbean" ? "Caribbean pantry favorites. Our Memphis store carries more in store — call to ask." : cat === "african" ? "Traditional grains, cooking oils, seasonings, beverages and pantry ingredients." : "African and Caribbean groceries, Juntu-label products and familiar brands.";
   const active = [...F.brands.map(b => `<button type="button" data-act="unbrand" data-b="${esc(b)}">${esc(b)} ✕</button>`), F.min || F.max ? `<button type="button" data-act="unprice">${F.min ? "$" + esc(F.min) : "$0"}–${F.max ? "$" + esc(F.max) : "any"} ✕</button>` : ""].join("");
@@ -590,11 +594,8 @@ function pProduct(id) {
     <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button></div>
     <div class="pinfo"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
       ${p.size ? `<div class="sz">${esc(p.size)}</div>` : `<div class="sz">Size: see package</div>`}
-      <div class="price">${money(p.price)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
-      <div class="buy"><div class="step" role="group" aria-label="Quantity"><button type="button" data-act="pq-" aria-label="Decrease quantity">−</button><output id="pq">1</output><button type="button" data-act="pq+" aria-label="Increase quantity">+</button></div>
-      <button class="btn" type="button" data-act="add-n" data-id="${p.id}">${ic("bag", 18, 2)} Add to cart</button></div>
-      <div class="incart" data-add="${p.id}" data-pdp="1">${qty(p.id) ? `${ic("check", 16, 2.4)} ${qty(p.id)} in your cart · <button class="link" type="button" data-act="open-cart">View cart</button>` : ""}</div>
-      <button class="btn ghost block" type="button" data-act="buy-now" data-id="${p.id}">Buy now</button>
+      <div class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
+      ${p.price > 0 ? pdpBuy(p) : `<a class="btn soon block" href="tel:${STORE.tel1}">${ic("phone", 16, 2)} Call to order</a>`}
       <div class="elig">
         ${!SHIP_ON ? "" : p.ship ? `<div>${ic("truck")}<span><b>Eligible for shipping</b><span>Shipping is calculated at checkout from your address.</span></span></div>` : `<div>${ic("truck")}<span><b>Not available for shipping</b><span>Fresh and temperature-sensitive items are pickup-only.</span></span></div>`}
         <div>${ic("store")}<span><b>Free store pickup</b><span>${STORE.addr}, Memphis — we’ll notify you when it’s ready.</span></span></div>

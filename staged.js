@@ -80,6 +80,8 @@ window.JUNTU_STAGED = [
 {"sku": "JM-308", "name": "Fresh scotch bonnet peppers", "brand": "", "category": "Fresh & other", "size": "", "lead": "", "evidence": "seen in owner's shelf video, Dec 2026", "img": "assets/products/owner-added/scotch-bonnet-peppers-own-480.webp"},
 {"sku": "JM-309", "name": "Fresh white garden eggs", "brand": "", "category": "Fresh & other", "size": "", "lead": "", "evidence": "seen in owner's shelf video, Dec 2026", "img": "assets/products/owner-added/white-garden-eggs-own-480.webp"},
 {"sku": "JM-310", "name": "Fresh fish (cut)", "brand": "", "category": "Fresh & other", "size": "", "lead": "", "evidence": "seen in owner's shelf video, Dec 2026", "img": "assets/products/owner-added/fresh-fish-steaks-own-480.webp"},
+{"sku": "JM-311", "name": "Thé Flecha (green tea)", "brand": "", "category": "Breakfast, tea & milk", "size": "", "lead": "", "evidence": "seen in owner's shelf video, Dec 2026", "img": "assets/products/breakfast/the-flecha-own-480.webp"},
+{"sku": "JM-312", "name": "Alghazaleen Tea", "brand": "", "category": "Breakfast, tea & milk", "size": "", "lead": "", "evidence": "seen in owner's shelf video, Dec 2026", "img": "assets/products/breakfast/alghazaleen-tea-own-480.webp"},
 {"sku": "JM-001", "name": "La Bambina pasta", "brand": "", "category": "Pasta", "size": "", "lead": "https://karimex.sn/rayon-pates.html", "evidence": "brand visible; size unconfirmed"},
 {"sku": "JM-002", "name": "Spaghetti", "brand": "", "category": "Pasta", "size": "", "lead": "https://karimex.sn/rayon-pates.html", "evidence": "suggested; confirm stock"},
 {"sku": "JM-003", "name": "Macaroni", "brand": "", "category": "Pasta", "size": "", "lead": "https://karimex.sn/rayon-pates.html", "evidence": "suggested; confirm stock"},

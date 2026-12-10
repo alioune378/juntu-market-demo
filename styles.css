@@ -1029,3 +1029,7 @@ h1,h2,h3{letter-spacing:-.01em}
 .tour .eyebrow{background:#fff!important}
 .tour .btn.ghost{background:#fff}
 @media (max-width:760px){.tour-in{grid-template-columns:minmax(0,1fr)}.tour-ph{max-width:300px;margin:0 auto;order:2}.tour-copy{order:1}}
+
+/* Products shown before the owner has given a price (demo preview only) */
+.price.nop{background:var(--r)!important;color:#fff!important;font-size:.82em;letter-spacing:0;padding-inline:.5em;clip-path:none!important}
+.price.nop::before,.price.nop::after{display:none!important}
