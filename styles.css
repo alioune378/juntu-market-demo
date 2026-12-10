@@ -1033,3 +1033,6 @@ h1,h2,h3{letter-spacing:-.01em}
 /* Products shown before the owner has given a price (demo preview only) */
 .price.nop{background:var(--r)!important;color:#fff!important;font-size:.82em;letter-spacing:0;padding-inline:.5em;clip-path:none!important}
 .price.nop::before,.price.nop::after{display:none!important}
+.tour-ph video{cursor:pointer}
+.tour-play{position:absolute;inset:0;margin:auto;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--ink);background:var(--y);color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.tour-play[hidden]{display:none}

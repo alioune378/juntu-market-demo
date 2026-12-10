@@ -385,7 +385,8 @@ function storeInfo(h) {
 /* Store tour video (owner's own footage, edited by Pape Sene). Plays muted only while on screen. */
 const tourSection = () => `<section class="tour" aria-labelledby="tvh"><div class="wrap tour-in">
     <div class="tour-ph">
-      <video id="tourv" src="assets/video/juntu-store-tour-720.mp4" poster="assets/video/juntu-store-tour-poster.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="Short video tour of Juntu African Market: fresh peppers and garden eggs, fish, pantry shelves, teas and milk"></video>
+      <video id="tourv" src="assets/video/juntu-store-tour-720.mp4" poster="assets/video/juntu-store-tour-poster.webp" width="720" height="1280" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="Short video tour of Juntu African Market: fresh peppers and garden eggs, fish, pantry shelves, teas and milk"></video>
+      <button type="button" class="tour-play" data-act="tour-play" aria-label="Play the store video" hidden><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
       <button type="button" class="tour-snd" data-act="tour-snd" aria-pressed="false">${ic("vol", 16)}<span>Sound on</span></button>
     </div>
     <div class="tour-copy">
@@ -396,21 +397,22 @@ const tourSection = () => `<section class="tour" aria-labelledby="tvh"><div clas
     </div>
   </div></section>`;
 let tourIO = null;
+function tourPlay(v) {
+  const btn = v.parentElement.querySelector(".tour-play");
+  const pr = v.play();
+  if (pr && pr.then) pr.then(() => { btn.hidden = true; }).catch(() => { btn.hidden = false; });
+}
 function tourInit() {
   const v = document.getElementById("tourv"); if (tourIO) { tourIO.disconnect(); tourIO = null; }
-  if (!v || !("IntersectionObserver" in window)) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (still) { v.controls = true; return; }
+  if (!v) return;
+  const btn = v.parentElement.querySelector(".tour-play");
+  v.addEventListener("click", () => { if (v.paused) tourPlay(v); else { v.pause(); btn.hidden = false; } });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { btn.hidden = false; return; }
   tourIO = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { v.preload = "auto"; const pr = v.play(); if (pr && pr.catch) pr.catch(() => { v.controls = true; }); }
-    else v.pause();
+    if (e.isIntersecting) { if (btn.hidden) tourPlay(v); } else v.pause();
   }), { threshold: 0.35 });
   tourIO.observe(v);
 }
-const pdpBuy = p => `      <div class="buy"><div class="step" role="group" aria-label="Quantity"><button type="button" data-act="pq-" aria-label="Decrease quantity">−</button><output id="pq">1</output><button type="button" data-act="pq+" aria-label="Increase quantity">+</button></div>
-      <button class="btn" type="button" data-act="add-n" data-id="${p.id}">${ic("bag", 18, 2)} Add to cart</button></div>
-      <div class="incart" data-add="${p.id}" data-pdp="1">${qty(p.id) ? `${ic("check", 16, 2.4)} ${qty(p.id)} in your cart · <button class="link" type="button" data-act="open-cart">View cart</button>` : ""}</div>
-      <button class="btn ghost block" type="button" data-act="buy-now" data-id="${p.id}">Buy now</button>`;
 function storeSection(h1) {
   const T = h1 ? "h1" : "h2";
   return `<section class="market" aria-labelledby="mkh"><div class="wrap">
@@ -932,6 +934,7 @@ document.addEventListener("click", e => {
     case "add": add(id); break;
     case "q": e.preventDefault(); runSearch(t.dataset.q); break;
     case "lb-open": lbOpen(+t.dataset.i); break;
+    case "tour-play": { const v = document.getElementById("tourv"); if (v) tourPlay(v); break; }
     case "tour-snd": { const v = document.getElementById("tourv"); if (v) { v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); t.setAttribute("aria-pressed", String(!v.muted)); t.querySelector("span").textContent = v.muted ? "Sound on" : "Sound off"; } break; }
     case "lb-close": lbClose(); break;
     case "lb-prev": lbGo(-1); break;
