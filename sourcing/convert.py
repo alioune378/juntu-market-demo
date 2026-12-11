@@ -5,6 +5,7 @@ Links found inside the notes are used too. SKUs already Published are skipped, a
 category/brand overview pages (no single product) are dropped.
 """
 import csv, re, sys
+from urllib.parse import urlparse
 
 SKIP_PAGE = re.compile(r"product-category|/collections/[^/]+/?$|toast\.(site|app)|/marques/|/brands/|nestle-cwa|sosagrin|/\d+--|ndibai-foods\.com/\d+-", re.I)
 IMG = re.compile(r"\.(jpe?g|png|webp|avif)(\?|$)|/_ipx/|s3\.auchan|samsclubimages|/product/images/|wixstatic\.com/media", re.I)
@@ -24,7 +25,7 @@ for r in csv.DictReader(open(src, encoding="utf-8-sig")):
     pages = [r["source_page"]] if r.get("source_page") else []
     for u in urls:
         (imgs if IMG.search(u) else pages).append(u)
-    pages = [p for p in dict.fromkeys(pages) if not SKIP_PAGE.search(p)]
+    pages = [p for p in dict.fromkeys(pages) if not SKIP_PAGE.search(p) and urlparse(p).path.strip("/")]
     imgs = list(dict.fromkeys(imgs))
     if imgs or pages:
         rows.append({"sku": s, "source_page": " ".join(pages), "image_url": " ".join(imgs), "notes": r.get("match", "")})
