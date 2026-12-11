@@ -13,7 +13,8 @@ window.JUNTU_CONFIG = {
 
   store: {
     name: "Juntu African Market",
-    legal: "African & Caribbean Market LLC",   // legal name (owner, Dec 11 2026); trades as Juntu African Market
+    legal: "African & Caribbean Market LLC",   // legal name (owner, Dec 11 2026)
+    dba: "Juntu Market LLC",                 // registered assumed name (dba) of the LLC; store sign: Juntu African Market
     street: "3826 E Shelby Dr",
     city: "Memphis",
     region: "Tennessee",

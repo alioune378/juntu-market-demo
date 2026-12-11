@@ -139,7 +139,7 @@
   /* ---------- structured data ---------- */
   const STORE_ID = () => base() + "/#store", ORG_ID = () => base() + "/#org";
   function org() {
-    return { "@type": "Organization", "@id": ORG_ID(), name: NAME, legalName: C.legal, url: base() + "/",
+    return { "@type": "Organization", "@id": ORG_ID(), name: NAME, legalName: C.legal, ...(C.dba ? { alternateName: C.dba } : {}), url: base() + "/",
       logo: abs("assets/brand/juntu-logo-320.png"), telephone: C.phone,
       ...((CFG.seo && CFG.seo.sameAs || []).length ? { sameAs: CFG.seo.sameAs } : {}) };
   }

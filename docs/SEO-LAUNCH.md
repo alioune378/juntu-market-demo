@@ -97,7 +97,7 @@ Deploy previews always stay `noindex`. The returns, privacy and terms pages also
 
 Juntu African Market · 3826 E Shelby Dr, Memphis, TN 38118 · (901) 691-2274
 
-Legal name: African & Caribbean Market LLC. Use it only where a form asks for the legal entity (Stripe account details, Merchant Center business verification, tax forms). Customers see the store name, Juntu African Market, everywhere else, including the Stripe payment page (Stripe → Settings → Business → Public details → Public business name).
+Legal name: African & Caribbean Market LLC, doing business as Juntu Market LLC (registered dba). Use the legal name only where a form asks for the legal entity (Stripe account details, Merchant Center business verification, tax forms). Customers see the store name, Juntu African Market, everywhere else, including the Stripe payment page (Stripe → Settings → Business → Public details → Public business name).
 
 ## Waiting on Jamila
 
