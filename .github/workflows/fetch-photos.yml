@@ -1,0 +1,26 @@
+name: Fetch product photo candidates
+on:
+  push:
+    branches: [photo-sourcing]
+    paths: [sourcing/candidates.csv, sourcing/fetch.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python sourcing/fetch.py
+      - name: Commit candidates
+        run: |
+          git config user.name "photo-fetch-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add sourcing/out
+          git commit -m "Photo candidates for review [skip ci]" || echo "nothing new"
+          git push
