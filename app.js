@@ -558,7 +558,7 @@ function pHome() {
   <section class="sig" aria-labelledby="sgh"><div class="wrap">
     <div class="sig-panel">
       <div class="sig-brand">
-        <img class="sig-logo" src="assets/brand/juntu-logo-160.webp" alt="Juntu Market LLC logo" width="120" height="120" loading="lazy">
+        <img class="sig-logo" src="assets/brand/juntu-logo-160.webp" alt="Juntu Market logo" width="120" height="120" loading="lazy">
         <span class="sig-k">Our own label</span>
         <h2 id="sgh" class="disp">The Juntu label.</h2>
         <p>Traditional West African ingredients packed under our own name — red palm oil, baobab, thiakry, noflaye, arraw and thiéré couscous, each carrying the Juntu Market label from our Memphis store.</p>
@@ -649,7 +649,7 @@ const labelWall = () => { const seen = new Set(), L = (window.JUNTU_PRODUCTS || 
   <div class="lw-grid">${L.map(p => byId(p.id) ? `<a href="#p-${p.id}">${im(p)}</a>` : `<span>${im(p)}</span>`).join("")}</div></section>` : ""; };
 function pCollection() {
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#shop">Shop</a>›<span aria-current="page">Juntu Signature Collection</span></nav>
-  <div class="colhead"><img src="assets/brand/juntu-logo-160.webp" alt="Juntu Market LLC logo" width="96" height="96">
+  <div class="colhead"><img src="assets/brand/juntu-logo-160.webp" alt="Juntu Market logo" width="96" height="96">
     <div><span class="sig-k">Our own label</span><h1 class="disp">The Juntu label.</h1>
     <p>Traditional ingredients and familiar flavors brought together under our own brand. Every pack carries the Juntu Market label from our Memphis store${SHIP_ON ? ", and every Juntu product can be shipped" : ""}.</p></div></div>
   <div class="sig-grid col">${sig().map(sigCard).join("")}</div>
@@ -858,7 +858,7 @@ function pAbout() {
     <div class="store-ph">${photo(0, true)}</div>
     <div><h1 class="ptitle">About Juntu African Market</h1>
       <p class="psub">Groceries from home, packed in Memphis.</p>
-      <p>Juntu African Market is the grocery store of Juntu Market LLC — <i>Your Taste of Africa &amp; the Caribbean</i> — at ${STORE.addr}, ${STORE.cityLong}. Our shelves carry the rice, grains, flours, cooking oils, seasonings, drinks and pantry staples that West African and Caribbean families cook with every day, along with traditional ingredients packed under our own Juntu label.</p>
+      <p>Juntu African Market — <i>Your Taste of Africa &amp; the Caribbean</i> — is the grocery store of African &amp; Caribbean Market LLC at ${STORE.addr}, ${STORE.cityLong}. Our shelves carry the rice, grains, flours, cooking oils, seasonings, drinks and pantry staples that West African and Caribbean families cook with every day, along with traditional ingredients packed under our own Juntu label.</p>
       <p>We don’t only serve Memphis. We pack customer orders at the store and send them with FedEx to customers across the United States, so the West African diaspora can find familiar Senegalese, Nigerian, Ghanaian and Caribbean products wherever they live. Shoppers in Memphis can order online and pick up for free.</p>
       <div class="btns"><a class="btn" href="#shop">${ic("bag", 18, 2)} Shop online</a><a class="btn ghost" href="#visit">Visit our store</a></div>
     </div>
@@ -882,7 +882,7 @@ function pVisit() {
   ${storeSection(true)}
   <section class="sec" style="padding-top:0"><div class="wrap"><div class="about">
     <div><h2>A Memphis market with Africa and the Caribbean on its shelves.</h2>
-      <p>Juntu African Market is the grocery store of Juntu Market LLC — <i>Your Taste of Africa &amp; the Caribbean</i>. Alongside familiar brands, we offer traditional ingredients under our own Juntu label.</p>
+      <p>Juntu African Market — <i>Your Taste of Africa &amp; the Caribbean</i> — is the grocery store of African &amp; Caribbean Market LLC. Alongside familiar brands, we offer traditional ingredients under our own Juntu label.</p>
       <p>Our shelves are now online too: order from anywhere, collect for free in Memphis, or have your groceries shipped.</p></div>
     <ul>
       <li>${ic("check", 17, 2.4)}Halal meat: beef, lamb, goat &amp; chicken (in store)</li>
@@ -928,7 +928,7 @@ const SHIP_FAQ = !FLATCFG ? [] : [
   ["Do you ship to Alaska, Hawaii, Puerto Rico or military addresses?", `Not through the website yet. Please ${callLine()} and we’ll see what we can arrange.`],
   ["Does my ZIP code have to match my delivery address?", "Yes. The shipping price is set by the ZIP code you enter in your cart, so please use a delivery address in that ZIP code at payment."]
 ];
-const DRAFT = `<div class="draft" role="note"><b>Draft for owner review.</b> This policy has not yet been approved by Juntu Market LLC and must be reviewed before publication. Questions in the meantime: <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</div>`;
+const DRAFT = `<div class="draft" role="note"><b>Draft for owner review.</b> This policy has not yet been approved by African &amp; Caribbean Market LLC (Juntu African Market) and must be reviewed before publication. Questions in the meantime: <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</div>`;
 const pages = {
   "shipping-info": () => infoPage("Shipping &amp; Pickup", `<p class="psub">Two ways to get your groceries: free pickup at our Memphis store${SHIP_ON ? ", or FedEx shipping across the U.S." : ""}.</p>
     <h2>Free Store Pickup</h2><p>Order online and collect your groceries at ${STORE.addr}, ${STORE.cityLong} once your order is ready. Please wait for our message before coming to the store.</p>

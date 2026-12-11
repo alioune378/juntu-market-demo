@@ -52,7 +52,7 @@ Prepared by Dalal Technologies · private, do not publish
 7. Tracking (GA4, Merchant Center, Meta and TikTok pixels): connect them through Shopify’s official apps only after the privacy banner is set up.
 
 ## 4. FedEx shipping setup
-1. Open or locate a FedEx account for Juntu Market LLC.
+1. Open or locate a FedEx account for African & Caribbean Market LLC (Juntu African Market).
 2. To get live FedEx rates at checkout, either:
    - (a) use the Shopify plan that includes third-party carrier-calculated shipping, or add it as a feature, then connect FedEx in Settings → Shipping and delivery → Carrier accounts; or
    - (b) use a supported app such as ShipStation or Easyship that returns live FedEx rates.
@@ -102,7 +102,7 @@ WhatsApp stays available for questions, but customers no longer need it to buy.
 Memphis pickup order with several items · out-of-state order with shipping estimate and express option · pickup-only item blocked when shipping is selected (switch-to-pickup and remove options) · search by alternative names and misspellings (degue, bouye, noflaye, millet granules, thiakri, baobob, sunqick, gari, maggie, foufou, oloyin) · quantity changes · cart persists after refresh · guest checkout with validation errors · remove and undo · 360 px phone with no sideways scrolling on every page · every internal link and route · no console errors.
 
 ## Card payments (Stripe) — added Dec 2026
-Payments go to the owner's own Stripe account (Juntu Market LLC) and pay out to her bank.
+Payments go to the owner's own Stripe account (African & Caribbean Market LLC, trading as Juntu African Market) and pay out to her bank.
 
 - Code: `netlify/functions/create-checkout.mjs` (served at `/api/checkout`). It re-reads every price
   from `data.js` and every shipping rule from `config.js`, so prices can't be changed in the browser.
