@@ -1037,3 +1037,17 @@ h1,h2,h3{letter-spacing:-.01em}
 .tour-play{position:absolute;inset:0;margin:auto;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--ink);background:var(--y);color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer}
 .tour-play[hidden]{display:none}
 .pbuy{display:flex;gap:10px;align-items:stretch;margin-top:6px}.pbuy .btn{flex:1}.pbuy .step{min-height:50px}
+
+/* PDP package / label switcher + collection label wall (Dec 11 2026) */
+.pviews{display:flex;gap:10px;margin-top:10px}
+.pviews button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid var(--line);border-radius:8px;padding:4px 4px 6px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}
+.pviews button img{width:72px;height:72px;object-fit:cover;border-radius:5px;display:block}
+.pviews button.on{border-color:var(--deep)}
+.pviews button:focus-visible{outline:3px solid var(--gold-l);outline-offset:2px}
+.lwall{margin:8px 0 0}
+.lwall h2{margin:0 0 4px;font-size:clamp(22px,2.4vw,30px)}
+.lwall p{margin:0 0 14px;color:var(--mut)}
+.lw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.lw-grid a,.lw-grid span{display:block;border-radius:8px;overflow:hidden;box-shadow:var(--sh);aspect-ratio:1}
+.lw-grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.lw-grid a:hover img{transform:scale(1.03)}

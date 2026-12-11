@@ -65,10 +65,15 @@ let co = { step: 1, d: {} };
 /* ---------- catalog visibility ---------- */
 /* src "juntu": assets/products/<img>-<size>.webp · src "cat" (catalog.js, added via tools/catalog.py): assets/products/<dir>/<img>-<size>.webp · src "list": asset pack */
 /* IMGV: bump when product images are re-processed in place (assets are cached for 7 days) */
-const IMGV = "?w=20261210b";
+const IMGV = "?w=20261211a";
 const ipath = (p, w) => (p.src === "cat" ? `assets/products/${p.dir}/${p.img}-${w}.webp` : `assets/products/${p.img}-${w}.webp`) + IMGV;
 const imgS = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : ipath(p, 480);
 const imgL = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : ipath(p, 900);
+/* Juntu label artwork (original files supplied by the owner, 1254 px): assets/labels/juntu-label-<lbl>-<480|900|1254>.webp */
+const lblPath = (l, w) => `assets/labels/juntu-label-${l}-${w}.webp${IMGV}`;
+const pdpViews = p => !p.lbl || p.lblMain ? "" : `<div class="pviews" role="group" aria-label="Product photos">
+  <button type="button" class="on" data-act="pview" data-src="${imgL(p)}" data-z="${p.hi ? ipath(p, 1600) : ""}" aria-pressed="true"><img src="${imgS(p)}" alt="" width="72" height="72"><span>Package</span></button>
+  <button type="button" data-act="pview" data-src="${lblPath(p.lbl, 900)}" data-z="${lblPath(p.lbl, 1254)}" aria-pressed="false"><img src="${lblPath(p.lbl, 480)}" alt="" width="72" height="72" loading="lazy"><span>Label</span></button></div>`;
 const okList = new Set();
 let P = [];
 const rebuild = () => { P = ALL.slice(); };
@@ -495,7 +500,7 @@ function pHome() {
         <img class="sig-logo" src="assets/brand/juntu-logo-160.webp" alt="Juntu Market LLC logo" width="120" height="120" loading="lazy">
         <span class="sig-k">Our own label</span>
         <h2 id="sgh" class="disp">The Juntu label.</h2>
-        <p>Traditional West African ingredients packed under our own name — red palm oil, baobab, thiakry, noflaye and arraw, each carrying the Juntu Market label from our Memphis store.</p>
+        <p>Traditional West African ingredients packed under our own name — red palm oil, baobab, thiakry, noflaye, arraw and thiéré couscous, each carrying the Juntu Market label from our Memphis store.</p>
         <a class="btn gold" href="#juntu-collection">Shop the Juntu Collection</a>
       </div>
       <div class="sig-grid">${s.map(sigCard).join("")}</div>
@@ -575,13 +580,18 @@ function emptySearch() {
   return `<div class="empty" style="margin-bottom:28px"><h3>We couldn’t find “${esc(Q)}” online</h3><p>Check the spelling or try another name — for example “thiakry”, “dégué”, “bouye” or “noflaye”. Our Memphis store may also have it on the shelf — ${callLine()}.</p><div class="popq">${POPULAR.map(t => `<button type="button" data-act="q" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
   ${sh("Popular from our own label")}${grid(sig())}<div style="height:48px"></div>`;
 }
+const labelWall = () => { const seen = new Set(), L = (window.JUNTU_PRODUCTS || []).filter(p => p.lbl && p.cats.includes("juntu") && !seen.has(p.lbl) && seen.add(p.lbl));
+  const im = p => `<img src="${lblPath(p.lbl, 480)}" alt="Juntu Market label: ${esc(p.name.replace(/^Juntu /, ""))}" width="480" height="480" loading="lazy">`;
+  return L.length ? `<section class="lwall" aria-labelledby="lwh"><h2 id="lwh" class="disp">Our labels</h2><p>The original Juntu Market artwork on every pack — from Africa to your table.</p>
+  <div class="lw-grid">${L.map(p => byId(p.id) ? `<a href="#p-${p.id}">${im(p)}</a>` : `<span>${im(p)}</span>`).join("")}</div></section>` : ""; };
 function pCollection() {
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#shop">Shop</a>›<span aria-current="page">Juntu Signature Collection</span></nav>
   <div class="colhead"><img src="assets/brand/juntu-logo-160.webp" alt="Juntu Market LLC logo" width="96" height="96">
     <div><span class="sig-k">Our own label</span><h1 class="disp">The Juntu label.</h1>
     <p>Traditional ingredients and familiar flavors brought together under our own brand. Every pack carries the Juntu Market label from our Memphis store${SHIP_ON ? ", and every Juntu product is eligible for shipping" : ""}.</p></div></div>
   <div class="sig-grid col">${sig().map(sigCard).join("")}</div>
-  <div class="card-box" style="margin:28px 0 56px"><b>Know it by another name?</b> Search works with the names you grew up with: thiakry or dégué, baobab or bouye, peanut powder or noflaye, arraw or millet granules.</div></div>`;
+  ${labelWall()}
+  <div class="card-box" style="margin:28px 0 56px"><b>Know it by another name?</b> Search works with the names you grew up with: thiakry or dégué, baobab or bouye, peanut powder or noflaye, arraw or millet granules, couscous or thiéré.</div></div>`;
 }
 function pdpBuy(p) {
   if (soldOut(p)) return `<span class="btn soon block" aria-disabled="true">Sold out</span>`;
@@ -600,7 +610,7 @@ function pProduct(id) {
   return `<div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#${c0 === "juntu" ? "juntu-collection" : "shop-" + c0}">${esc(catName(c0))}</a>›<span aria-current="page">${esc(p.name)}</span></nav>
   <div class="pdp">
-    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button></div>
+    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img id="pdpimg" src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button>${pdpViews(p)}</div>
     <div class="pinfo"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
       ${p.size ? `<div class="sz">${esc(p.size)}</div>` : `<div class="sz">Size: see package</div>`}
       <div class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
@@ -968,6 +978,7 @@ document.addEventListener("click", e => {
     case "clear-f": F = { brands: [], min: "", max: "", sort: "featured" }; keepFilters(); break;
     case "open-f": $("#filters").classList.add("on"); break;
     case "zoom": { const r = t.getBoundingClientRect(); const img = t.querySelector("img"); if (img.dataset.zoom && !img.dataset.zoomed) { img.src = img.dataset.zoom; img.dataset.zoomed = "1"; } img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; t.classList.toggle("z"); t.setAttribute("aria-label", t.classList.contains("z") ? "Zoom out" : "Zoom product photo"); break; }
+    case "pview": { const img = $("#pdpimg"), z = img.closest(".zoom"); z.classList.remove("z"); z.setAttribute("aria-label", "Zoom product photo"); img.src = t.dataset.src; delete img.dataset.zoomed; if (t.dataset.z) img.dataset.zoom = t.dataset.z; else delete img.dataset.zoom; $$("[data-act=pview]").forEach(b => { b.classList.toggle("on", b === t); b.setAttribute("aria-pressed", b === t); }); break; }
     case "pq-": case "pq+": { const o = $("#pq"); o.textContent = Math.max(1, Math.min(99, +o.textContent + (a === "pq+" ? 1 : -1))); break; }
     case "add-n": add(id, +$("#pq").textContent); break;
     case "buy-now": { const p = byId(id); if (!priced(p)) { toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : "Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; location.hash = "checkout"; break; }
