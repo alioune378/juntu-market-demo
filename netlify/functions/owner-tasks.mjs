@@ -1,11 +1,13 @@
-/* Owner checklist (owner-tasks.html). Every call needs header x-owner-pin = OWNER_PIN.
+/* Owner checklist (owner-tasks.html). Every call needs header x-owner-pin = OWNER_PIN, or
+   x-task-key = OWNER_TASKS_KEY (the secret in Jamila's private link; it opens this checklist only,
+   never orders or stock).
    GET  /api/owner-tasks                 -> { ok, answers, photos: [{ sku, at, bytes }] }
    GET  /api/owner-tasks?photo=JM-123    -> the saved photo (image/jpeg)
    POST /api/owner-tasks  JSON { sku, size?, price?, photoSent?, skipped? }  -> saves one answer
    PUT  /api/owner-tasks?photo=JM-123    body = JPEG (max 5 MB)  -> saves the photo for that product
    Stored in Netlify Blobs, store "juntu-owner-tasks": key "answers" (JSON) and "photo/<SKU>". */
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-const envPin = () => (globalThis.Netlify?.env?.get?.("OWNER_PIN")) || process.env.OWNER_PIN || "";
+const env = k => (globalThis.Netlify?.env?.get?.(k)) || process.env[k] || "";
 const SKU = /^JM-\d{3}$/;
 const MAX = 5 * 1024 * 1024;
 async function store() {
@@ -15,9 +17,11 @@ async function store() {
 const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
 export default async (req) => {
-  const pin = envPin();
-  if (!pin) return json(503, { error: "not_configured" });
-  if ((req.headers.get("x-owner-pin") || "") !== pin) { await new Promise(r => setTimeout(r, 800)); return json(401, { error: "wrong_pin" }); }
+  const pin = env("OWNER_PIN"), key = env("OWNER_TASKS_KEY");
+  if (!pin && !key) return json(503, { error: "not_configured" });
+  const okPin = pin && (req.headers.get("x-owner-pin") || "") === pin;
+  const okKey = key && key.length >= 16 && (req.headers.get("x-task-key") || "") === key;
+  if (!okPin && !okKey) { await new Promise(r => setTimeout(r, 800)); return json(401, { error: "wrong_pin" }); }
   let s;
   try { s = await store(); } catch { return json(503, { error: "storage_unavailable" }); }
   const url = new URL(req.url);

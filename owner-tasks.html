@@ -83,6 +83,12 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   let A = ls.get(KEY, {});            // { sku: { size, price, photo: "ok"|"wait", photoSent, skipped } }
   let pin = ""; try { pin = localStorage.getItem(PINKEY) || ""; } catch (e) {}
+  // Private link: owner-tasks.html#k=SECRET opens the checklist with no PIN. The key is kept on the
+  // phone and removed from the address bar.
+  const KKEY = "juntu_owner_tasks_key";
+  let tkey = ""; try { tkey = localStorage.getItem(KKEY) || ""; } catch (e) {}
+  const km = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/);
+  if (km) { tkey = km[1]; try { localStorage.setItem(KKEY, tkey); } catch (e) {} history.replaceState(null, "", location.pathname); }
   let pos = Math.min(ls.get(POSKEY, 0), T.length);
   const thumbs = {};                  // sku -> object URL of the photo taken in this visit
   const review = location.hash === "#review";
@@ -93,7 +99,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
   // ---------- server ----------
   async function api(method, path, body, raw) {
     const r = await fetch(path, { method, cache: "no-store",
-      headers: raw ? { "content-type": "image/jpeg", "x-owner-pin": pin } : { "content-type": "application/json", "x-owner-pin": pin },
+      headers: { "content-type": raw ? "image/jpeg" : "application/json", "x-owner-pin": pin, ...(tkey && !review ? { "x-task-key": tkey } : {}) },
       body: raw ? body : body ? JSON.stringify(body) : undefined });
     if (!r.ok) { const e = new Error("http"); e.code = (await r.json().catch(() => ({}))).error || r.status; throw e; }
     return r;
@@ -223,11 +229,12 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     try { await api("GET", "/api/owner-tasks"); try { localStorage.setItem(PINKEY, pin); } catch (e) {}
       if (review) return showReview();
       if (!ls.get(POSKEY, null)) pos = 0; draw(); retryWaiting(); }
-    catch (e) { login(e.code === "wrong_pin" ? "That PIN is not right. Try again." : e.code === "not_configured" ? "This page is not switched on yet. Ask Pape." : "Could not connect. Check your internet and try again."); }
+    catch (e) { if (e.code === "wrong_pin" && tkey && !pin) { tkey = ""; try { localStorage.removeItem(KKEY); } catch (x) {} }
+      login(e.code === "wrong_pin" ? (pin ? "That PIN is not right. Try again." : "Please type your PIN.") : e.code === "not_configured" ? "This page is not switched on yet. Ask Pape." : "Could not connect. Check your internet and try again."); }
   }
   function welcome() {
     if (review) return pin ? check() : login();
-    if (!pin) return login();
+    if (!pin && !tkey) return login();
     $("#nav").hidden = true;
     const started = Object.keys(A).length > 0;
     $("#main").innerHTML = `<div class="box"><p class="big">Hi Jamila!</p>
