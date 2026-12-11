@@ -1,1 +1,20 @@
 __pycache__/
+
+# Generated on every deploy by tools/seo_build.mjs
+/shop/
+/products/
+/about/
+/visit-our-store/
+/local-pickup/
+/shipping/
+/returns/
+/contact/
+/faq/
+/privacy/
+/terms/
+/senegalese-groceries/
+/halal-meat-fresh-produce/
+/404.html
+/sitemap.xml
+/_headers
+/robots.txt

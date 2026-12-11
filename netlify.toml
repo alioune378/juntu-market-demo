@@ -1,15 +1,14 @@
 [build]
   publish = "."
+  # Builds the search-engine pages, sitemap.xml, robots.txt and _headers (tools/seo_build.mjs)
+  command = "node tools/seo_build.mjs"
 
 [functions]
   directory = "netlify/functions"
-  included_files = ["config.js", "data.js", "catalog.js"]
+  included_files = ["config.js", "data.js", "catalog.js", "seo.js"]
 
-# DEMO: remove this block at production launch
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
+# Search engines: the noindex header for the demo is now written to _headers by tools/seo_build.mjs and
+# disappears by itself at launch (config.js demo:false + siteUrl). Nothing to remove here.
 
 [[headers]]
   for = "/assets/*"

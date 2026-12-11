@@ -3,8 +3,8 @@
    one-line edits rather than a rebuild. See docs/OWNER-APPROVALS.md. */
 window.JUNTU_CONFIG = {
   /* DEMO MODE — set to false for production. Hides the "Demo preview" pill and the
-     "Demo price" notes, and relabels test checkout copy. Also remove the robots noindex
-     tag in index.html and the X-Robots-Tag header in netlify.toml at launch. */
+     "Demo price" notes, and relabels test checkout copy. With siteUrl set, it also opens the
+     site to Google (noindex tags and the robots.txt block are generated only while demo is true). */
   demo: true,
 
   /* Final domain, e.g. "https://www.juntumarket.com". Used for canonical + social metadata.
@@ -76,6 +76,28 @@ window.JUNTU_CONFIG = {
       ]
     }
   },
+
+  /* ---------- Search engines & Google (see docs/SEO-LAUNCH.md) ----------
+     Pages are indexed only when ALL of these are true: demo is false, siteUrl is set, and the site is the
+     production deploy on Netlify. Until then every page says "noindex" and robots.txt blocks crawlers. */
+  seo: {
+    /* Google Search Console "HTML tag" verification code (the content="…" value only). Optional if the
+       domain is verified with a DNS TXT record at Namecheap, which is the recommended way. */
+    googleVerification: "",
+    /* Returns, privacy and terms stay out of Google until the owner approves the wording. */
+    policiesApproved: false,
+    /* Opening hours for Google, once the owner confirms them, e.g.
+       [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday"], opens: "10:00", closes: "20:00" }] */
+    openingHours: [],
+    /* Exact map pin of the store (from the Google Business Profile), e.g. { lat: 35.02, lng: -89.9 } */
+    geo: null,
+    /* Official profile links (Google Business Profile, TikTok, Facebook, Instagram) once confirmed */
+    sameAs: []
+  },
+
+  /* Google Analytics 4 Measurement ID, e.g. "G-ABC123XYZ". Empty = no analytics code is loaded.
+     Google Merchant Center: products feed at /merchant-feed.xml (see docs/SEO-LAUNCH.md). */
+  analytics: { ga4: "" },
 
   /* Card payments through the owner's own Stripe account. The secret key is never stored here:
      it lives in Netlify → Site configuration → Environment variables → STRIPE_SECRET_KEY.

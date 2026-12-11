@@ -8,6 +8,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // Only products with a confirmed price are shown (Dec 10 2026: nothing unfinished on the shop).
 const CATS = window.JUNTU_CATS, ALL = (window.JUNTU_PRODUCTS || []).filter(p => p.price > 0);
 const CFG = window.JUNTU_CONFIG || { demo: true, store: {}, shipping: { enabled: true } };
+/* Search engine setup (seo.js): real page addresses, titles, descriptions and structured data. */
+const SEO = window.JUNTU_SEO;
+window.JUNTU_INDEXABLE = !!document.querySelector('meta[name="juntu-launch"]');
+const L$ = h => SEO.fixLinks(h);
 const DEMO = !!CFG.demo;
 const C = CFG.store;
 const STORE = {
@@ -17,6 +21,52 @@ const STORE = {
   map: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${C.street}, ${C.city}, ${C.regionCode} ${C.zip}`)
 };
 const SHIP_ON = CFG.shipping?.enabled !== false;
+
+/* ---------- Google Analytics 4 (e-commerce) ----------
+   Off until config.analytics.ga4 holds the Measurement ID (G-XXXXXXX). Item ids are the store SKUs, the same
+   ids sent to Google Merchant Center, so ads and free listings line up with sales. */
+const GA = (CFG.analytics && CFG.analytics.ga4) || "";
+if (GA) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  gtag("js", new Date()); gtag("config", GA, { send_page_view: false });
+  const gs = document.createElement("script"); gs.async = true; gs.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA); document.head.appendChild(gs);
+}
+const track = (() => {
+  const ev = (n, p) => { if (GA && window.gtag) window.gtag("event", n, p); };
+  const gi = (p, q = 1, i) => ({ item_id: p.sku || p.id, item_name: p.name, ...(p.brand ? { item_brand: p.brand } : {}), item_category: catName(p.cats[0]), ...(p.size ? { item_variant: p.size } : {}), price: p.price, quantity: q, ...(i != null ? { index: i } : {}) });
+  const cartItems = () => lines().map(l => gi(l.p, l.qty));
+  const list = (id, name, L) => ev("view_item_list", { item_list_id: id, item_list_name: name, items: L.slice(0, 24).map((p, i) => gi(p, 1, i)) });
+  return {
+    gi, cartItems,
+    page(r) {
+      ev("page_view", { page_location: location.href, page_title: document.title });
+      if (r === "shop") list("all", "All products", P);
+      else if (r === "senegalese") list("senegalese", "Senegalese groceries", P.filter(SEO.isSenegalese));
+      else if (r === "juntu-collection") list("juntu", catName("juntu"), inCat("juntu"));
+      else if (r.startsWith("shop-")) list(r.slice(5), catName(r.slice(5)), inCat(r.slice(5)));
+      else if (r === "search" && Q) { ev("search", { search_term: Q }); list("search", "Search results", search(Q)); }
+      else if (r === "cart") this.cart();
+      else if (r === "checkout") ev("begin_checkout", { currency: "USD", value: subtotal(), items: cartItems() });
+      else if (r.startsWith("order-success")) this.purchase();
+    },
+    item: p => ev("view_item", { currency: "USD", value: p.price, items: [gi(p)] }),
+    qty(p, d) { if (p && d) ev(d > 0 ? "add_to_cart" : "remove_from_cart", { currency: "USD", value: Math.round(p.price * Math.abs(d) * 100) / 100, items: [gi(p, Math.abs(d))] }); },
+    cart: () => ev("view_cart", { currency: "USD", value: subtotal(), items: cartItems() }),
+    /* Called just before the shopper leaves for Stripe: the purchase is reported on return, once. */
+    checkout(no) {
+      ev("add_shipping_info", { currency: "USD", value: subtotal(), shipping_tier: S.mode === "ship" ? "FedEx shipping" : "Store pickup", items: cartItems() });
+      ev("add_payment_info", { currency: "USD", value: subtotal(), payment_type: "Card (Stripe)", items: cartItems() });
+      if (no) { S.pend = { no, value: Math.round(subtotal() * 100) / 100, shipping: S.mode === "ship" ? (shipCost() || 0) : 0, items: cartItems() }; save(); }
+    },
+    purchase() {
+      const no = (hashParams().get("no") || "").toUpperCase();
+      if (!S.pend || S.pend.no !== no) return;
+      ev("purchase", { transaction_id: no, currency: "USD", value: S.pend.value, shipping: S.pend.shipping, items: S.pend.items });
+      S.pend = null; save();
+    }
+  };
+})();
 let payOff = false;                                   // set when the server reports Stripe isn't configured yet
 const STRIPE = () => CFG.payments?.stripe === true && !payOff;
 const FLAT = (CFG.shipping?.rates || []).filter(r => r && r.name && r.amount >= 0);
@@ -144,7 +194,8 @@ const weight = () => lines().reduce((a, l) => a + l.qty * (l.p.wt || 1), 0);
 if (!SHIP_ON) S.mode = "pickup";
 const conflicts = () => S.mode === "ship" ? lines().filter(l => !l.p.ship) : [];
 function setQty(id, n) {
-  const i = S.cart.findIndex(l => l.id === id);
+  const i = S.cart.findIndex(l => l.id === id), before = i > -1 ? S.cart[i].qty : 0;
+  track.qty(byId(id), Math.max(0, Math.min(n, 99)) - before);
   if (n <= 0) { if (i > -1) S.cart.splice(i, 1); }
   else if (i > -1) S.cart[i].qty = Math.min(n, 99);
   else S.cart.push({ id, qty: Math.min(n, 99) });
@@ -211,7 +262,7 @@ let lastFocus;
 function modal(html, cls = "") {
   lastFocus = document.activeElement;
   $("#mbox").className = "box " + cls;
-  $("#mbox").innerHTML = `<button class="ibtn x" type="button" data-act="close" aria-label="Close">${ic("x")}</button>` + html;
+  $("#mbox").innerHTML = L$(`<button class="ibtn x" type="button" data-act="close" aria-label="Close">${ic("x")}</button>` + html);
   $("#modal").classList.add("on"); $("#scrim").classList.add("on");
   setTimeout(() => ($("#mbox .btn, #mbox input, #mbox button") || {}).focus?.(), 30);
 }
@@ -224,7 +275,7 @@ function closeAll() {
 }
 function openCart() {
   lastFocus = document.activeElement;
-  $("#toast").classList.remove("on"); renderDrawer(); $("#drawer").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on");
+  $("#toast").classList.remove("on"); renderDrawer(); track.cart(); $("#drawer").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on");
   setTimeout(() => $("#drawer .ibtn").focus(), 30);
 }
 
@@ -237,7 +288,7 @@ function addCtl(p, sm) {
   if (!q) return `<button class="btn" type="button" data-act="add" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">${ic("bag", 16, 2)} Add</button>`;
   return `<div class="step${sm ? " sm" : ""}" role="group" aria-label="Quantity of ${esc(p.name)} in cart"><button type="button" data-act="dec" data-id="${p.id}" aria-label="Decrease quantity">−</button><output aria-live="polite">${q}<span class="sr"> in cart</span></output><button type="button" data-act="inc" data-id="${p.id}" aria-label="Increase quantity">+</button></div>`;
 }
-const alt = p => `${p.name}${p.size ? ", " + p.size : ""} — product photo`;
+const alt = p => SEO.altText(p);
 const card = p => `<article class="card">
   <a class="im" href="#p-${p.id}" tabindex="-1" aria-hidden="true"><img src="${imgS(p)}" alt="${esc(alt(p))}" width="480" height="480" loading="lazy"></a>
   ${p.src === "juntu" && p.brand === "Juntu" ? '<span class="tagj">Juntu</span>' : ""}
@@ -282,7 +333,7 @@ const DEPTS = [
 ];
 /* Only departments backed by real catalog products are shown — every tile opens a filtered collection. */
 const deptLive = () => DEPTS.filter(d => inCat(d.cat).length);
-const visitLinks = () => `<li><span>${STORE.addr}<br>${STORE.cityLong}</span></li>
+const visitLinks = () => `<li><span>${STORE.addr}<br>${STORE.city}</span></li>
   <li><a href="tel:${STORE.tel1}">${STORE.tel1d}</a></li>
   <li><a href="${STORE.map}" target="_blank" rel="noopener">Get Directions</a></li>
   <li><a href="#visit">Our Memphis Market</a></li>`;
@@ -294,12 +345,12 @@ function renderHeader() {
     : `${ic("truck", 21)}<span><small>Shipping to</small><b>${S.zip ? "ZIP " + esc(S.zip) : "Add ZIP code"}</b></span><em aria-hidden="true">Ship</em>`;
   f.setAttribute("aria-label", pk ? "How you get your order: free store pickup in Memphis. Change" : "How you get your order: shipping" + (S.zip ? " to ZIP " + S.zip : "") + ". Change");
   const dl = deptLive();
-  $("#navlinks").innerHTML = dl.map(d => `<a href="${d.href}" data-r="${d.href.slice(1)}">${esc(d.name)}</a>`).join("") + `<a href="#shop-african" data-r="shop-african">African Favorites</a><a href="#visit" data-r="visit">Our Memphis Market</a>`;
-  $("#megain").innerHTML = `<div><h3>Departments</h3>${dl.slice(0, 4).map(d => `<a href="${d.href}"><img src="${d.img}" alt="" width="36" height="36" loading="lazy">${esc(d.name)}</a>`).join("")}</div>
+  $("#navlinks").innerHTML = L$(dl.map(d => `<a href="${d.href}" data-r="${d.href.slice(1)}">${esc(d.name)}</a>`).join("") + `<a href="#shop-african" data-r="shop-african">African Favorites</a><a href="#visit" data-r="visit">Our Memphis Market</a>`);
+  $("#megain").innerHTML = L$(`<div><h3>Departments</h3>${dl.slice(0, 4).map(d => `<a href="${d.href}"><img src="${d.img}" alt="" width="36" height="36" loading="lazy">${esc(d.name)}</a>`).join("")}</div>
    <div><h3>&nbsp;</h3>${dl.slice(4).map(d => `<a href="${d.href}"><img src="${d.img}" alt="" width="36" height="36" loading="lazy">${esc(d.name)}</a>`).join("")}<a href="#shop-african"><img src="assets/dept/millet.webp" alt="" width="36" height="36" loading="lazy">African Favorites</a></div>
    <div><h3>Our Memphis market</h3><a href="#visit">Visit the store<span>${STORE.addr}</span></a><a href="#pickup">Free store pickup<span>Order online, collect in Memphis</span></a></div>
-   <div><h3>Help</h3><a href="#shop">Shop all ${P.length} products</a><a href="#shipping-info">Shipping &amp; pickup</a><a href="#track">Track your order</a><a href="#faq">FAQ</a><a href="#contact">Contact us</a></div>`;
-  $("#fvisit").innerHTML = visitLinks();
+   <div><h3>Help</h3><a href="#shop">Shop all ${P.length} products</a><a href="#shipping-info">Shipping &amp; pickup</a><a href="#track">Track your order</a><a href="#faq">FAQ</a><a href="#contact">Contact us</a></div>`);
+  $("#fvisit").innerHTML = L$(visitLinks());
   syncCount();
   $$("#navlinks a").forEach(a => a.classList.toggle("cur", a.dataset.r === route));
   const bn = route === "cart" || route === "checkout" ? "cart" : route === "search" ? "search" : route.startsWith("shop") || route.startsWith("p-") || route === "juntu-collection" ? "shop" : route;
@@ -356,15 +407,15 @@ function totals() {
 function renderDrawer() {
   const L = lines();
   if (!L.length) {
-    $("#dbody").innerHTML = `<div class="empty" style="margin-top:20px">${ic("bag", 36)}<h3>Your cart is empty</h3><p>Start with our Juntu Signature Collection.</p><a class="btn" href="#juntu-collection" data-act="close-nav">Shop Juntu products</a></div>`;
+    $("#dbody").innerHTML = L$(`<div class="empty" style="margin-top:20px">${ic("bag", 36)}<h3>Your cart is empty</h3><p>Start with our Juntu Signature Collection.</p><a class="btn" href="#juntu-collection" data-act="close-nav">Shop Juntu products</a></div>`);
     $("#dfoot").innerHTML = ""; return;
   }
-  $("#dbody").innerHTML = L.map(lineHtml).join("");
+  $("#dbody").innerHTML = L$(L.map(lineHtml).join(""));
   const blocked = conflicts().length || (S.mode === "ship" && shipCost() == null);
-  $("#dfoot").innerHTML = `${modeToggle()}
+  $("#dfoot").innerHTML = L$(`${modeToggle()}
   ${rateBlock("d")}${conflictBlock()}${totals()}
   <a class="btn block" href="#checkout" data-act="close-nav" style="margin-top:12px" ${blocked ? 'aria-disabled="true" data-blocked="1"' : ""}>Checkout · ${money(subtotal() + (shipCost() || 0))}</a>
-  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:14.5px"><a href="#cart" data-act="close-nav">View full cart</a><button class="link" type="button" data-act="close">Continue shopping</button></div>`;
+  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:14.5px"><a href="#cart" data-act="close-nav">View full cart</a><button class="link" type="button" data-act="close">Continue shopping</button></div>`);
 }
 
 /* ---------- pages ---------- */
@@ -433,8 +484,8 @@ function storeSection(h1) {
   const T = h1 ? "h1" : "h2";
   return `<section class="market" aria-labelledby="mkh"><div class="wrap">
     <div class="mk-head">
-      <span class="eyebrow">3826 E Shelby Dr</span>
-      <${T} id="mkh" class="disp">Come see the shelves.</${T}>
+      <span class="eyebrow">${h1 ? `${STORE.addr}, ${STORE.city}` : STORE.addr}</span>
+      <${T} id="mkh" class="disp">${h1 ? "Visit our store in Memphis." : "Come see the shelves."}</${T}>
       <p>Step inside Juntu African Market and discover authentic African and Caribbean groceries, traditional ingredients, familiar brands and our exclusive Juntu Signature Collection. Shop with us in Memphis or order eligible products online from wherever you call home.</p>
     </div>
     <div class="mk-body">
@@ -556,16 +607,18 @@ function filtered(base) {
   if (by) L.sort(by);
   return L;
 }
-function pShop(cat, isSearch) {
-  const base = isSearch ? search(Q) : cat ? inCat(cat) : P;
+function pShop(cat, isSearch, special) {
+  const sn = special === "senegalese";
+  const base = isSearch ? search(Q) : sn ? P.filter(SEO.isSenegalese) : cat ? inCat(cat) : P;
   const L = filtered(base);
   const brands = [...new Set(base.map(p => p.brand).filter(Boolean))].sort();
-  const title = isSearch ? `Results for “${esc(Q)}”` : cat ? esc(catName(cat)) : "Shop all products";
-  const sub = isSearch ? `${base.length} product${base.length === 1 ? "" : "s"} match your search.` : cat === "caribbean" ? "Caribbean pantry favorites. Our Memphis store carries more in store — call to ask." : cat === "african" ? "Traditional grains, cooking oils, seasonings, beverages and pantry ingredients." : "African and Caribbean groceries, Juntu-label products and familiar brands.";
+  const title = isSearch ? `Results for “${esc(Q)}”` : sn ? "Senegalese groceries" : cat ? esc(catName(cat)) : "Shop all products";
+  const intro = cat && SEO.CAT_TEXT[cat] ? SEO.CAT_TEXT[cat].i : sn ? "Senegalese staples from our Memphis shelves: thiakry (dégué), baobab powder (bouye), arraw, peanut powder (noflaye), couscous (thiéré), netetou and more — shipped across the U.S. or ready for free pickup." : "";
+  const sub = isSearch ? `${base.length} product${base.length === 1 ? "" : "s"} match your search.` : intro ? intro : cat === "caribbean" ? "Caribbean pantry favorites. Our Memphis store carries more in store — call to ask." : cat === "african" ? "Traditional grains, cooking oils, seasonings, beverages and pantry ingredients." : "African and Caribbean groceries, Juntu-label products and familiar brands.";
   const active = [...F.brands.map(b => `<button type="button" data-act="unbrand" data-b="${esc(b)}">${esc(b)} ✕</button>`), F.min || F.max ? `<button type="button" data-act="unprice">${F.min ? "$" + esc(F.min) : "$0"}–${F.max ? "$" + esc(F.max) : "any"} ✕</button>` : ""].join("");
   const empty = isSearch && !base.length;
   return `<div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#shop">Shop</a>${cat ? `›<span aria-current="page">${esc(catName(cat))}</span>` : ""}${isSearch ? "›<span>Search</span>" : ""}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#shop">Shop</a>${cat ? `›<span aria-current="page">${esc(catName(cat))}</span>` : ""}${sn ? `›<span aria-current="page">Senegalese groceries</span>` : ""}${isSearch ? "›<span>Search</span>" : ""}</nav>
   <h1 class="ptitle">${title}</h1><p class="psub">${sub}</p>
   ${empty ? emptySearch() : `<div class="shop">
     <aside class="filters" id="filters" aria-label="Filters">
@@ -616,11 +669,11 @@ function pProduct(id) {
   const rel = P.filter(x => x.id !== id && x.cats.some(c => c === p.cats[0])).slice(0, 4);
   const more = rel.length < 4 ? P.filter(x => x.id !== id && !rel.includes(x)).slice(0, 4 - rel.length) : [];
   const c0 = p.cats[0];
-  setLD({ "@context": "https://schema.org", "@type": "Product", name: p.name, brand: { "@type": "Brand", name: p.brand }, image: imgL(p), description: p.desc });
+  track.item(p);
   return `<div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#${c0 === "juntu" ? "juntu-collection" : "shop-" + c0}">${esc(catName(c0))}</a>›<span aria-current="page">${esc(p.name)}</span></nav>
   <div class="pdp">
-    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img id="pdpimg" src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button>${pdpViews(p)}</div>
+    <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img id="pdpimg" fetchpriority="high" src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button>${pdpViews(p)}</div>
     <div class="pinfo"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
       ${p.size ? `<div class="sz">${esc(p.size)}</div>` : `<div class="sz">Size: see package</div>`}
       <div class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
@@ -704,7 +757,7 @@ function placeOrder() {
     sub: subtotal(), items: L.map(l => ({ id: l.p.id, name: l.p.name, qty: l.qty, price: l.p.price })), first: co.d.first, email: co.d.email,
     to: S.mode === "ship" ? `${co.d.city}, ${(co.d.st || "").toUpperCase()} ${co.d.zip}` : "" };
   S.orders.unshift(o); S.cart = []; save(); co = { step: 1, d: co.d };
-  location.hash = "order-" + n;
+  go("order-" + n);
 }
 async function payWithStripe(btn) {
   const er = $("#payerr"); if (er) er.textContent = "";
@@ -715,6 +768,7 @@ async function payWithStripe(btn) {
         email: co.d.email, phone: co.d.phone, first: co.d.first, last: co.d.last }) });
     const out = await r.json().catch(() => ({}));
     if (r.ok && out.url) {
+      track.checkout(out.no);
       if (out.no) { S.track = [{ no: out.no, email: (co.d.email || "").toLowerCase(), mode: S.mode, date: new Date().toISOString() }, ...(S.track || []).filter(t => t.no !== out.no)].slice(0, 30); save(); }
       location.href = out.url; return;
     }
@@ -798,6 +852,31 @@ function liveStatus(o) {
       : o.status === "ready" ? `<p><b>Your order is ready.</b> Come to ${STORE.addr} — bring your order number.</p>` : `<p class="note">We’ll text you when your order is ready for pickup.</p>`}`;
 }
 function infoPage(t, html) { return `<div class="wrap prose"><nav class="crumbs"><a href="#home">Home</a>›<span>${t}</span></nav><h1 class="ptitle">${t}</h1>${html}</div>`; }
+function pAbout() {
+  return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<span aria-current="page">About us</span></nav></div>
+  <section class="sec" style="padding-top:14px"><div class="wrap store">
+    <div class="store-ph">${photo(0, true)}</div>
+    <div><h1 class="ptitle">About Juntu African Market</h1>
+      <p class="psub">Groceries from home, packed in Memphis.</p>
+      <p>Juntu African Market is the grocery store of Juntu Market LLC — <i>Your Taste of Africa &amp; the Caribbean</i> — at ${STORE.addr}, ${STORE.cityLong}. Our shelves carry the rice, grains, flours, cooking oils, seasonings, drinks and pantry staples that West African and Caribbean families cook with every day, along with traditional ingredients packed under our own Juntu label.</p>
+      <p>We don’t only serve Memphis. We pack customer orders at the store and send them with FedEx to customers across the United States, so the West African diaspora can find familiar Senegalese, Nigerian, Ghanaian and Caribbean products wherever they live. Shoppers in Memphis can order online and pick up for free.</p>
+      <div class="btns"><a class="btn" href="#shop">${ic("bag", 18, 2)} Shop online</a><a class="btn ghost" href="#visit">Visit our store</a></div>
+    </div>
+  </div></section>
+  <section class="sec" style="padding-top:0"><div class="wrap"><div class="about">
+    <div><h2>What you’ll find</h2>
+      <p>Online, you can order shelf-stable groceries and the Juntu Signature Collection. In the store you’ll also find our halal meat and fish market and fresh vegetables.</p>
+      <p>Know a product by its Wolof, French or local name? Search for it the way you say it — thiakry or dégué, bouye or baobab, noflaye or peanut powder, thiéré or couscous.</p></div>
+    <ul>
+      <li>${ic("check", 17, 2.4)}<a href="#juntu-collection">Juntu Signature Collection</a></li>
+      <li>${ic("check", 17, 2.4)}<a href="#senegalese">Senegalese groceries</a></li>
+      <li>${ic("check", 17, 2.4)}<a href="#shop-african">West African favorites</a></li>
+      <li>${ic("check", 17, 2.4)}<a href="#shipping-info">Shipping across the U.S.</a></li>
+      <li>${ic("check", 17, 2.4)}<a href="#pickup">Free local pickup in Memphis</a></li>
+      <li>${ic("check", 17, 2.4)}<a href="#contact">Contact us</a></li>
+    </ul>
+  </div></div></section>`;
+}
 function pVisit() {
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<span aria-current="page">Our Memphis Market</span></nav></div>
   ${storeSection(true)}
@@ -823,7 +902,8 @@ function pPickup() {
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<span aria-current="page">Free store pickup</span></nav></div>
   <section class="sec" style="padding-top:14px"><div class="wrap store">
     <div class="store-ph">${photo(0, true)}</div>
-    <div><h1 class="ptitle">Free Store Pickup in Memphis</h1><p>Order online and collect your groceries at our Memphis location once your order is ready. Pickup is always free.</p>
+    <div><h1 class="ptitle">Free Local Pickup in Memphis</h1><p>Order online and collect your groceries at our Memphis location once your order is ready. Pickup is always free.</p>
+      <p>Handy for shoppers across the Memphis area — ${SEO.AREA.slice(1).join(", ").replace(/, ([^,]*)$/, " and $1")} — and for anyone passing through on E Shelby Dr.</p>
       <ol class="how"><li><b>Shop online</b><span>Add groceries to your cart and choose <i>Store pickup</i>.</span></li><li><b>Place your order</b><span>Check out with your contact details.</span></li><li><b>Wait for our message</b><span>We let you know when your order is ready.</span></li><li><b>Collect in store</b><span>Bring your order number to ${STORE.addr}.</span></li></ol>
       ${storeInfo("h2")}</div>
   </div></section>`;
@@ -870,7 +950,7 @@ const pages = {
   privacy: () => infoPage("Privacy Policy", `${DRAFT}<p class="psub">Juntu Market will publish its approved privacy policy here before the online store opens.</p><p>Draft summary: contact details are used only to process orders and send order updates.</p>`),
   terms: () => infoPage("Terms &amp; Conditions", `${DRAFT}<p class="psub">Juntu Market will publish its approved terms and conditions here before the online store opens.</p>`),
   contact: () => infoPage("Contact Us", `<p class="psub">We’re happy to help with orders, products and pickup.</p>
-    <div class="addr">${ic("pin")}<div>Juntu African Market<span>${STORE.addr}, ${STORE.cityLong}</span></div></div>
+    <div class="addr">${ic("pin")}<div>Juntu African Market<span>${STORE.addr}, ${STORE.city}</span></div></div>
     <div class="addr">${ic("phone")}<div>Phone<span><a href="tel:${STORE.tel1}">${STORE.tel1d}</a>${STORE.tel2 ? ` · <a href="tel:${STORE.tel2}">${STORE.tel2d}</a>` : ""}</span></div></div>
     <div class="addr">${ic("store")}<div>Store hours<span>${STORE.hours ? esc(STORE.hours) : "Please call for current store hours."}</span></div></div>${storeBtns()}<div style="height:40px"></div>`)
 };
@@ -879,31 +959,60 @@ function notFound() { return infoPage("Page not found", `<p class="psub">This pa
 /* ---------- router ---------- */
 let route = "home";
 function setLD(o) { let s = $("#ldp"); if (!s) { s = document.createElement("script"); s.type = "application/ld+json"; s.id = "ldp"; document.head.appendChild(s); } s.textContent = o ? JSON.stringify(o) : ""; }
+/* Pages have real addresses (/shop/…, /products/…, /visit-our-store/ — see seo.js). Cart, checkout, search
+   and order screens stay on the home page as "/#cart", "/#checkout"… and are never indexed. */
+function routeNow() {
+  const h = (location.hash || "").slice(1);
+  if (h && h !== "main") return h;
+  return SEO.route(location.pathname) || "notfound";
+}
+function go(r) {
+  const u = SEO.href(r);
+  if (location.pathname + location.hash === u) { render(); return; }
+  pos[route] = scrollY; history.pushState(null, "", u); hist.push(r); closeAll(); render();
+}
+const pageOk = r => !!SEO.path(r) && (!r.startsWith("p-") || !!byId(r.slice(2)));
+function setMeta(r) {
+  const ok = pageOk(r), m = SEO.meta(ok ? r : "notfound", byId), canon = ok ? SEO.path(r) : null;
+  const set = (sel, attr, val, make) => { let el = document.head.querySelector(sel); if (!el && make) { el = document.createElement(make[0]); Object.entries(make[1]).forEach(([k, v]) => el.setAttribute(k, v)); document.head.appendChild(el); } if (el) el.setAttribute(attr, val); };
+  set('meta[name="description"]', "content", m.d, ["meta", { name: "description" }]);
+  set('meta[property="og:title"]', "content", m.t); set('meta[name="twitter:title"]', "content", m.t);
+  set('meta[property="og:description"]', "content", m.d); set('meta[name="twitter:description"]', "content", m.d);
+  set('meta[name="robots"]', "content", canon ? SEO.robots(r) : "noindex, follow", ["meta", { name: "robots" }]);
+  if (canon) { set('link[rel="canonical"]', "href", SEO.abs(canon), ["link", { rel: "canonical" }]); set('meta[property="og:url"]', "content", SEO.abs(canon)); }
+  setLD(canon ? SEO.graph(r, byId, r.startsWith("p-") ? byId(r.slice(2)).avail : null) : null);
+  return ok ? m.t : "";
+}
 function render() {
-  let h = (location.hash || "#home").slice(1) || "home";
-  if (h === "main") h = route || "home";
+  let h = routeNow();
+  /* old "#p-…" / "#visit" links: move to the page's real address */
+  if (location.hash && SEO.path(h)) history.replaceState(null, "", SEO.path(h));
   const prev = route; route = h; setLD(null);
-  let html, title = "Juntu Market | African & Caribbean Groceries Online | Memphis, TN";
+  let html, title = "";
   if (h === "home") html = pHome();
-  else if (h === "shop") { html = pShop(); title = "Shop all | Juntu African Market"; }
+  else if (h === "shop") { html = pShop(); }
+  else if (h === "senegalese") { html = pShop(null, false, "senegalese"); }
   else if (h === "search" && !Q) { html = pShop(); }
   else if (h === "search") { html = pShop(null, true); title = `Search: ${Q} | Juntu African Market`; }
-  else if (h === "juntu-collection") { html = pCollection(); title = "Juntu Signature Collection | Juntu African Market"; }
-  else if (h.startsWith("shop-") && CATS.some(c => c.id === h.slice(5))) { html = pShop(h.slice(5)); title = `${catName(h.slice(5))} | Juntu African Market`; }
-  else if (h.startsWith("p-")) { const p = byId(h.slice(2)); html = pProduct(h.slice(2)); if (p) title = `${p.name} | Juntu African Market`; }
+  else if (h === "juntu-collection") { html = pCollection(); }
+  else if (h.startsWith("shop-") && CATS.some(c => c.id === h.slice(5))) { html = pShop(h.slice(5)); }
+  else if (h.startsWith("p-")) { html = pProduct(h.slice(2)); }
   else if (h === "cart") { html = pCart(); title = "Cart | Juntu African Market"; }
   else if (h === "checkout") { html = pCheckout(); title = "Checkout | Juntu African Market"; }
   else if (h.startsWith("order-success")) { S.cart = []; save(); html = pPaid(); title = "Thank you | Juntu African Market"; }
   else if (h.startsWith("order-")) { html = pOrder(h.slice(6)); title = "Order confirmation | Juntu African Market"; }
   else if (h === "account") html = pAccount();
   else if (h === "track" || h.startsWith("track?")) { html = pTrack(); title = "Track your order | Juntu African Market"; }
-  else if (h === "pickup") { html = pPickup(); title = "Free Store Pickup | Juntu African Market"; }
-  else if (h === "visit" || h === "about") { html = pVisit(); title = "Our Memphis Market | Juntu African Market, 3826 E Shelby Dr"; }
+  else if (h === "pickup") { html = pPickup(); }
+  else if (h === "visit") { html = pVisit(); }
+  else if (h === "about") { html = pAbout(); }
   else if (h === "fresh-halal") html = pFresh();
   else if (pages[h]) html = pages[h]();
   else html = notFound();
-  document.title = title;
-  $("#main").innerHTML = html;
+  const mt = setMeta(h);
+  document.title = title || mt || "Juntu African Market";
+  track.page(h);
+  $("#main").innerHTML = L$(html);
   tourInit();
   renderHeader();
   if (prev !== h) {
@@ -917,7 +1026,7 @@ function render() {
 
 /* ---------- search box ---------- */
 const POPULAR = ["palm oil", "thiakry", "baobab", "fufu", "sardines", "corned beef", "honey beans", "noflaye"];
-function runSearch(v) { Q = v; qi.value = v; F = { brands: [], min: "", max: "", sort: "featured" }; sg.classList.remove("on"); qi.blur(); if (location.hash === "#search") render(); else location.hash = "search"; }
+function runSearch(v) { Q = v; qi.value = v; F = { brands: [], min: "", max: "", sort: "featured" }; sg.classList.remove("on"); qi.blur(); if (route === "search") render(); else go("search"); }
 const qi = $("#q"), sg = $("#sugg");
 let sIdx = -1;
 function suggest() {
@@ -930,8 +1039,8 @@ function suggest() {
   }
   const r = search(v).slice(0, 6);
   sIdx = -1;
-  sg.innerHTML = r.length ? r.map((p, i) => `<a href="#p-${p.id}" role="option" id="sg${i}"><img src="${imgS(p)}" alt="" width="46" height="46"><span><span class="sn">${esc(p.name)}</span><span class="sc">${esc(catName(p.cats[0]))}${p.size ? " · " + esc(p.size) : ""}</span></span><span class="sp">${money(p.price)}</span></a>`).join("") + `<a class="all" href="#search" data-act="see-all">See all results for “${esc(v)}”</a>`
-    : `<div class="none">No matches for “${esc(v)}”. Try another spelling or a local name:</div><div class="popq">${POPULAR.map(t => `<button type="button" data-act="q" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  sg.innerHTML = L$(r.length ? r.map((p, i) => `<a href="#p-${p.id}" role="option" id="sg${i}"><img src="${imgS(p)}" alt="" width="46" height="46"><span><span class="sn">${esc(p.name)}</span><span class="sc">${esc(catName(p.cats[0]))}${p.size ? " · " + esc(p.size) : ""}</span></span><span class="sp">${money(p.price)}</span></a>`).join("") + `<a class="all" href="#search" data-act="see-all">See all results for “${esc(v)}”</a>`
+    : `<div class="none">No matches for “${esc(v)}”. Try another spelling or a local name:</div><div class="popq">${POPULAR.map(t => `<button type="button" data-act="q" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div>`);
   sg.classList.add("on"); qi.setAttribute("aria-expanded", "true");
 }
 qi.addEventListener("input", suggest);
@@ -951,7 +1060,7 @@ $("#sform").addEventListener("submit", e => {
 document.addEventListener("click", e => { if (!e.target.closest(".search")) sg.classList.remove("on"); });
 sg.addEventListener("click", e => {
   const a = e.target.closest("a"); if (!a) return;
-  if (a.dataset.act === "see-all") { e.preventDefault(); Q = qi.value.trim(); F = { brands: [], min: "", max: "", sort: "featured" }; if (location.hash === "#search") render(); else location.hash = "search"; }
+  if (a.dataset.act === "see-all") { e.preventDefault(); Q = qi.value.trim(); F = { brands: [], min: "", max: "", sort: "featured" }; if (route === "search") render(); else go("search"); }
   sg.classList.remove("on");
 });
 
@@ -980,12 +1089,12 @@ document.addEventListener("click", e => {
     case "close-nav": closeAll(); break;
     case "fulfil": fulfilModal(); break;
     case "set-mode": if (route === "checkout") syncForm(); S.mode = t.dataset.m; save(); renderHeader(); if ($("#modal").classList.contains("on")) { if (conflicts().length === 0 && $("#mbox h2")?.textContent.includes("pickup-only")) closeAll(); else fulfilModal(); } if ($("#drawer").classList.contains("on")) renderDrawer(); if (["cart", "checkout"].includes(route)) render(); break;
-    case "shop-pickup": S.mode = "pickup"; save(); location.hash = "shop"; renderHeader(); toast("Store pickup selected — free at our Memphis store"); break;
+    case "shop-pickup": S.mode = "pickup"; save(); go("shop"); renderHeader(); toast("Store pickup selected — free at our Memphis store"); break;
     case "rate": S.rate = t.value; save(); if ($("#drawer").classList.contains("on")) renderDrawer(); if (["cart", "checkout"].includes(route)) { const y = scrollY; render(); scrollTo(0, y); } break;
     case "mega": { const m = $("#mega"); const on = !m.classList.contains("on"); m.classList.toggle("on", on); t.setAttribute("aria-expanded", on); break; }
-    case "demo-info": modal(`<h2 id="mtitle">About this preview</h2><p>This is a private demonstration of the Juntu African Market online store, prepared by Dalal Technologies.</p><ul><li>Prices shown are provisional and for preview only.</li><li>Shipping amounts are illustrative estimates, not carrier quotes. Shipping rules, fees and delivery areas await the owner’s confirmation.</li><li>Checkout is simulated: no payment is taken and no card details are collected.</li><li>Stock levels are not yet connected.</li><li>Store photos are of the real Juntu African Market at 3826 E Shelby Dr.</li></ul><p>When the store launches, products, payments, taxes, shipping rates and orders run on Shopify.</p>`); break;
+    case "demo-info": modal(`<h2 id="mtitle">About this preview</h2><p>This is a private demonstration of the Juntu African Market online store, prepared by Dalal Technologies.</p><ul><li>Prices shown are provisional and for preview only.</li><li>Shipping amounts are illustrative estimates, not carrier quotes. Shipping rules, fees and delivery areas await the owner’s confirmation.</li><li>Checkout is simulated: no payment is taken and no card details are collected.</li><li>Stock levels are not yet connected.</li><li>Store photos are of the real Juntu African Market at 3826 E Shelby Dr.</li></ul><p>At launch, card payments run through Stripe and orders ship with FedEx from Memphis.</p>`); break;
     case "focus-search": window.scrollTo(0, 0); qi.focus(); suggest(); break;
-    case "fcat": { const v = t.value; F.brands = []; location.hash = v ? (v === "juntu" ? "juntu-collection" : "shop-" + v) : "shop"; break; }
+    case "fcat": { const v = t.value; F.brands = []; go(v ? (v === "juntu" ? "juntu-collection" : "shop-" + v) : "shop"); break; }
     case "fbrand": F.brands = t.checked ? [...F.brands, t.value] : F.brands.filter(b => b !== t.value); keepFilters(); break;
     case "unbrand": F.brands = F.brands.filter(b => b !== t.dataset.b); render(); break;
     case "unprice": F.min = F.max = ""; render(); break;
@@ -995,13 +1104,13 @@ document.addEventListener("click", e => {
     case "pview": { const img = $("#pdpimg"), z = img.closest(".zoom"); z.classList.remove("z"); z.setAttribute("aria-label", "Zoom product photo"); img.src = t.dataset.src; delete img.dataset.zoomed; if (t.dataset.z) img.dataset.zoom = t.dataset.z; else delete img.dataset.zoom; $$("[data-act=pview]").forEach(b => { b.classList.toggle("on", b === t); b.setAttribute("aria-pressed", b === t); }); break; }
     case "pq-": case "pq+": { const o = $("#pq"); o.textContent = Math.max(1, Math.min(99, +o.textContent + (a === "pq+" ? 1 : -1))); break; }
     case "add-n": add(id, +$("#pq").textContent); break;
-    case "buy-now": { const p = byId(id); if (!priced(p)) { toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : "Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; location.hash = "checkout"; break; }
+    case "buy-now": { const p = byId(id); if (!priced(p)) { toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : "Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; go("checkout"); break; }
     case "testdata": co.d = { ...TEST, zip: S.mode === "ship" ? (S.zip || TEST.zip) : TEST.zip }; if (S.mode === "ship") { S.zip = co.d.zip; save(); } render(); break;
     case "co-back": co.step = 1; render(); break;
     case "place": placeOrder(); break;
     case "pay": payWithStripe(t); break;
     case "reorder": { const o = S.orders.find(x => x.n === t.dataset.n); if (o) { o.items.forEach(i => byId(i.id) && setQty(i.id, qty(i.id) + i.qty)); toast("Added your previous order to the cart", "View cart", openCart); } break; }
-    case "signin": modal(`<h2 id="mtitle">Customer accounts</h2><p>Sign-in opens when the store goes live on Shopify. Customers will receive a one-time code by email — no password to remember.</p><p>In this preview, your test orders are kept on this device so you can try <b>Buy again</b>.</p>`); break;
+    case "signin": modal(`<h2 id="mtitle">Customer accounts</h2><p>No account or password needed: you check out as a guest and track orders with your order number and email.</p><p>In this preview, your test orders are kept on this device so you can try <b>Buy again</b>.</p>`); break;
   }
 });
 function keepFilters() { const y = scrollY; const open = $("#filters")?.classList.contains("on"); render(); if (open) $("#filters").classList.add("on"); scrollTo(0, y); }
@@ -1091,8 +1200,25 @@ $("#lb").addEventListener("touchend", e => { if (tx == null) return; const dx = 
 /* ---------- history: restore scroll when returning to a shopping screen ---------- */
 const hist = [], pos = {};
 let backNav = false;
+/* Clicks on our own page links open the page inside the shop (no reload); the address is a real page. */
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
+  const u = new URL(a.getAttribute("href"), location.href);
+  if (u.origin !== location.origin) return;
+  const r = (u.hash && u.hash !== "#main") ? (u.pathname === "/" ? u.hash.slice(1) : null) : SEO.route(u.pathname);
+  if (!r) return;
+  e.preventDefault(); go(r);
+});
+window.addEventListener("popstate", () => {
+  const to = routeNow();
+  pos[route] = scrollY;
+  backNav = hist.length > 1 && hist[hist.length - 2] === to;
+  if (backNav) hist.pop(); else hist.push(to);
+  closeAll(); render();
+});
 window.addEventListener("hashchange", e => {
-  const from = (new URL(e.oldURL).hash || "#home").slice(1) || "home", to = (location.hash || "#home").slice(1) || "home";
+  const from = route, to = routeNow();
   pos[from] = scrollY;
   backNav = hist.length > 1 && hist[hist.length - 2] === to;
   if (backNav) hist.pop(); else hist.push(to);
@@ -1101,7 +1227,7 @@ window.addEventListener("hashchange", e => {
 window.addEventListener("storage", e => { if (e.key === KEY) { try { Object.assign(S, JSON.parse(e.newValue || "{}")); } catch (x) {} render(); } });
 $(".skip").addEventListener("click", e => { e.preventDefault(); $("#main").focus(); $("#main").scrollIntoView(); });
 $("#yr").textContent = new Date().getFullYear();
-hist.push((location.hash || "#home").slice(1) || "home");
+hist.push(routeNow());
 if (DEMO) $(".demo-pill").hidden = false;
 if (!SHIP_ON) $(".ann-ship")?.remove();
 /* Keep anchor jumps clear of the sticky header, and use a shorter search placeholder on phones. */

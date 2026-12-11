@@ -9,4 +9,6 @@ This is a static site with no build step and no dependencies. Open `index.html` 
 - `assets/`: optimized WebP product photos (Juntu's own + `list/` staples), the real store photos (`store/`) and the logo
 - `docs/`: handover guide, Shopify import CSV, catalog verification checklist
 
+Search engines and Google (pages, sitemap, Search Console, GA4, Merchant Center): `seo.js`, `tools/seo_build.mjs` (runs on every Netlify deploy) and `docs/SEO-LAUNCH.md`.
+
 See `docs/OWNER-APPROVALS.md` for everything that still needs the owner's sign-off, and `docs/HANDOVER.md` for demo vs. production, the Shopify/FedEx/pickup setup, the owner guide and the launch checklist.
