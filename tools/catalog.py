@@ -61,7 +61,10 @@ def save(rows):
 
 
 def slug(s):
-    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    # accents dropped (Attiéké -> attieke), apostrophes removed (McVitie's -> mcvities): clean web addresses
+    import unicodedata
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().replace("'", "").replace("’", "")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
 def img_files(r):
@@ -122,7 +125,7 @@ def validate(rows):
 
 def live_entry(r):
     return {
-        "id": r["site_id"] or slug(f"{r['brand']} {r['name']}"),
+        "id": r["site_id"] or slug(r["name"] if r["name"].lower().startswith(r["brand"].lower()) else f"{r['brand']} {r['name']}"),
         "sku": r["sku"], "upc": r["upc"] or None, "src": "cat", "dir": r["folder"], "img": r["img"], "hi": True,
         "brand": r["brand"], "name": r["name"], "size": r["size"], "price": round(float(r["price"]), 2),
         "stock": int(r["stock"]) if r["stock"].strip() else None, "wt": float(r["wt"]) if r["wt"] else None, "ship": True,
