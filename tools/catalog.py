@@ -91,7 +91,15 @@ def problems(r):
         out.append("image source URL missing")
     if r["img_permission"].strip().lower() in BAD_PERMISSION:
         out.append("image permission not recorded")
+    if is_video_frame(r):
+        out.append("image is a frame from a shelf video: not professional quality, needs a studio-style photo")
     return out
+
+
+def is_video_frame(r):
+    # Dec 10 2026: the owner rejected frames cut from her shelf videos (blurry, cluttered background).
+    # They never appear in the shop, not even in preview, until replaced by a clean product photo.
+    return "shelf video" in r["img_kind"].lower() or r["img_source_url"].lower().startswith("owner video")
 
 
 def validate(rows):
@@ -142,7 +150,7 @@ def build(rows):
     if PREVIEW_UNCONFIRMED:
         ids = {x["id"] for x in live}
         for r in rows:
-            if r["status"] in ("staged", "ready") and r["img"] and all(os.path.exists(f) for f in img_files(r)):
+            if r["status"] in ("staged", "ready") and r["img"] and not is_video_frame(r) and all(os.path.exists(f) for f in img_files(r)):
                 e = live_entry(dict(r, price=r["price"] if r["status"] == "ready" and r["price"] else "0"))
                 if e["price"] <= 0:
                     e["price"] = None
