@@ -43,6 +43,16 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "public, max-age=0, must-revalidate"
 
+[[headers]]
+  for = "/owner-tasks.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/owner-tasks.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # Catalog source files and tools are not part of the public site
 [[redirects]]
   from = "/tools/*"

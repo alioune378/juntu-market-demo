@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<title>Last list | Juntu Market (owner only)</title>
+<style>
+@font-face { font-family: "Archivo Black"; src: url(assets/fonts/ArchivoBlack.woff) format("woff"); font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(assets/fonts/DMSans-var.woff) format("woff"); font-weight: 100 1000; font-display: swap; }
+:root { --ink: #141414; --r: #C8292F; --y: #F5BE1E; --g: #087C36; --mute: #555; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font: 18px/1.45 "DM Sans", system-ui, sans-serif; color: var(--ink); background: #f3f1ec; }
+header { background: var(--ink); color: #fff; padding: 14px 16px 12px; position: sticky; top: 0; z-index: 5; }
+header h1 { font: 20px/1.1 "Archivo Black", sans-serif; margin: 0 0 8px; }
+.bar { height: 12px; background: #333; border: 2px solid #fff; }
+.bar i { display: block; height: 100%; background: var(--y); width: 0; transition: width .25s; }
+.count { font-size: 15px; margin-top: 6px; font-weight: 700; }
+main { max-width: 560px; margin: 0 auto; padding: 14px 14px calc(120px + env(safe-area-inset-bottom)); }
+.box { background: #fff; border: 2px solid var(--ink); padding: 16px; }
+.big { font: 24px/1.2 "Archivo Black", sans-serif; margin: 0 0 10px; }
+.ph { display: block; width: 100%; max-width: 210px; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; margin: 0 auto 12px; border-radius: 10px; }
+.nm { font: 22px/1.25 "Archivo Black", sans-serif; text-align: center; margin: 0 0 4px; }
+.sub { text-align: center; color: var(--mute); font-size: 15px; margin: 0 0 6px; }
+.need { background: var(--y); border: 2px solid var(--ink); padding: 8px 12px; font-weight: 800; text-align: center; margin: 10px 0 14px; }
+.sec { border-top: 2px dashed #ccc; padding-top: 14px; margin-top: 14px; }
+.sec h3 { margin: 0 0 8px; font-size: 18px; }
+.hint { color: var(--mute); font-size: 15px; margin: 0 0 10px; }
+.cam { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 64px; font: 20px "Archivo Black", sans-serif; background: var(--r); color: #fff; border: 2px solid var(--ink); cursor: pointer; }
+.cam svg { width: 28px; height: 28px; }
+.shot { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.shot img { width: 96px; height: 96px; object-fit: cover; border: 2px solid var(--g); border-radius: 8px; }
+.ok { color: var(--g); font-weight: 800; }
+.wait { color: #8a5a00; font-weight: 800; }
+.link { background: none; border: 0; color: var(--ink); text-decoration: underline; font: 700 16px "DM Sans"; padding: 10px 0; cursor: pointer; }
+.sent { width: 100%; min-height: 52px; margin-top: 10px; font: 800 17px "DM Sans"; background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+.sent[aria-pressed=true] { background: var(--g); border-color: var(--g); color: #fff; }
+label { display: block; font-weight: 800; }
+input[type=text], input[type=password] { width: 100%; font: 22px "DM Sans"; padding: 12px; border: 2px solid var(--ink); margin-top: 6px; background: #fff; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 3px solid var(--ink); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; }
+.nav button { min-height: 60px; font: 800 17px "DM Sans"; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+.nav .back { flex: 0 0 70px; }
+.nav .skip { flex: 0 0 90px; }
+.nav .next { flex: 1; max-width: 340px; font: 20px "Archivo Black", sans-serif; background: var(--g); border-color: var(--g); color: #fff; }
+.go { width: 100%; min-height: 64px; margin-top: 16px; font: 21px "Archivo Black", sans-serif; background: var(--g); color: #fff; border: 2px solid var(--g); }
+.steps { margin: 10px 0 0; padding-left: 22px; }
+.steps li { margin-bottom: 6px; }
+.err { color: var(--r); font-weight: 800; min-height: 1.4em; }
+.done-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.done-list li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd; font-size: 15px; }
+.done-list img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #eee; flex: none; }
+.rv-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.rv-btns button { flex: 1; min-height: 48px; font: 800 15px "DM Sans"; border: 2px solid var(--ink); background: var(--ink); color: #fff; }
+footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24px; }
+#toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; font-weight: 700; display: none; z-index: 9; border-radius: 6px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Last list for the website</h1>
+  <div class="bar" aria-hidden="true"><i id="pg"></i></div>
+  <div class="count" id="ct" aria-live="polite"></div>
+</header>
+<main id="main"></main>
+<div class="nav" id="nav" hidden>
+  <button type="button" class="back" id="back" aria-label="Back">‹ Back</button>
+  <button type="button" class="skip" id="skip">Skip</button>
+  <button type="button" class="next" id="next">Next ›</button>
+</div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<div id="toast" role="status"></div>
+<script src="owner-tasks.js?v=20261211-1"></script>
+<script>
+(() => {
+  const T = (window.JUNTU_TASKS || []).slice();
+  const KEY = "juntu_owner_tasks_v1", PINKEY = "juntu_owner_pin", POSKEY = "juntu_owner_tasks_pos";
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+               set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let A = ls.get(KEY, {});            // { sku: { size, price, photo: "ok"|"wait", photoSent, skipped } }
+  let pin = ""; try { pin = localStorage.getItem(PINKEY) || ""; } catch (e) {}
+  let pos = Math.min(ls.get(POSKEY, 0), T.length);
+  const thumbs = {};                  // sku -> object URL of the photo taken in this visit
+  const review = location.hash === "#review";
+  const toast = t => { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2400); };
+  const save = () => ls.set(KEY, A);
+  const a = sku => (A[sku] = A[sku] || {});
+
+  // ---------- server ----------
+  async function api(method, path, body, raw) {
+    const r = await fetch(path, { method, cache: "no-store",
+      headers: raw ? { "content-type": "image/jpeg", "x-owner-pin": pin } : { "content-type": "application/json", "x-owner-pin": pin },
+      body: raw ? body : body ? JSON.stringify(body) : undefined });
+    if (!r.ok) { const e = new Error("http"); e.code = (await r.json().catch(() => ({}))).error || r.status; throw e; }
+    return r;
+  }
+  const sendAnswer = async (sku) => { const x = A[sku] || {}; try { await api("POST", "/api/owner-tasks", { sku, size: x.size, price: x.price, photoSent: !!x.photoSent, skipped: !!x.skipped }); } catch (e) {} };
+
+  // Photos waiting to upload are kept in IndexedDB, so nothing is lost if the internet drops.
+  const idb = () => new Promise((res, rej) => { const q = indexedDB.open("juntu_owner_photos", 1); q.onupgradeneeded = () => q.result.createObjectStore("p"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  async function idbDo(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("p", mode); const r = fn(tx.objectStore("p")); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); }
+  const keep = (sku, blob) => idbDo("readwrite", s => s.put(blob, sku)).catch(() => {});
+  const drop = sku => idbDo("readwrite", s => s.delete(sku)).catch(() => {});
+  async function upload(sku, blob) {
+    try { await api("PUT", "/api/owner-tasks?photo=" + encodeURIComponent(sku), blob, true); a(sku).photo = "ok"; await drop(sku); }
+    catch (e) { a(sku).photo = "wait"; await keep(sku, blob); }
+    save(); if (!review && T[pos] && T[pos].sku === sku) draw();
+  }
+  async function retryWaiting() {
+    for (const t of T) {
+      if ((A[t.sku] || {}).photo !== "wait") continue;
+      const blob = await idbDo("readonly", s => s.get(t.sku)).catch(() => null);
+      if (blob) await upload(t.sku, blob);
+    }
+  }
+
+  async function shrink(file) {
+    let img;
+    try { img = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch (e) { img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+    const w = img.width, h = img.height, k = Math.min(1, 1800 / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(res => c.toBlob(res, "image/jpeg", 0.88));
+  }
+
+  // ---------- task screens ----------
+  const camIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>`;
+  const isDone = t => { const x = A[t.sku] || {};
+    return (!t.photo || x.photo || x.photoSent) && (!t.askSize || (x.size || "").trim()) && (!t.askPrice || (x.price || "").trim()); };
+  function head() {
+    const d = T.filter(isDone).length;
+    $("#pg").style.width = (T.length ? d / T.length * 100 : 0) + "%";
+    $("#ct").textContent = review ? `${d} of ${T.length} products done` : pos < T.length ? `Product ${pos + 1} of ${T.length}  ·  ${d} done` : `${d} of ${T.length} done`;
+  }
+  function needText(t) {
+    const n = [t.photo && "a photo", t.askSize && "the size", t.askPrice && "the price"].filter(Boolean);
+    return "I need: " + (n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0]);
+  }
+  function screen(t) {
+    const x = A[t.sku] || {};
+    const shot = thumbs[t.sku] ? `<img src="${thumbs[t.sku]}" alt="Your photo">` : "";
+    return `<div class="box">
+      ${t.img ? `<img class="ph" src="${esc(t.img)}" alt="" width="480" height="480">` : ""}
+      <p class="nm">${esc(t.name)}</p>
+      ${t.brand || (t.size && !t.askSize) ? `<p class="sub">${esc([t.brand, t.askSize ? "" : t.size].filter(Boolean).join(" · "))}</p>` : ""}
+      <div class="need">${needText(t)}</div>
+      ${t.hint ? `<p class="hint" style="text-align:center">${esc(t.hint)}</p>` : ""}
+      ${t.photo ? `<div class="sec"><h3>Photo</h3>
+        <p class="hint">Put it alone on a white sheet, near a window. Take the photo from the front.</p>
+        <button type="button" class="cam" id="cam">${camIcon}<span>${x.photo ? "Take it again" : "Take photo"}</span></button>
+        ${x.photo ? `<div class="shot">${shot}<span class="${x.photo === "ok" ? "ok" : "wait"}">${x.photo === "ok" ? "Photo saved ✓" : "Photo saved on your phone. It will send when the internet is back."}</span></div>` : ""}
+        ${t.asked ? `<button type="button" class="sent" id="sent" aria-pressed="${!!x.photoSent}">${x.photoSent ? "✓ I already sent it on WhatsApp" : "I already sent this photo on WhatsApp"}</button>` : ""}
+      </div>` : ""}
+      ${t.askSize ? `<div class="sec"><label for="size">Size on the package</label>
+        <input type="text" id="size" value="${esc(x.size ?? t.size ?? "")}" placeholder="e.g. 500 g, 1 kg, 2 lb" autocomplete="off"></div>` : ""}
+      ${t.askPrice ? `<div class="sec"><label for="price">Your price ($)</label>
+        <input type="text" id="price" inputmode="decimal" value="${esc(x.price ?? "")}" placeholder="e.g. 5.99" autocomplete="off"></div>` : ""}
+    </div>`;
+  }
+  function endScreen() {
+    const left = T.filter(t => !isDone(t));
+    return `<div class="box">
+      <p class="big">${left.length ? "Almost done!" : "All done. Thank you, Jamila!"}</p>
+      <p>Everything you did is already saved for Pape.</p>
+      ${left.length ? `<p><strong>${left.length}</strong> product${left.length > 1 ? "s" : ""} still need something. You can do ${left.length > 1 ? "them" : "it"} now or later.</p>
+        <button type="button" class="go" id="again">Do the ones left</button>` : ""}
+      <button type="button" class="go" id="tell" style="background:#fff;color:var(--ink);border-color:var(--ink)">Tell Pape on WhatsApp</button>
+    </div>`;
+  }
+  function draw() {
+    head();
+    if (pos >= T.length) { $("#main").innerHTML = endScreen(); $("#nav").hidden = true; bindEnd(); return; }
+    $("#nav").hidden = false;
+    $("#main").innerHTML = screen(T[pos]);
+    $("#back").disabled = pos === 0;
+    const t = T[pos];
+    const cam = $("#cam"); if (cam) cam.onclick = () => $("#file").click();
+    const sent = $("#sent"); if (sent) sent.onclick = () => { a(t.sku).photoSent = !a(t.sku).photoSent; save(); draw(); };
+    ["size", "price"].forEach(k => { const el = $("#" + k); if (el) el.oninput = () => { a(t.sku)[k] = el.value.trim(); save(); head(); }; });
+    scrollTo(0, 0);
+  }
+  function bindEnd() {
+    const ag = $("#again"); if (ag) ag.onclick = () => { pos = T.findIndex(t => !isDone(t)); ls.set(POSKEY, pos); draw(); };
+    $("#tell").onclick = () => { const d = T.filter(isDone).length;
+      location.href = "https://wa.me/?text=" + encodeURIComponent(`Pape, I finished the Juntu list: ${d} of ${T.length} products done.`); };
+  }
+  const go = n => { pos = Math.max(0, Math.min(T.length, n)); ls.set(POSKEY, pos); draw(); };
+  $("#next").onclick = () => { const t = T[pos]; a(t.sku).skipped = false; save(); sendAnswer(t.sku); go(pos + 1); };
+  $("#skip").onclick = () => { const t = T[pos]; a(t.sku).skipped = true; save(); sendAnswer(t.sku); go(pos + 1); };
+  $("#back").onclick = () => go(pos - 1);
+  $("#file").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    const t = T[pos]; toast("Saving photo…");
+    const blob = await shrink(f).catch(() => null);
+    if (!blob) { toast("That photo did not work. Try again."); return; }
+    if (thumbs[t.sku]) URL.revokeObjectURL(thumbs[t.sku]);
+    thumbs[t.sku] = URL.createObjectURL(blob);
+    a(t.sku).photo = "wait"; save(); draw();
+    await upload(t.sku, blob);
+    toast(a(t.sku).photo === "ok" ? "Photo saved ✓" : "Saved on your phone. It will send later.");
+  };
+
+  // ---------- login ----------
+  function login(msg) {
+    $("#nav").hidden = true;
+    $("#main").innerHTML = `<div class="box">
+      <p class="big">${review ? "Pape: answers and photos" : "Hi Jamila!"}</p>
+      ${review ? "" : `<p>This is the last list to finish your website. You will see <strong>one product at a time</strong>, with a picture, and only what is missing.</p>
+      <ol class="steps"><li>Have a <strong>white sheet</strong> ready, near a window.</li><li>For each product: take the photo, or write the size or the price.</li><li>Tap <strong>Next</strong>. Everything saves by itself. You can stop and come back later.</li></ol>`}
+      <div class="sec"><label for="pin">Your PIN (the same as the Stock page)</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="current-password"></div>
+      <p class="err" id="lerr">${esc(msg || "")}</p>
+      <button type="button" class="go" id="start">${review ? "Open" : "Start"}</button></div>
+      <footer>Juntu Market · made by Dalal Technologies</footer>`;
+    $("#start").onclick = () => { pin = $("#pin").value.trim(); check(); };
+  }
+  async function check() {
+    try { await api("GET", "/api/owner-tasks"); try { localStorage.setItem(PINKEY, pin); } catch (e) {}
+      if (review) return showReview();
+      if (!ls.get(POSKEY, null)) pos = 0; draw(); retryWaiting(); }
+    catch (e) { login(e.code === "wrong_pin" ? "That PIN is not right. Try again." : e.code === "not_configured" ? "This page is not switched on yet. Ask Pape." : "Could not connect. Check your internet and try again."); }
+  }
+  function welcome() {
+    if (review) return pin ? check() : login();
+    if (!pin) return login();
+    $("#nav").hidden = true;
+    const started = Object.keys(A).length > 0;
+    $("#main").innerHTML = `<div class="box"><p class="big">Hi Jamila!</p>
+      <p>${started ? "Welcome back. Let's continue where you stopped." : "This is the last list to finish your website. You will see <strong>one product at a time</strong>, with a picture, and only what is missing."}</p>
+      <ol class="steps"><li>Have a <strong>white sheet</strong> ready, near a window.</li><li>For each product: take the photo, or write the size or the price.</li><li>Tap <strong>Next</strong>. Everything saves by itself.</li></ol>
+      <button type="button" class="go" id="start">${started ? "Continue" : "Start"}</button></div>
+      <footer>Juntu Market · made by Dalal Technologies</footer>`;
+    head();
+    $("#start").onclick = check;
+  }
+
+  // ---------- review (Pape) ----------
+  let R = { answers: {}, photos: [] };
+  async function showReview() {
+    $("#title").textContent = "Jamila's answers";
+    R = await (await api("GET", "/api/owner-tasks")).json();
+    A = {}; for (const [k, v] of Object.entries(R.answers)) A[k] = { ...v };
+    for (const p of R.photos) a(p.sku).photo = "ok";
+    head();
+    const rows = T.map(t => { const x = A[t.sku] || {};
+      const bits = [t.photo && (x.photo ? "photo ✓" : x.photoSent ? "photo sent on WhatsApp" : "no photo"), t.askSize && ("size: " + (x.size || "—")), t.askPrice && ("price: " + (x.price ? "$" + x.price.replace(/^\$/, "") : "—")), x.skipped && "skipped"].filter(Boolean);
+      return `<li><img data-sku="${esc(x.photo ? t.sku : "")}" alt=""><span><strong>${esc(t.sku)} ${esc(t.name)}</strong><br>${esc(bits.join(" · "))}</span></li>`; }).join("");
+    $("#main").innerHTML = `<div class="box"><p class="big">${R.photos.length} photos · ${Object.keys(R.answers).length} answers</p>
+      <div class="rv-btns"><button type="button" id="csv">Download answers (CSV)</button><button type="button" id="zip">Download photos (ZIP)</button></div>
+      <ul class="done-list">${rows}</ul></div>`;
+    $("#csv").onclick = downloadCsv; $("#zip").onclick = downloadZip;
+    for (const img of document.querySelectorAll("img[data-sku]")) {
+      const sku = img.dataset.sku; if (!sku) continue;
+      api("GET", "/api/owner-tasks?photo=" + sku).then(r => r.blob()).then(b => img.src = URL.createObjectURL(b)).catch(() => {});
+    }
+  }
+  const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : String(s ?? "");
+  function save_(blob, name) { const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  const day = () => new Date().toISOString().slice(0, 10);
+  function downloadCsv() {
+    // Same columns as owner-review.html so `tools/catalog.py answers` merges it (no "note" column on purpose).
+    const out = [["sku", "name", "sells", "size", "price", "photo"]];
+    for (const t of T) { const x = A[t.sku]; if (!x || !(x.size || x.price || x.photo || x.photoSent || x.skipped)) continue;
+      out.push([t.sku, t.name, (x.size || x.price) ? "yes" : "", t.askSize ? x.size || "" : "", t.askPrice ? String(x.price || "").replace(/^\$/, "") : "",
+        x.photo ? "photo saved" : x.photoSent ? "sent on WhatsApp" : x.skipped ? "skipped" : ""]); }
+    save_(new Blob([out.map(r => r.map(q).join(",")).join("\n") + "\n"], { type: "text/csv" }), `juntu-owner-tasks-${day()}.csv`);
+  }
+  // Minimal ZIP writer (stored, no compression: the photos are already JPEG).
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function downloadZip() {
+    if (!R.photos.length) { toast("No photos yet"); return; }
+    toast("Preparing the ZIP…");
+    const parts = [], central = []; let off = 0;
+    for (const p of R.photos) {
+      const data = new Uint8Array(await (await api("GET", "/api/owner-tasks?photo=" + p.sku)).arrayBuffer());
+      const name = new TextEncoder().encode(p.sku + ".jpg"), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      parts.push(h.buffer, name, data); central.push(c.buffer, name); off += 30 + name.length + data.length;
+    }
+    const size = central.reduce((s, x) => s + (x.byteLength ?? x.length), 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, R.photos.length, true); e.setUint16(10, R.photos.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+    save_(new Blob([...parts, ...central, e.buffer], { type: "application/zip" }), `juntu-owner-photos-${day()}.zip`);
+  }
+
+  addEventListener("online", retryWaiting);
+  welcome();
+})();
+</script>
+</body>
+</html>

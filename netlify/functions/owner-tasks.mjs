@@ -1,0 +1,69 @@
+/* Owner checklist (owner-tasks.html). Every call needs header x-owner-pin = OWNER_PIN.
+   GET  /api/owner-tasks                 -> { ok, answers, photos: [{ sku, at, bytes }] }
+   GET  /api/owner-tasks?photo=JM-123    -> the saved photo (image/jpeg)
+   POST /api/owner-tasks  JSON { sku, size?, price?, photoSent?, skipped? }  -> saves one answer
+   PUT  /api/owner-tasks?photo=JM-123    body = JPEG (max 5 MB)  -> saves the photo for that product
+   Stored in Netlify Blobs, store "juntu-owner-tasks": key "answers" (JSON) and "photo/<SKU>". */
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const envPin = () => (globalThis.Netlify?.env?.get?.("OWNER_PIN")) || process.env.OWNER_PIN || "";
+const SKU = /^JM-\d{3}$/;
+const MAX = 5 * 1024 * 1024;
+async function store() {
+  const { getStore } = await import("@netlify/blobs");
+  return getStore("juntu-owner-tasks");
+}
+const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+
+export default async (req) => {
+  const pin = envPin();
+  if (!pin) return json(503, { error: "not_configured" });
+  if ((req.headers.get("x-owner-pin") || "") !== pin) { await new Promise(r => setTimeout(r, 800)); return json(401, { error: "wrong_pin" }); }
+  let s;
+  try { s = await store(); } catch { return json(503, { error: "storage_unavailable" }); }
+  const url = new URL(req.url);
+  const photo = url.searchParams.get("photo");
+  try {
+    if (req.method === "GET" && photo) {
+      if (!SKU.test(photo)) return json(400, { error: "bad_sku" });
+      const b = await s.get("photo/" + photo, { type: "arrayBuffer" });
+      if (!b) return json(404, { error: "not_found" });
+      return new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "no-store" } });
+    }
+    if (req.method === "GET") {
+      const answers = (await s.get("answers", { type: "json" })) || {};
+      const { blobs } = await s.list({ prefix: "photo/" });
+      const photos = [];
+      for (const b of blobs) {
+        const m = await s.getMetadata(b.key);
+        photos.push({ sku: b.key.slice(6), at: m?.metadata?.at || "", bytes: m?.metadata?.bytes || 0 });
+      }
+      return json(200, { ok: true, answers, photos });
+    }
+    if (req.method === "PUT" && photo) {
+      if (!SKU.test(photo)) return json(400, { error: "bad_sku" });
+      const buf = await req.arrayBuffer();
+      if (!buf.byteLength || buf.byteLength > MAX) return json(413, { error: "bad_size" });
+      const head = new Uint8Array(buf.slice(0, 3));
+      if (!(head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff)) return json(415, { error: "not_jpeg" });
+      await s.set("photo/" + photo, buf, { metadata: { at: new Date().toISOString(), bytes: buf.byteLength } });
+      return json(200, { ok: true });
+    }
+    if (req.method === "POST") {
+      const b = await req.json().catch(() => null);
+      if (!b || !SKU.test(b.sku || "")) return json(400, { error: "bad_request" });
+      const answers = (await s.get("answers", { type: "json" })) || {};
+      const a = answers[b.sku] || {};
+      for (const k of ["size", "price"]) if (b[k] != null) a[k] = clean(b[k], 40);
+      for (const k of ["photoSent", "skipped"]) if (b[k] != null) a[k] = !!b[k];
+      a.at = new Date().toISOString();
+      answers[b.sku] = a;
+      await s.setJSON("answers", answers);
+      return json(200, { ok: true });
+    }
+    return json(405, { error: "method_not_allowed" });
+  } catch {
+    return json(503, { error: "storage_unavailable" });
+  }
+};
+
+export const config = { path: "/api/owner-tasks" };
