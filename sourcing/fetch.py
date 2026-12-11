@@ -5,7 +5,7 @@ source_page, image_url) and saves up to 6 candidates per SKU as
 sourcing/out/<SKU>/<batch>-<n>.<ext>, plus sourcing/out/reports/<batch>.csv.
 Nothing here is published to the site; every image is reviewed by hand first.
 """
-import csv, html, json, os, re, sys
+import csv, hashlib, html, json, os, re, sys
 from urllib.parse import urljoin, urlparse
 import requests
 
@@ -95,7 +95,7 @@ def fetch_batch(path, name):
             imgs, n = page_images(p)
             cands += imgs
             notes.append(f"{urlparse(p).netloc}: {n}, {len(imgs)} imgs")
-        seen, saved = set(), 0
+        seen, hashes, saved = set(), set(), 0
         d = os.path.join(OUT, sku)
         ref = row["pages"][0] if row["pages"] else ""
         for u in cands:
@@ -108,6 +108,10 @@ def fetch_batch(path, name):
                 ct = r.headers.get("content-type", "")
                 if not r.ok or "image" not in ct or len(r.content) < 8000:
                     continue
+                h = hashlib.sha1(r.content).hexdigest()
+                if h in hashes:
+                    continue
+                hashes.add(h)
                 ext = {"image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif"}.get(ct.split(";")[0], "jpg")
                 os.makedirs(d, exist_ok=True)
                 saved += 1
