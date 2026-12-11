@@ -33,7 +33,7 @@ window.JUNTU_PRODUCTS = [
     desc: "Senegalese millet dessert grains, also known as dégué, under the Juntu Market label. Traditionally mixed with sweetened milk or yogurt.",
     label: "Pack reads: “Thiakry — Senegalese Millet Dessert”." },
   { id: "juntu-peanut-powder-noflaye", src: "juntu", lbl: "noflaye", lblMain: true, img: "juntu-noflaye-label", hi: true, brand: "Juntu", name: "Juntu Peanut Powder — Noflaye", aka: "Ground peanut powder",
-    size: "", price: null, wt: 2.3, ship: true, cats: ["juntu", "oils-seasonings", "african"],
+    size: "1 kg", price: 11.99, wt: 2.3, ship: true, cats: ["juntu", "oils-seasonings", "african"],
     tags: ["peanut powder", "noflaye", "noflay", "groundnut powder", "arachide", "poudre d'arachide", "peanut"],
     desc: "Ground peanut powder, known as noflaye, under the Juntu Market label. Used in peanut sauces and traditional dishes.",
     label: "Pack reads: “Peanut Powder ou Noflaye”." },

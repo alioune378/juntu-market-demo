@@ -72,11 +72,11 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
 </div>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
 <div id="toast" role="status"></div>
-<script src="owner-tasks.js?v=20261211-1"></script>
+<script src="owner-tasks.js?v=20261211-2"></script>
 <script>
 (() => {
   const T = (window.JUNTU_TASKS || []).slice();
-  const KEY = "juntu_owner_tasks_v1", PINKEY = "juntu_owner_pin", POSKEY = "juntu_owner_tasks_pos";
+  const KEY = "juntu_owner_tasks_v2", PINKEY = "juntu_owner_pin", POSKEY = "juntu_owner_tasks_pos_v2";
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },

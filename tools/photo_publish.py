@@ -17,6 +17,7 @@ Commands
       writes the 480/900/1600 WebP files the site uses, points catalog/products.csv at them and
       marks the tracker row Published. Refuses images whose product area is under 500 px on its
       long side (too soft at 1600 px) unless --force is given.
+      --owner marks it as Jamila's own photo (from the owner checklist).
   python3 tools/photo_publish.py status SKU STATUS [--note TEXT] [--candidate PATH] [--source URL]
   python3 tools/photo_publish.py summary
 
@@ -92,7 +93,7 @@ def set_tracker(sku, **kw):
     write(TRACKER, rows, TFIELDS)
 
 
-def publish(sku, file, folder, source, variation=False, note=None, force=False):
+def publish(sku, file, folder, source, variation=False, note=None, force=False, owner=False):
     cat = read(CATALOG)
     row = next((r for r in cat if r["sku"] == sku), None)
     if not row:
@@ -106,11 +107,13 @@ def publish(sku, file, folder, source, variation=False, note=None, force=False):
     for z in (480, 900, 1600):
         sq.resize((z, z), Image.LANCZOS).save(os.path.join(d, f"{name}-{z}.webp"), quality=86, method=6)
     row.update(folder=folder, img=name,
-               img_kind="brand product image (web listing)" + (", newer/regional pack" if variation else ""),
+               img_kind=("owner photo (taken by Jamila for the website, background cleaned to white)" if owner else
+                         "brand product image (web listing)" + (", newer/regional pack" if variation else "")),
                img_source_url=source,
-               img_permission=f"web product photo sourced at Pape Sene's request (Dalal Technologies), {today()}")
+               img_permission=(f"owner supplied for this website, {today()}" if owner else
+                               f"web product photo sourced at Pape Sene's request (Dalal Technologies), {today()}"))
     write(CATALOG, cat, list(cat[0].keys()))
-    set_tracker(sku, status="Published", match="packaging variation" if variation else "exact",
+    set_tracker(sku, status="Published", match="owner photo" if owner else "packaging variation" if variation else "exact",
                 site_image=f"assets/products/{folder}/{name}-900.webp",
                 source_page_or_image_url=source, notes=note)
     print(f"{sku}: published as {folder}/{name} (product {px}px)")
@@ -132,9 +135,9 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     cmd = a.pop(0)
     if cmd == "publish":
-        note, var, force = opt("--note"), "--variation" in a, "--force" in a
-        a = [x for x in a if x not in ("--variation", "--force")]
-        publish(a[0], a[1], a[2], a[3], var, note, force)
+        note, var, force, own = opt("--note"), "--variation" in a, "--force" in a, "--owner" in a
+        a = [x for x in a if x not in ("--variation", "--force", "--owner")]
+        publish(a[0], a[1], a[2], a[3], var, note, force, own)
     elif cmd == "status":
         note, cand, src = opt("--note"), opt("--candidate"), opt("--source")
         if a[1] not in STATUSES:

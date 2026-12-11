@@ -12,14 +12,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Photos only Jamila can take (local packs, single cubes, unknown brand/size). "asked" = already
 # requested on WhatsApp on Dec 11 2026, so the page says she may skip it if already sent.
-PHOTO = ["JM-192", "JM-197", "JM-191", "JM-196", "JM-202", "JM-203", "JM-187", "JM-188", "JM-190", "JM-189",
-         "JM-271", "JM-272", "JM-273", "JM-274", "JM-275", "JM-240", "JM-243", "JM-246", "JM-245", "JM-244",
-         "JM-295", "JM-299", "JM-268", "JM-269", "JM-263", "JM-031", "JM-036", "JM-305", "JM-296"]
-ASKED = ["JM-153", "JM-149", "JM-239", "JM-270", "JM-201", "JM-211", "JM-212", "JM-206", "JM-235", "JM-236",
-         "JM-238", "JM-130", "JM-220", "JM-151", "JM-237", "JM-152", "JM-279", "JM-150", "JM-264", "JM-266",
-         "JM-168", "JM-156", "JM-157", "JM-285"]
-SINGLE = {"JM-192", "JM-197", "JM-191", "JM-196", "JM-202", "JM-203", "JM-187", "JM-188", "JM-190", "JM-189"}
+PHOTO = ["JM-271", "JM-272", "JM-275", "JM-243", "JM-244", "JM-295", "JM-299", "JM-268", "JM-269", "JM-305", "JM-296",
+         # retakes (Dec 11 2026): cubes too small in the frame, Joker pack cut off, green tea shown as 5 boxes
+         "JM-187", "JM-188", "JM-189", "JM-190", "JM-191", "JM-196", "JM-264"]
+ASKED = ["JM-153", "JM-149", "JM-239", "JM-201", "JM-211", "JM-212", "JM-238", "JM-130", "JM-220", "JM-151",
+         "JM-237", "JM-152", "JM-279", "JM-150", "JM-266", "JM-168", "JM-156", "JM-157"]
+SINGLE = {"JM-187", "JM-188", "JM-189", "JM-190", "JM-191"}
 HINTS = {
+    "JM-196": "Take it again showing the WHOLE pack, a little further away.",
+    "JM-264": "Take it again with ONE box only.",
     "JM-279": "Show the front of the box. Is it 20 tea bags, 170 g?",
     "JM-156": "Show the kuli kuli the way you sell it (sticks, balls or pieces).",
     "JM-235": "Two sizes of Carotino: take this one and write its size.",
@@ -83,7 +84,7 @@ def main():
         add(s, "photo")
         tasks[s]["asked"] = True
     for s, t in tasks.items():
-        t["hint"] = HINTS.get(s) or ("Take ONE cube out of the box. Put it alone on the white sheet." if s in SINGLE else "")
+        t["hint"] = HINTS.get(s) or ("Take it again much closer: the cube should fill most of the screen." if s in SINGLE else "")
 
     order = sorted(tasks.values(), key=lambda t: (not t["askPrice"], not t["askSize"], t["asked"], t["sku"]))
     with open(os.path.join(ROOT, "owner-tasks.js"), "w", encoding="utf-8") as f:
