@@ -85,7 +85,7 @@ def card(r, path_base):
     # pack icon, top right
     icon(d, shape(r["name"], r["size"]), S - M - 190, M + 230, 380, acc)
     # product name, large, wrapped
-    name = re.sub(r"\s*\((.*?)\)", r" — \1", r["name"]).strip()
+    name = re.sub(r"\s*\(.*?\)", "", r["name"]).strip()
     for fs in (150, 132, 116, 100, 88):
         f = ImageFont.truetype(ARCHIVO, fs)
         wrap = max(8, int((S - 2 * M) / (fs * 0.62)))

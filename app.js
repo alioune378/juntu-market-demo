@@ -65,7 +65,7 @@ let co = { step: 1, d: {} };
 /* ---------- catalog visibility ---------- */
 /* src "juntu": assets/products/<img>-<size>.webp · src "cat" (catalog.js, added via tools/catalog.py): assets/products/<dir>/<img>-<size>.webp · src "list": asset pack */
 /* IMGV: bump when product images are re-processed in place (assets are cached for 7 days) */
-const IMGV = "?w=20261210";
+const IMGV = "?w=20261210b";
 const ipath = (p, w) => (p.src === "cat" ? `assets/products/${p.dir}/${p.img}-${w}.webp` : `assets/products/${p.img}-${w}.webp`) + IMGV;
 const imgS = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : ipath(p, 480);
 const imgL = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : ipath(p, 900);
