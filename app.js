@@ -24,7 +24,11 @@ const PHOTOS = [
   { src: "assets/store/juntu-exterior-1122.webp", sm: "assets/store/juntu-exterior-480.webp", md: "assets/store/juntu-exterior-800.webp", cap: "Our Memphis Storefront",
     alt: "Juntu African Market storefront at 3826 E Shelby Drive, Memphis: the Juntu African Market sign with the Juntu Market LLC logo and phone number 901-691-2274 above the entrance, building number 3826, and window posters for halal meat, fresh vegetables and African and Caribbean groceries, set in a red brick wall" },
   { src: "assets/store/juntu-interior-1122.webp", sm: "assets/store/juntu-interior-480.webp", md: "assets/store/juntu-interior-800.webp", cap: "Explore Our Market Inside",
-    alt: "Inside Juntu African Market: a long aisle with fully stocked shelves of rice sacks, grains, flours, beans, spreads, cooking oils and packaged African and Caribbean groceries on both sides of a checkered floor" }
+    alt: "Inside Juntu African Market: a long aisle with fully stocked shelves of rice sacks, grains, flours, beans, spreads, cooking oils and packaged African and Caribbean groceries on both sides of a checkered floor" },
+  { src: "assets/store/juntu-aisle-drinks-1122.webp", sm: "assets/store/juntu-aisle-drinks-480.webp", md: "assets/store/juntu-aisle-drinks-800.webp", cap: "Drinks, vinegar & seasonings",
+    alt: "A Juntu African Market aisle: Sunquick fruit concentrates on the top shelf, Maggi and Adja seasoning boxes, rows of Adja vinegar bottles with red caps, Knorr bouillon jars and bags of dried goods" },
+  { src: "assets/store/juntu-aisle-pantry-1122.webp", sm: "assets/store/juntu-aisle-pantry-480.webp", md: "assets/store/juntu-aisle-pantry-800.webp", cap: "Milk, canned fish & fufu",
+    alt: "A Juntu African Market aisle: Peak evaporated and powdered milk, Nido, canned sardines and mackerel, Tropiway plantain and cocoyam fufu boxes, attiéké and gallons of red palm oil" }
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => n == null ? "No price yet" : "$" + (Math.round(n * 100) / 100).toFixed(2);
@@ -809,7 +813,11 @@ function pVisit() {
       <li>${ic("check", 17, 2.4)}Cooking oils, seasonings &amp; beverages</li>
       <li>${ic("check", 17, 2.4)}The Juntu Signature Collection</li>
     </ul>
-  </div></div></section>`;
+  </div></div></section>
+  <section class="sec" style="padding-top:0" aria-labelledby="aisleh"><div class="wrap">
+    <h2 id="aisleh">Inside our aisles</h2>
+    <div class="mk-gal" style="max-width:720px">${photo(2)}${photo(3)}</div>
+  </div></section>`;
 }
 function pPickup() {
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<span aria-current="page">Free store pickup</span></nav></div>
