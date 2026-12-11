@@ -117,10 +117,12 @@ def main():
     rows = c.load()
     n = 0
     for r in rows:
-        if c.is_video_frame(r) and r["price"].strip() and r["status"] in ("ready", "staged"):
+        no_photo = not r["img"] or not all(os.path.exists(f) for f in c.img_files(r))
+        if (c.is_video_frame(r) or no_photo) and r["price"].strip() and r["status"] in ("ready", "staged") and r["folder"] != "cards":
             slug = f"{r['sku'].lower()}-{c.slug(r['name'])[:40]}"
             card(r, os.path.join(OUT, slug))
-            r["evidence"] = (r["evidence"] + " | " if r["evidence"] else "") + f"video frame kept for records: {r['folder']}/{r['img']}"
+            if r["img"]:
+                r["evidence"] = (r["evidence"] + " | " if r["evidence"] else "") + f"previous image kept for records: {r['folder']}/{r['img']}"
             r["folder"], r["img"] = "cards", slug
             r["img_kind"] = "designed product card (no photo yet)"
             r["img_source_url"] = "tools/tiles.py (original artwork, Dec 10 2026)"
