@@ -428,7 +428,7 @@ const FEAT = ["tropiway-cocoyam-fufu", "tropiway-plantain-fufu", "honey-beans-ol
 const AFR = ["belma-sardines", "hot-safi-sardines", "indomie-onion-chicken"];
 const PAN = ["peak-evaporated-milk", "zwan-chicken-beef-luncheon-loaf"];
 const featList = () => (featTab === "all" ? FEAT.map(byId).filter(Boolean) : inCat(featTab)).slice(0, 6);
-const featTabs = [["all", "Best sellers"], ["juntu", "Juntu"], ["rice-grains", "Grains & Flours"], ["pantry", "Pantry"], ["drinks", "Beverages"]];
+const featTabs = [["all", "Featured"], ["juntu", "Juntu"], ["rice-grains", "Grains & Flours"], ["pantry", "Pantry"], ["drinks", "Beverages"]];
 
 /* Store photos: shown whole (never cropped) at their natural 1122×1402 ratio; tap/click opens full screen. */
 const photo = (i, eager) => { const ph = PHOTOS[i]; return `<figure class="sphoto">
@@ -787,7 +787,7 @@ function pPaid() {
     <div class="tick">${ic("check", 32, 2.4)}</div>
     <h1 class="ptitle">Thank you for your order.</h1>
     ${no ? `<p class="psub">Your order number is <b>${esc(no)}</b>. Keep it to track your order.</p>` : ""}
-    <p class="psub">Your payment went through and your receipt is on its way to your email. ${S.mode === "pickup" ? "We’ll text you when your order is ready — please wait for that message before coming to the store." : "Once your package ships with FedEx, your tracking number appears on the order tracking page."}</p>
+    <p class="psub">Your payment went through. ${S.mode === "pickup" ? "We’ll text you when your order is ready — please wait for that message before coming to the store." : "Once your package ships with FedEx, your tracking number appears on the order tracking page."}</p>
     ${no ? `<div class="btns" style="justify-content:center;margin-bottom:10px"><a class="btn ghost" href="#track?no=${encodeURIComponent(no)}${t ? "&email=" + encodeURIComponent(t.email) : ""}">Track this order</a></div>` : ""}
     ${S.mode === "pickup" ? `<div class="card-box"><b>Pickup location</b><p style="margin:6px 0 0">Juntu African Market · ${STORE.addr}, ${STORE.city} · <a href="${STORE.map}" target="_blank" rel="noopener">Get directions</a></p></div>` : ""}
     <p class="note">Questions about your order? Call <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</p>

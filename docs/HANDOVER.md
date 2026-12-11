@@ -141,5 +141,9 @@ Netlify environment variables:
 | `SHIPPO_API_KEY` | still needed: `shippo_test_…` first, `shippo_live_…` at launch |
 | `SHIPPO_WEBHOOK_TOKEN` | set |
 | `RESEND_API_KEY`, `NOTIFY_FROM` | still needed, after the domain is bought and verified in Resend |
+| `OWNER_EMAIL` | still needed: where new-order alerts go (Jamila's email) |
+| `STRIPE_WEBHOOK_SECRET` | still needed: Stripe → Developers → Webhooks → endpoint `https://<site>/api/stripe-webhook`, event `checkout.session.completed`, copy the `whsec_…` secret |
+
+Order confirmation (Dec 11 2026): when Stripe reports a paid checkout, `/api/stripe-webhook` marks the order received, emails the customer a confirmation (items, total, pickup or shipping next steps) and emails the store a new-order alert, each once. Stripe itself does not email receipts in test mode.
 
 Webhook URL to add in Shippo (Settings → Webhooks, event "Track Updated"): `https://<site>/api/shippo-webhook?token=<SHIPPO_WEBHOOK_TOKEN>`
