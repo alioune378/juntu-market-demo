@@ -268,7 +268,7 @@ const DEPTS = [
   { name: "African Pantry", href: "#shop-pantry", img: "assets/dept/beans.webp", cat: "pantry" },
   { name: "Caribbean Favorites", href: "#shop-caribbean", img: "assets/dept/redbeans.webp", cat: "caribbean" },
   { name: "Beverages", href: "#shop-drinks", img: "assets/dept/hibiscus.webp", cat: "drinks" },
-  { name: "Health & Wellness", href: "#shop-wellness", img: "assets/products/herb-to-body-super-sea-moss-bitter-cut.webp", pk: 1, cat: "wellness" }
+  { name: "Health & Wellness", href: "#shop-wellness", img: "assets/dept/wellness-cut.webp", pk: 1, cat: "wellness" }
 ];
 /* Only departments backed by real catalog products are shown — every tile opens a filtered collection. */
 const deptLive = () => DEPTS.filter(d => inCat(d.cat).length);
