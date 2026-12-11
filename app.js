@@ -71,9 +71,15 @@ const imgS = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : i
 const imgL = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : ipath(p, 900);
 /* Juntu label artwork (original files supplied by the owner, 1254 px): assets/labels/juntu-label-<lbl>-<480|900|1254>.webp */
 const lblPath = (l, w) => `assets/labels/juntu-label-${l}-${w}.webp${IMGV}`;
-const pdpViews = p => !p.lbl || p.lblMain ? "" : `<div class="pviews" role="group" aria-label="Product photos">
-  <button type="button" class="on" data-act="pview" data-src="${imgL(p)}" data-z="${p.hi ? ipath(p, 1600) : ""}" aria-pressed="true"><img src="${imgS(p)}" alt="" width="72" height="72"><span>Package</span></button>
-  <button type="button" data-act="pview" data-src="${lblPath(p.lbl, 900)}" data-z="${lblPath(p.lbl, 1254)}" aria-pressed="false"><img src="${lblPath(p.lbl, 480)}" alt="" width="72" height="72" loading="lazy"><span>Label</span></button></div>`;
+const pdpViews = p => {
+  /* Photo views under the main picture: the main photo, an optional "Inside" photo (p.inside = file base
+     name in assets/products, 480 + 900 sizes) and the Juntu label artwork. Shown when there are 2 or more. */
+  const b = (src, z, th, t, on) => `<button type="button"${on ? ' class="on"' : ""} data-act="pview" data-src="${src}" data-z="${z}" aria-pressed="${on}"><img src="${th}" alt="" width="72" height="72"${on ? "" : ' loading="lazy"'}><span>${t}</span></button>`;
+  const v = [b(imgL(p), p.hi ? ipath(p, 1600) : "", imgS(p), p.lblMain ? "Label" : "Package", true)];
+  if (p.inside) { const f = w => `assets/products/${p.inside}-${w}.webp${IMGV}`; v.push(b(f(900), f(900), f(480), "Inside", false)); }
+  if (p.lbl && !p.lblMain) v.push(b(lblPath(p.lbl, 900), lblPath(p.lbl, 1254), lblPath(p.lbl, 480), "Label", false));
+  return v.length < 2 ? "" : `<div class="pviews" role="group" aria-label="Product photos">${v.join("")}</div>`;
+};
 const okList = new Set();
 let P = [];
 const rebuild = () => { P = ALL.slice(); };
