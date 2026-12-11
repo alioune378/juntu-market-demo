@@ -2,7 +2,7 @@ name: Fetch product photo candidates
 on:
   push:
     branches: [photo-sourcing]
-    paths: [sourcing/candidates.csv, sourcing/fetch.py]
+    paths: ["sourcing/batches/**", sourcing/fetch.py]
   workflow_dispatch:
 permissions:
   contents: write

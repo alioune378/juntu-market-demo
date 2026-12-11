@@ -1,7 +1,8 @@
 """Download candidate product photos for review (runs in GitHub Actions).
 
-Reads sourcing/candidates.csv (sku, image_urls, pages) and saves up to 6
-candidate images per SKU in sourcing/out/<SKU>/, plus sourcing/out/report.csv.
+Reads each new batch in sourcing/batches/*.csv (ChatGPT report format: sku,
+source_page, image_url) and saves up to 6 candidates per SKU as
+sourcing/out/<SKU>/<batch>-<n>.<ext>, plus sourcing/out/reports/<batch>.csv.
 Nothing here is published to the site; every image is reviewed by hand first.
 """
 import csv, html, json, os, re, sys
@@ -71,44 +72,66 @@ def fix(u):
     return u
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
+def rows_of(path):
+    """Accept ChatGPT's report format or ours; group all links per SKU."""
+    out = {}
+    for r in csv.DictReader(open(path, encoding="utf-8-sig")):
+        sku = (r.get("sku") or "").strip()
+        if not sku:
+            continue
+        d = out.setdefault(sku, {"imgs": [], "pages": []})
+        for k in ("image_url", "image_urls", "direct_image_url"):
+            d["imgs"] += (r.get(k) or "").split()
+        for k in ("source_page", "pages", "product_page", "known_link"):
+            d["pages"] += (r.get(k) or "").split()
+    return out
+
+
+def fetch_batch(path, name):
     report = []
-    for row in csv.DictReader(open("sourcing/candidates.csv", encoding="utf-8")):
-        sku = row["sku"]
-        cands, notes = [], []
-        cands += row["image_urls"].split()
-        for p in row["pages"].split():
+    for sku, row in rows_of(path).items():
+        cands, notes = list(row["imgs"]), []
+        for p in row["pages"]:
             imgs, n = page_images(p)
             cands += imgs
             notes.append(f"{urlparse(p).netloc}: {n}, {len(imgs)} imgs")
         seen, saved = set(), 0
         d = os.path.join(OUT, sku)
+        ref = row["pages"][0] if row["pages"] else ""
         for u in cands:
             u = fix(u)
             if u in seen or saved >= MAX:
                 continue
             seen.add(u)
             try:
-                r = S.get(u, timeout=30, headers={"Referer": row["pages"].split()[0] if row["pages"] else u})
+                r = S.get(u, timeout=30, headers={"Referer": ref or u})
                 ct = r.headers.get("content-type", "")
                 if not r.ok or "image" not in ct or len(r.content) < 8000:
                     continue
                 ext = {"image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif"}.get(ct.split(";")[0], "jpg")
                 os.makedirs(d, exist_ok=True)
                 saved += 1
-                fn = f"{saved}.{ext}"
+                fn = f"{name}-{saved}.{ext}"
                 open(os.path.join(d, fn), "wb").write(r.content)
-                report.append({"sku": sku, "file": f"{sku}/{fn}", "image_url": u, "bytes": len(r.content)})
+                report.append({"sku": sku, "file": f"{sku}/{fn}", "image_url": u, "bytes": len(r.content), "notes": ""})
             except Exception:
                 continue
-        print(sku, saved, "; ".join(notes), flush=True)
+        print(name, sku, saved, "; ".join(notes), flush=True)
         if not saved:
-            report.append({"sku": sku, "file": "", "image_url": "", "bytes": 0})
-    with open(os.path.join(OUT, "report.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["sku", "file", "image_url", "bytes"])
+            report.append({"sku": sku, "file": "", "image_url": "", "bytes": 0, "notes": "; ".join(notes)})
+    with open(os.path.join(OUT, "reports", name + ".csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["sku", "file", "image_url", "bytes", "notes"])
         w.writeheader()
         w.writerows(report)
+
+
+def main():
+    """Process every batch in sourcing/batches/ that has no report yet (each batch runs once)."""
+    os.makedirs(os.path.join(OUT, "reports"), exist_ok=True)
+    for fn in sorted(os.listdir("sourcing/batches")):
+        name = os.path.splitext(fn)[0]
+        if fn.endswith(".csv") and not os.path.exists(os.path.join(OUT, "reports", name + ".csv")):
+            fetch_batch(os.path.join("sourcing/batches", fn), name)
 
 
 if __name__ == "__main__":
