@@ -22,7 +22,7 @@ window.JUNTU_PRODUCTS = [
     tags: ["palm oil", "red palm oil", "huile de palme", "zomi", "oil"],
     desc: "Pure red palm oil under the Juntu Market label. A cornerstone of West African cooking for stews, sauces and soups.",
     label: "Pack reads: “Palm Oil — Pure Red Palm Oil”, “From Africa to Your Table”." },
-  { id: "juntu-baobab-powder", src: "juntu", lbl: "baobab", img: "juntu-baobab-powder", brand: "Juntu", name: "Juntu Baobab Powder", aka: "Bouye · baobab fruit powder",
+  { id: "juntu-baobab-powder", src: "juntu", lbl: "baobab", img: "juntu-baobab-powder-v2", hi: true, brand: "Juntu", name: "Juntu Baobab Powder", aka: "Bouye · baobab fruit powder",
     size: "1 kg", price: 12.00, wt: 2.3, ship: true, cats: ["juntu", "pantry", "african"],
     tags: ["baobab", "bouye", "bouy", "pain de singe", "baobab fruit powder"],
     desc: "Baobab fruit powder, known as bouye in Senegal, packed under the Juntu Market label. Used for traditional drinks and desserts.",
