@@ -37,7 +37,7 @@ window.JUNTU_PRODUCTS = [
     tags: ["peanut powder", "noflaye", "noflay", "groundnut powder", "arachide", "poudre d'arachide", "peanut"],
     desc: "Ground peanut powder, known as noflaye, under the Juntu Market label. Used in peanut sauces and traditional dishes.",
     label: "Pack reads: “Peanut Powder ou Noflaye”." },
-  { id: "juntu-arraw-millet", src: "juntu", lbl: "arraw", img: "juntu-arraw-pack", hi: true, brand: "Juntu", name: "Juntu Arraw — Millet Granules", aka: "Granulé de mil · rolled millet",
+  { id: "juntu-arraw-millet", src: "juntu", lbl: "arraw", img: "juntu-arraw-pack-v2", hi: true, brand: "Juntu", name: "Juntu Arraw — Millet Granules", aka: "Granulé de mil · rolled millet",
     size: "1 kg", price: 12.00, wt: 2.3, ship: true, cats: ["juntu", "rice-grains", "african"],
     tags: ["arraw", "araw", "millet granules", "granule de mil", "granulé de mil", "mil", "millet"],
     desc: "Arraw, rolled millet granules, under the Juntu Market label. A Senegalese staple for porridge and traditional breakfasts.",
