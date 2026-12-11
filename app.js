@@ -499,7 +499,7 @@ const trust = () => `<ul class="trust" aria-label="Why shop with Juntu">
   <li>${ic("leaf", 20)}<span><b>Authentic groceries</b>African &amp; Caribbean staples</span></li>
   <li>${ic("check", 20)}<span><b>Our own Juntu label</b>Exclusive Signature products</span></li>
   <li>${ic("bag", 20)}<span><b>Free local pickup</b>Order online, collect in store</span></li>
-  ${SHIP_ON ? `<li>${ic("truck", 20)}<span><b>Shipping available</b>On eligible shelf-stable groceries</span></li>` : ""}
+  ${SHIP_ON ? `<li>${ic("truck", 20)}<span><b>Shipping available</b>FedEx from Memphis across the U.S.</span></li>` : ""}
   <li>${ic("phone", 20)}<span><b>Talk to the store</b><a href="tel:${STORE.tel1}">${STORE.tel1d}</a></span></li>
 </ul>`;
 const sigCard = p => `<article class="scard">
@@ -515,7 +515,7 @@ function fulfilSection() {
       <div class="way"><span class="wi">${ic("store", 26, 1.7)}</span><div><h3>Free Store Pickup</h3><p>Order online and collect your groceries at our Memphis location once your order is ready.</p>
         <p class="wx">${STORE.addr}, ${STORE.cityLong}</p><button class="btn ghost" type="button" data-act="shop-pickup">Shop for pickup</button></div></div>
       ${SHIP_ON ? `<div class="way"><span class="wi">${ic("truck", 26, 1.7)}</span><div><h3>Shipping</h3><p>Shop eligible African and Caribbean groceries and have them shipped to your address.</p>
-        <p class="wx">Shipping cost is calculated at checkout from your address. ${esc(CFG.shipping?.pickupOnlyNote || "")}</p><a class="btn ghost" href="#shipping-info">Shipping details</a></div></div>` : ""}
+        <p class="wx">Shipping cost is calculated at checkout from your address.${CFG.shipping?.pickupOnlyNote ? " " + esc(CFG.shipping.pickupOnlyNote) : ""}</p><a class="btn ghost" href="#shipping-info">Shipping details</a></div></div>` : ""}
     </div>
   </div></section>`;
 }
@@ -684,7 +684,7 @@ function pProduct(id) {
       </div>
       <details class="acc" open><summary>Product information</summary><p>${esc(p.desc)}</p>${p.label ? `<p style="color:var(--mut)">${esc(p.label)}</p>` : ""}</details>
       <details class="acc"><summary>Ingredients &amp; allergens</summary><p>Please read the ingredient list and allergen information printed on the package before use. Questions? Call <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</p></details>
-      <details class="acc"><summary>Shipping &amp; pickup</summary><p>${p.ship ? "Shelf-stable item: available for shipping or free pickup in Memphis." : "Pickup-only item: collect from our Memphis store."} <a href="#shipping-info">Shipping information</a></p></details>
+      <details class="acc"><summary>Shipping &amp; pickup</summary><p>${p.ship ? "Available for FedEx shipping or free pickup in Memphis." : "Pickup-only item: collect from our Memphis store."} <a href="#shipping-info">Shipping information</a></p></details>
     </div>
   </div>
   <section style="padding-bottom:56px">${sh("You may also like")}${grid([...rel, ...more])}</section></div>`;
@@ -865,7 +865,7 @@ function pAbout() {
   </div></section>
   <section class="sec" style="padding-top:0"><div class="wrap"><div class="about">
     <div><h2>What you’ll find</h2>
-      <p>Online, you can order shelf-stable groceries and the Juntu Signature Collection. In the store you’ll also find our halal meat and fish market and fresh vegetables.</p>
+      <p>Everything in our online shop can be shipped or picked up, including the Juntu Signature Collection. In the store you’ll also find our halal meat and fish market and fresh vegetables.</p>
       <p>Know a product by its Wolof, French or local name? Search for it the way you say it — thiakry or dégué, bouye or baobab, noflaye or peanut powder, thiéré or couscous.</p></div>
     <ul>
       <li>${ic("check", 17, 2.4)}<a href="#juntu-collection">Juntu Signature Collection</a></li>
@@ -909,7 +909,7 @@ function pPickup() {
   </div></section>`;
 }
 function pFresh() {
-  return infoPage("Halal meat, fish &amp; fresh produce", `<p class="psub">Our Memphis store has a halal meat and fish market and fresh vegetables. These items are sold in store and are not shipped.</p>
+  return infoPage("Halal meat, fish &amp; fresh produce", `<p class="psub">Our Memphis store has a halal meat and fish market and fresh vegetables. They aren’t in the online shop yet: call us to check today’s selection or to order.</p>
   <div class="dept" style="margin-top:0"><div><b>Halal meat</b><span>Beef, lamb, goat and chicken</span></div><div><b>Fish</b><span>From our meat &amp; fish market</span></div><div><b>Fresh vegetables</b><span>Seasonal selection in store</span></div></div>
   <div class="card-box"><b>Ask about today’s selection</b><p style="margin:6px 0 12px">Call us to check what’s available.</p>${storeBtns()}</div>`);
 }
@@ -932,16 +932,15 @@ const DRAFT = `<div class="draft" role="note"><b>Draft for owner review.</b> Thi
 const pages = {
   "shipping-info": () => infoPage("Shipping &amp; Pickup", `<p class="psub">Two ways to get your groceries: free pickup at our Memphis store${SHIP_ON ? ", or shipping on eligible products" : ""}.</p>
     <h2>Free Store Pickup</h2><p>Order online and collect your groceries at ${STORE.addr}, ${STORE.cityLong} once your order is ready. Please wait for our message before coming to the store.</p>
-    ${SHIP_ON ? `<h2>What can ship</h2><p>Sealed, shelf-stable pantry goods such as grains, millet, flours, sealed cooking oils, seasonings and shelf-stable drinks. Each product page shows whether it can ship.</p>
-    <h2>What is pickup only</h2><p>${esc(CFG.shipping?.pickupOnlyNote || "")}</p>
+    ${SHIP_ON ? `<h2>What can ship</h2><p>Everything in our online shop ships with FedEx from Memphis, including frozen foods and produce. Each product page also shows the free pickup option.</p>
     <h2>Shipping costs and timing</h2>${FLATCFG ? `<p>One flat FedEx price per order, based on package weight and distance from Memphis. Enter your ZIP code in the cart to see your price before you pay.</p>${shipTable()}<p>Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we ship them (FedEx estimate). Orders over 30 lb, and Alaska, Hawaii, Puerto Rico or military addresses: please ${callLine()}. <a href="#faq">More shipping questions</a>.</p>` : `<p>Shipping is calculated at checkout from your address and the weight of your order. You see the cost before you place your order.</p>`}` : ""}
     <p class="note" style="margin-top:20px">${DEMO ? "Preview note: shipping rules, fees and timelines are configurable and require owner confirmation before launch." : ""}</p>`),
   faq: () => infoPage("Frequently Asked Questions", `<p class="psub">Quick answers about shopping with Juntu African Market.</p>
     ${[["Where is the store?", `Juntu African Market is at ${STORE.addr}, ${STORE.cityLong}. <a href="${STORE.map}" target="_blank" rel="noopener">Get directions</a>.`],
        ["Is store pickup free?", "Yes. Choose <i>Store pickup</i> at checkout and we’ll let you know when your order is ready to collect."],
-       ["Do you ship outside Memphis?", SHIP_ON ? "Yes, with FedEx to most U.S. addresses, on eligible shelf-stable products. Each product page shows whether it can ship." : "Online orders are currently available for store pickup."],
+       ["Do you ship outside Memphis?", SHIP_ON ? "Yes, with FedEx to most U.S. addresses. Everything in our online shop can be shipped." : "Online orders are currently available for store pickup."],
        ...(SHIP_ON ? SHIP_FAQ : []),
-       ["Can fresh meat, frozen food or produce be shipped?", "No. Fresh meat, fish, frozen foods and produce are available for store pickup only."],
+       ["Do you ship frozen foods and produce?", `Yes. We ship frozen foods and produce with FedEx, as we have done for our customers for about a year. Questions about a specific item? ${callLine()}.`],
        ["What is the Juntu Signature Collection?", "Traditional ingredients packed under Juntu Market’s own label, such as red palm oil, baobab powder, thiakry, noflaye and arraw. <a href=\"#juntu-collection\">Shop the collection</a>."],
        ["I can’t find a product online.", `Our store carries more than is listed online — ${callLine()} and we’ll check for you.`],
        ["What are your store hours?", STORE.hours ? esc(STORE.hours) : `Please ${callLine()} for current store hours.`]

@@ -99,13 +99,11 @@ Juntu African Market · 3826 E Shelby Dr, Memphis, TN 38118 · (901) 691-2274
 
 ## Waiting on Jamila
 
-- **ZIP code.** Confirm 38118. It is marked "OWNER TO CONFIRM" in `config.js`, and every listing depends on it.
 - **Store hours.** No hours are published anywhere until she gives them.
-- **Google Business Profile.** No public listing for Juntu was found. Does she already have a profile, and who controls it?
+- **Google Business Profile.** She doesn't have one yet. Create it with the exact name, address and phone above.
 - **Return and refund policy.** Wording is needed for the website and for Merchant Center.
 - **Stock statuses.** Mark products Available or Sold out on the stock page; this is what lets them into Merchant Center.
 - **Real pack photos for the Juntu label.** The gallon and half-gallon palm oil, baobab, thiakry, arraw and noflaye currently use mockups or label art, so they don't go to Google.
 - **Photos for 103 products.** They still show a designed card, so they don't go to Google.
 - **Sizes for the 10 flavoring essences.** The size (ml) isn't visible on the photos.
-- **Shipping wording.** The site still says "Fresh meat, fish, frozen foods and produce are store pickup only" (`config.shipping.pickupOnlyNote`). Earlier, Jamila said she ships everything. Confirm which is right.
-- **Prices to double-check.** Semolina / Semovita 2 lb and 10 lb are both $4.99. The Adja bouillon cube "Each" is $6.99.
+- **Prices to double-check.** Semolina / Semovita 2 lb and 10 lb are both $4.99. The Adja bouillon cube is hidden until Jamila says what $6.99 buys and gives the price of one cube.

@@ -18,7 +18,7 @@ window.JUNTU_CONFIG = {
     city: "Memphis",
     region: "Tennessee",
     regionCode: "TN",
-    zip: "38118",                 // OWNER TO CONFIRM
+    zip: "38118",                 // E Shelby Dr between ~3300 and ~4700 is ZIP 38118 (public property records)
     phone: "+19016912274",        // from the storefront sign — do not change
     phoneDisplay: "+1 (901) 691-2274",
     phone2: "+19016660379",       // secondary line (contact page only) — OWNER TO CONFIRM
@@ -34,7 +34,8 @@ window.JUNTU_CONFIG = {
     /* Turn U.S. shipping on/off for the whole store. Pickup is always available. */
     enabled: true,
     /* Product categories that can never ship (perishables). Products also carry ship:true/false. */
-    pickupOnlyNote: "Fresh meat, fish, frozen foods and produce are store pickup only.",
+    /* Owner confirmed (Dec 2026): everything ships, frozen and produce included. Leave empty unless a product becomes pickup-only. */
+    pickupOnlyNote: "",
     /* Illustrative estimator for the demo only — replaced by live carrier rates at launch.
        No carrier, delivery date or free-shipping offer is promised anywhere on the site. */
     illustrativeRates: true,

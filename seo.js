@@ -84,7 +84,7 @@
     faq: { t: "FAQ: Shipping, Pickup & Orders | Juntu African Market", d: "Answers about shipping with FedEx from Memphis, free store pickup, order tracking and the Juntu Signature Collection." },
     privacy: { t: "Privacy Policy | Juntu African Market", d: "How Juntu African Market uses the contact details you give when you order online." },
     terms: { t: "Terms & Conditions | Juntu African Market", d: "Terms and conditions for shopping online with Juntu African Market, Memphis, TN." },
-    "fresh-halal": { t: "Halal Meat, Fish & Fresh Produce in Memphis | Juntu Market", d: `Halal beef, lamb, goat and chicken, fish and fresh vegetables in store at Juntu African Market, ${ADDR}. Call to check today's selection.` }
+    "fresh-halal": { t: "Halal Meat, Fish & Fresh Produce in Memphis | Juntu Market", d: `Halal beef, lamb, goat and chicken, fish and fresh vegetables at Juntu African Market, ${ADDR}. Call to check today's selection.` }
   };
   /* Policy pages stay out of search results until the owner approves their wording (config.seo.policiesApproved). */
   const DRAFT_PAGES = new Set(["returns", "privacy", "terms"]);
