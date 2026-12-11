@@ -486,7 +486,7 @@ function storeSection(h1) {
     <div class="mk-head">
       <span class="eyebrow">${h1 ? `${STORE.addr}, ${STORE.city}` : STORE.addr}</span>
       <${T} id="mkh" class="disp">${h1 ? "Visit our store in Memphis." : "Come see the shelves."}</${T}>
-      <p>Step inside Juntu African Market and discover authentic African and Caribbean groceries, traditional ingredients, familiar brands and our exclusive Juntu Signature Collection. Shop with us in Memphis or order eligible products online from wherever you call home.</p>
+      <p>Step inside Juntu African Market and discover authentic African and Caribbean groceries, traditional ingredients, familiar brands and our exclusive Juntu Signature Collection. Shop with us in Memphis or order online from wherever you call home.</p>
     </div>
     <div class="mk-body">
       <div class="mk-gal">${photo(0, h1)}${photo(1, h1)}</div>
@@ -514,7 +514,7 @@ function fulfilSection() {
     <div class="ways">
       <div class="way"><span class="wi">${ic("store", 26, 1.7)}</span><div><h3>Free Store Pickup</h3><p>Order online and collect your groceries at our Memphis location once your order is ready.</p>
         <p class="wx">${STORE.addr}, ${STORE.cityLong}</p><button class="btn ghost" type="button" data-act="shop-pickup">Shop for pickup</button></div></div>
-      ${SHIP_ON ? `<div class="way"><span class="wi">${ic("truck", 26, 1.7)}</span><div><h3>Shipping</h3><p>Shop eligible African and Caribbean groceries and have them shipped to your address.</p>
+      ${SHIP_ON ? `<div class="way"><span class="wi">${ic("truck", 26, 1.7)}</span><div><h3>Shipping</h3><p>Order African and Caribbean groceries online and we ship them with FedEx from Memphis to your door.</p>
         <p class="wx">Shipping cost is calculated at checkout from your address.${CFG.shipping?.pickupOnlyNote ? " " + esc(CFG.shipping.pickupOnlyNote) : ""}</p><a class="btn ghost" href="#shipping-info">Shipping details</a></div></div>` : ""}
     </div>
   </div></section>`;
@@ -535,7 +535,7 @@ function pHome() {
         <h1 class="disp">Groceries from home, packed in Memphis.</h1>
         <p class="lead">Palm oil, thiakry, fufu and the brands you know, straight from our shelves on E Shelby Dr. Pick up in the store or get it shipped.</p>
         <div class="ctas"><a class="btn lg" href="#shop">${ic("bag", 18, 2)} Shop Now</a><a class="btn ghost lg" href="#juntu-collection">Discover Juntu Products</a></div>
-        <div class="facts"><span>${ic("store", 18)} Free pickup in Memphis</span>${SHIP_ON ? `<span>${ic("truck", 18)} Shipping on eligible items</span>` : ""}<span>${ic("check", 18)} ${P.length} products online</span></div>
+        <div class="facts"><span>${ic("store", 18)} Free pickup in Memphis</span>${SHIP_ON ? `<span>${ic("truck", 18)} FedEx shipping across the U.S.</span>` : ""}<span>${ic("check", 18)} ${P.length} products online</span></div>
       </div>
       <div class="hero-prods"><div class="hp-h"><span>Our own label</span><a class="more" href="#juntu-collection">Shop the collection →</a></div>
         <div class="hp">${heroP.map(p => `<a href="#p-${p.id}"><span><img src="assets/products/${p.img}-cut.webp" alt="${esc(alt(p))}" width="200" height="240"></span>${esc(p.name.replace(/^Juntu /, ""))}<b>${money(p.price)}</b></a>`).join("")}</div></div>
@@ -651,7 +651,7 @@ function pCollection() {
   return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>›<a href="#shop">Shop</a>›<span aria-current="page">Juntu Signature Collection</span></nav>
   <div class="colhead"><img src="assets/brand/juntu-logo-160.webp" alt="Juntu Market LLC logo" width="96" height="96">
     <div><span class="sig-k">Our own label</span><h1 class="disp">The Juntu label.</h1>
-    <p>Traditional ingredients and familiar flavors brought together under our own brand. Every pack carries the Juntu Market label from our Memphis store${SHIP_ON ? ", and every Juntu product is eligible for shipping" : ""}.</p></div></div>
+    <p>Traditional ingredients and familiar flavors brought together under our own brand. Every pack carries the Juntu Market label from our Memphis store${SHIP_ON ? ", and every Juntu product can be shipped" : ""}.</p></div></div>
   <div class="sig-grid col">${sig().map(sigCard).join("")}</div>
   ${labelWall()}
   <div class="card-box" style="margin:28px 0 56px"><b>Know it by another name?</b> Search works with the names you grew up with: thiakry or dégué, baobab or bouye, peanut powder or noflaye, arraw or millet granules, couscous or thiéré.</div></div>`;
@@ -817,8 +817,8 @@ function pOrder(n) {
 function pAccount() {
   const rv = S.recent.map(byId).filter(Boolean).slice(0, 4);
   return `<div class="wrap prose" style="max-width:980px"><nav class="crumbs"><a href="#home">Home</a>›<span>Account</span></nav><h1 class="ptitle">My account</h1>
-  <p class="psub">Accounts are optional — you can always check out as a guest. With an account you can see past orders, save addresses and reorder your usual groceries in one tap.</p>
-  <div class="card-box"><b>Sign in or create an account</b><p style="margin:6px 0 12px;color:var(--mut)">Customer sign-in uses a one-time code sent to your email.</p><button class="btn" type="button" data-act="signin">Sign in with email</button></div>
+  <p class="psub">No account or password needed: you check out as a guest. Orders you place on this phone or computer are listed here, so you can track them or buy again in one tap.</p>
+
   <h2>Your orders</h2>
   ${(S.track || []).length ? `<p class="note">Orders placed on this device. Tap one to see its status and FedEx tracking.</p>${S.track.map(t => `<div class="card-box"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(t.no)}</b><span style="color:var(--mut)">${new Date(t.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · ${t.mode === "pickup" ? "Store pickup" : "Shipping"}</span></div><div class="btns" style="margin-top:10px"><a class="btn" href="#track?no=${encodeURIComponent(t.no)}&email=${encodeURIComponent(t.email)}">Track order</a></div></div>`).join("")}` : ""}
   <p class="note">Ordered on another phone or computer? <a href="#track">Track with your order number and email</a>.</p>
@@ -883,7 +883,7 @@ function pVisit() {
   <section class="sec" style="padding-top:0"><div class="wrap"><div class="about">
     <div><h2>A Memphis market with Africa and the Caribbean on its shelves.</h2>
       <p>Juntu African Market is the grocery store of Juntu Market LLC — <i>Your Taste of Africa &amp; the Caribbean</i>. Alongside familiar brands, we offer traditional ingredients under our own Juntu label.</p>
-      <p>Our shelves are now online too: order from anywhere, collect for free in Memphis, or have eligible groceries shipped.</p></div>
+      <p>Our shelves are now online too: order from anywhere, collect for free in Memphis, or have your groceries shipped.</p></div>
     <ul>
       <li>${ic("check", 17, 2.4)}Halal meat: beef, lamb, goat &amp; chicken (in store)</li>
       <li>${ic("check", 17, 2.4)}Meat &amp; fish market (in store)</li>
@@ -930,7 +930,7 @@ const SHIP_FAQ = !FLATCFG ? [] : [
 ];
 const DRAFT = `<div class="draft" role="note"><b>Draft for owner review.</b> This policy has not yet been approved by Juntu Market LLC and must be reviewed before publication. Questions in the meantime: <a href="tel:${STORE.tel1}">${STORE.tel1d}</a>.</div>`;
 const pages = {
-  "shipping-info": () => infoPage("Shipping &amp; Pickup", `<p class="psub">Two ways to get your groceries: free pickup at our Memphis store${SHIP_ON ? ", or shipping on eligible products" : ""}.</p>
+  "shipping-info": () => infoPage("Shipping &amp; Pickup", `<p class="psub">Two ways to get your groceries: free pickup at our Memphis store${SHIP_ON ? ", or FedEx shipping across the U.S." : ""}.</p>
     <h2>Free Store Pickup</h2><p>Order online and collect your groceries at ${STORE.addr}, ${STORE.cityLong} once your order is ready. Please wait for our message before coming to the store.</p>
     ${SHIP_ON ? `<h2>What can ship</h2><p>Everything in our online shop ships with FedEx from Memphis, including frozen foods and produce. Each product page also shows the free pickup option.</p>
     <h2>Shipping costs and timing</h2>${FLATCFG ? `<p>One flat FedEx price per order, based on package weight and distance from Memphis. Enter your ZIP code in the cart to see your price before you pay.</p>${shipTable()}<p>Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we ship them (FedEx estimate). Orders over 30 lb, and Alaska, Hawaii, Puerto Rico or military addresses: please ${callLine()}. <a href="#faq">More shipping questions</a>.</p>` : `<p>Shipping is calculated at checkout from your address and the weight of your order. You see the cost before you place your order.</p>`}` : ""}
