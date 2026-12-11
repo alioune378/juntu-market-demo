@@ -52,51 +52,51 @@ JM-297,Kirkland Chopped Onion,,332g,Spices & seasonings,brand pack,Published,pac
 JM-298,Kirkland Ground Turmeric,,340g,Spices & seasonings,brand pack,Published,packaging variation,assets/products/seasonings/kirkland-ground-turmeric-340g-photo-900.webp,https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:128da97e-dfac-4e42-a116-ae65b0134821/as/1157899__1.avif?width=2000,,Canadian bilingual label; same Kirkland 340g ground turmeric,2026-12-11
 JM-202,Knorr Beef Bouillon,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,"batch02 (ChatGPT): Knorr manufacturer product page https://www.knorr.com/us/en/p/beef-bouillon-cubes.html/00048001219854 shows retail box, not verified individual wrapped cube.",2026-12-11
 JM-203,Knorr Chicken Bouillon,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,"batch02 (ChatGPT): Knorr manufacturer product page https://www.knorr.com/us/en/p/chicken-bouillon-cubes.html/00048001219892 shows retail box, not verified individual wrapped cube.",2026-12-11
-JM-201,Knorr Seasoning,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-245,La Rose Blanche Couscous,,250g,Pasta & couscous,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-276,Le Vainqueur Sucre Vanilliné,,100 sachets,"Breakfast, tea & milk",brand pack,Not yet sourced,,,,,,2026-12-11
-JM-217,Maesri Fish Powder,Maesri,6.4 oz,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-218,Maesri Shrimp Powder,Maesri,6 oz,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-189,Maggi Arome,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
+JM-201,Knorr Seasoning,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,"batch03 (ChatGPT): Variant unspecified; no shelf reference. Confirm whether liquid, cube or powder before sourcing.",2026-12-11
+JM-245,La Rose Blanche Couscous,,250g,Pasta & couscous,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): UNVERIFIED CANDIDATE — Exact 250g listing; image unavailable. Shelf shows red/orange bag. Extract original from page if accessible.,2026-12-11
+JM-276,Le Vainqueur Sucre Vanilliné,,100 sachets,"Breakfast, tea & milk",brand pack,Needs replacement,,,,,batch03: correct box but only 252x450,2026-12-11
+JM-217,Maesri Fish Powder,Maesri,6.4 oz,Spices & seasonings,brand pack,Needs replacement,,,,,batch03: exact Maesri fish powder jar but product only 409px; find larger,2026-12-11
+JM-218,Maesri Shrimp Powder,Maesri,6 oz,Spices & seasonings,brand pack,Published,exact,assets/products/seasonings/maesri-shrimp-powder-6-oz-photo-900.webp,https://zineenos.com/cdn/shop/files/614558514e4b.jpg?v=1792860323&width=2000,,,2026-12-11
+JM-189,Maggi Arome,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): Single Arôme unit type/size uncertain; manufacturer describes liquid and local listings show Arôme tablets too. Confirm package. https://www.nestle-cwa.com/en/brands/allbrands/maggi,2026-12-11
 JM-293,Maggi Arôme,,250ml,Spices & seasonings,brand pack,Published,exact,assets/products/seasonings/maggi-ar-me-250ml-photo-900.webp,https://worldwideint.com/cdn/shop/products/75.jpg?v=1602660639,,,2026-12-11
-JM-188,Maggi Crevette,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-190,Maggi Nokoss,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-185,Maggi Season-up All Purpose,,200g,Spices & seasonings,brand pack,Needs replacement,,,,,correct product but only 220px,2026-12-11
-JM-184,Maggi Season-up Chicken,,200g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-183,Maggi Season-up Fish,,125g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-292,Maggi Seasoning,,800ml,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-187,Maggi Tablette,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-209,Mayonnaise Calve,,500 g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-210,Mayonnaise Calve,,1 kg,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
+JM-188,Maggi Crevette,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): Single wrapped Crevette cube/tablet not verified; manufacturer lists 4g cubes and 10g tablets. https://www.nestle-cwa.com/en/brands/allbrands/maggi,2026-12-11
+JM-190,Maggi Nokoss,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,"batch03 (ChatGPT): Only boxes/trays of Nokoss located, not a verified single 10g tablet. https://jokkale.com/marques/maggi",2026-12-11
+JM-185,Maggi Season-up All Purpose,,200g,Spices & seasonings,brand pack,Needs replacement,,,,,batch03: group shot of many packs,2026-12-11
+JM-184,Maggi Season-up Chicken,,200g,Spices & seasonings,brand pack,Needs replacement,,,,,batch03: GoFlava watermark; other copy 480px on grey,2026-12-11
+JM-183,Maggi Season-up Fish,,125g,Spices & seasonings,brand pack,Published,exact,assets/products/seasonings/maggi-season-up-fish-125g-photo-900.webp,http://gemsgrocery.ca/cdn/shop/products/maggi-fish-season-125g.jpg?v=1726619783,,,2026-12-11
+JM-292,Maggi Seasoning,,800ml,Spices & seasonings,brand pack,Needs replacement,,,,,"batch03: Maggi Seasoning 800ml on black background, 720px",2026-12-11
+JM-187,Maggi Tablette,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): No single wrapped tablet photo verified. Manufacturer lists 10g tablets sold in trays. https://www.nestle-cwa.com/en/brands/allbrands/maggi,2026-12-11
+JM-209,Mayonnaise Calve,,500 g,Spices & seasonings,brand pack,Needs replacement,,,,,batch03: only 300px,2026-12-11
+JM-210,Mayonnaise Calve,,1 kg,Spices & seasonings,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): No 1kg weight confirmed; 825/900ml listings are not necessarily 1kg. Confirm package before reuse.,2026-12-11
 JM-300,McCormick Granulated Onion,,552g,Spices & seasonings,brand pack,Published,exact,assets/products/seasonings/mccormick-granulated-onion-552g-photo-900.webp,https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:944b8b32-a001-49ca-abb6-9be96ebb77ca/as/411155__1.avif?width=2000,,,2026-12-11
-JM-262,McVitie's Digestives Twin Pack,,360g,Snacks,brand pack,Needs replacement,,,,,"advertisement graphics, not a product photo",2026-12-11
-JM-301,Member's Mark Fine Garlic Powder,,637g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-306,Milo,,3.3lbs,"Breakfast, tea & milk",brand pack,Not yet sourced,,,,,,2026-12-11
-JM-211,Moutarde Dijon,,850g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-212,Moutarde Dijon,,370g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
+JM-262,McVitie's Digestives Twin Pack,,360g,Snacks,brand pack,Published,exact,assets/products/drinks-snacks/mcvitie-s-digestives-twin-pack-360g-photo-900.webp,https://www.britishfoodsupplies.com/cdn/shop/files/b422.jpg?v=1792157696&width=2000,,"advertisement graphics, not a product photo",2026-12-11
+JM-301,Member's Mark Fine Garlic Powder,,637g,Spices & seasonings,brand pack,Published,exact,assets/products/seasonings/member-s-mark-fine-garlic-powder-637g-photo-900.webp,https://i5.samsclubimages.com/asr/db756b4f-ece6-407f-adf1-8ecdfdb624a2.42fbd7d2ffc5594c6ee9e2848319ae4a.jpeg,,,2026-12-11
+JM-306,Milo,,3.3lbs,"Breakfast, tea & milk",brand pack,Published,packaging variation,assets/products/breakfast/milo-3-3lbs-photo-900.webp,https://motherlandgroceries.com/wp-content/uploads/2024/11/nestlemilo33lbmotherlandgroceries1.png,,Newer Malaysian Milo 1.5 kg (3.3 lb) tin design; same product and size,2026-12-11
+JM-211,Moutarde Dijon,,850g,Spices & seasonings,brand pack,Not yet sourced,,,,,"batch03 (ChatGPT): Brand unconfirmed; Reine, Dijona and Covinor each sell 850g. Do not choose one blindly. https://www.sosagrin.com/nos-moutardes",2026-12-11
+JM-212,Moutarde Dijon,,370g,Spices & seasonings,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): Brand unconfirmed; multiple 370g brands. Confirm exact jar before sourcing. https://sakanal.sn/fr/34--moutarde,2026-12-11
 JM-277,Mujeza Dried Mint Leaves,,1.76 oz (50 g),"Breakfast, tea & milk",brand pack,Published,exact,assets/products/seasonings/mujeza-dried-mint-leaves-1-76-oz-50-g-photo-900.webp,http://sanillc.com/cdn/shop/products/mujeza-dried-fruit-1pc-50g-al-madina-mujeza-al-shifa-dried-mint-leaves-50g-1-76oz-13399290183834.jpg?v=1764284600,,,2026-12-11
 JM-223,Nayama Attiéké,Nayama,500g,Flours & fufu,brand pack,Published,exact,assets/products/grains/nayama-atti-k-500g-photo-900.webp,https://brothersafricamarket.com/cdn/shop/files/WhatsAppImage2023-11-10at1.35.21PM.jpg?v=1792693283&width=2000,,,2026-12-11
-JM-234,Ngopa Palm Oil,,1 liter,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-233,Nigerian Palm Oil,,1 liter,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-206,Nutella,,,Spreads,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-228,Nutrolein Palm Oil,,1100ml,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-229,Nutrolein Palm Oil,,2000ml,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-230,Obiji Palm Oil,,3 liter,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-231,Obiji Palm Oil,,2 liter,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-232,Obiji Palm Oil,,500ml,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-235,Ola-Ola Carotino,,,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-236,Ola-Ola Carotino,,,Oils,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-268,Omega Organic Fish Powder,,200g,Traditional ingredients,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-269,Omega Organic Ground Shrimp,,100g,Traditional ingredients,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-191,Onga Shrimp,,Each,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-249,Ovaltine Malted Drink,,1.2kg,"Breakfast, tea & milk",brand pack,Needs replacement,,,,,exact pack but low resolution (406x494),2026-12-11
-JM-238,Penne Rigate,,1lb,Pasta & couscous,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-294,Pika Pika hot sauce,,210g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-256,Canned Pinto Beans,,15.5oz,Canned foods,brand pack,Not yet sourced,,,,,,2026-12-11
-JM-130,Plantain Fufu flour,,2 lb,Flours & fufu,brand pack,Not yet sourced,,,,,,2026-12-11
+JM-234,Ngopa Palm Oil,,1 liter,Oils,brand pack,Not yet sourced,,,,,"batch03 (ChatGPT): UNVERIFIED CANDIDATE — Indexed collection lists Nature's Best Ngopa 1 Liter, but opened listing did not expose individual 1L product. Do not use 2L.",2026-12-11
+JM-233,Nigerian Palm Oil,,1 liter,Oils,brand pack,Needs replacement,,,,,batch03: 338px; others tiny on black,2026-12-11
+JM-206,Nutella,,,Spreads,brand pack,Needs replacement,,,,,batch03: jar on grey slab (ad style); size not confirmed by owner,2026-12-11
+JM-228,Nutrolein Palm Oil,,1100ml,Oils,brand pack,Published,exact,assets/products/oils-flours/nutrolein-palm-oil-1100ml-photo-900.webp,https://motherlandgroceries.com/wp-content/uploads/2024/11/nutroleingoldencholesterolfreepalmoil1100mlmotherlandgroceries.png,,,2026-12-11
+JM-229,Nutrolein Palm Oil,,2000ml,Oils,brand pack,Published,exact,assets/products/oils-flours/nutrolein-palm-oil-2000ml-photo-900.webp,https://motherlandgroceries.com/wp-content/uploads/2024/11/nutroleingoldencholesterolfreepalmoil2000mlmotherlandgroceries.png,,,2026-12-11
+JM-230,Obiji Palm Oil,,3 liter,Oils,brand pack,Needs replacement,,,,,batch03: store-shelf photos (pegboard background),2026-12-11
+JM-231,Obiji Palm Oil,,2 liter,Oils,brand pack,Needs replacement,,,,,batch03: store-shelf photos (pegboard background),2026-12-11
+JM-232,Obiji Palm Oil,,500ml,Oils,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): UNVERIFIED CANDIDATE — Exact 500ml product listing; image inaccessible. Do not substitute 1L.,2026-12-11
+JM-235,Ola-Ola Carotino,,,Oils,brand pack,Not yet sourced,,,,,batch03: Carotino candidates saved (bottle 1536x2048 and 5L jug) on photo-sourcing branch; need sizes for JM-235/236 from Jamila,2026-12-11
+JM-236,Ola-Ola Carotino,,,Oils,brand pack,Not yet sourced,,,,,batch03: Carotino candidates saved (bottle 1536x2048 and 5L jug) on photo-sourcing branch; need sizes for JM-235/236 from Jamila,2026-12-11
+JM-268,Omega Organic Fish Powder,,200g,Traditional ingredients,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): UNVERIFIED CANDIDATE — Exact Omega 200g listing. Image not exposed; compare against clear bag and gray label in shelf photo.,2026-12-11
+JM-269,Omega Organic Ground Shrimp,,100g,Traditional ingredients,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): UNVERIFIED CANDIDATE — Exact Omega 100g listing from retailer collection. Product page image not exposed. Match black label and clear bag.,2026-12-11
+JM-191,Onga Shrimp,,Each,Spices & seasonings,brand pack,Needs replacement,,,,,"batch03: box of cubes, not the single cube",2026-12-11
+JM-249,Ovaltine Malted Drink,,1.2kg,"Breakfast, tea & milk",brand pack,Needs replacement,,,,,batch03: 203px Canadian label (not the shelf tin),2026-12-11
+JM-238,Penne Rigate,,1lb,Pasta & couscous,brand pack,Not yet sourced,,,,,batch03 (ChatGPT): Shelf blue/purple box with red brand mark; cannot identify brand reliably. Kroger listing shows unrelated black package; rejected. Need brand confirmation.,2026-12-11
+JM-294,Pika Pika hot sauce,,210g,Spices & seasonings,brand pack,Needs replacement,,,,,batch03: exact Pika Pika 210g bottle but product only 446px; find larger,2026-12-11
+JM-256,Canned Pinto Beans,,15.5oz,Canned foods,brand pack,Needs replacement,,,,,"batch03: Kroger image has ""New Look"" ad graphics",2026-12-11
+JM-130,Plantain Fufu flour,,2 lb,Flours & fufu,brand pack,Needs replacement,,,,,batch03: lifestyle photo / 400px; brand not confirmed by owner,2026-12-11
 JM-284,Pocas Honey Ginger Tea,,360g,"Breakfast, tea & milk",brand pack,Published,packaging variation,assets/products/breakfast/pocas-honey-ginger-tea-360g-photo-900.webp,http://africamarket.us/cdn/shop/files/Untitleddesign_d2300635-29c4-4903-b939-6424c06d12af.png?v=1755575033,,Newer Pocas box design; same 360g (20 x 18g) honey ginger,2026-12-11
-JM-220,Praise Abemu Dro,Praise,740g,Canned & packaged,brand pack,Needs replacement,,,,,shelf photo with several cans,2026-12-11
-JM-219,Praise Palm Cream,,740g,Canned & packaged,brand pack,Needs replacement,,,,,correct can but on black background; needs white-background photo,2026-12-11
+JM-220,Praise Abemu Dro,Praise,740g,Canned & packaged,brand pack,Needs replacement,,,,,shelf photo with several cans | batch03 (ChatGPT): UNVERIFIED CANDIDATE — Indexed Praise Abemudro with herbs 740g listing. Individual image not exposed. Alternatives 730g or 800g rejected as wrong sizes; prior shelf photo rejected.,2026-12-11
+JM-219,Praise Palm Cream,,740g,Canned & packaged,brand pack,Needs replacement,,,,,correct can but on black background; needs white-background photo | batch03 (ChatGPT): UNVERIFIED CANDIDATE — Adom International Market lists exact 740g; no direct image exposed. Alternative white-background not confirmed. Prior black background rejected; do not use 800g or ginger/onion,2026-12-11
 JM-291,Reine Moutarde de Dijon,,370g,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
 JM-182,Resto Seasoning,Resto,150 ml,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11
 JM-151,Shito (black pepper sauce),,Jar,Spices & seasonings,brand pack,Not yet sourced,,,,,,2026-12-11

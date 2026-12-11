@@ -59,6 +59,17 @@ def square(path):
         bg.paste(im, mask=im.split()[3])
         im = bg
     im = im.convert("RGB")
+    # Background = the colour shared by the four corners. A plain light background (e.g. light
+    # grey studio sweep) is flattened to pure white so every product sits on the same white.
+    w, h = im.size
+    corners = [im.getpixel(p) for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3))]
+    bg = tuple(sorted(c[i] for c in corners)[1] for i in range(3))
+    plain = all(max(abs(c[i] - bg[i]) for i in range(3)) < 10 for c in corners) and min(bg) > 200
+    if plain and bg != (255, 255, 255):
+        from PIL import ImageChops
+        diff = ImageChops.difference(im, Image.new("RGB", im.size, bg)).convert("L")
+        mask = diff.point(lambda v: 255 if v < 9 else 0)
+        im.paste((255, 255, 255), mask=mask)
     box = im.convert("L").point(lambda v: 255 if v < 242 else 0).getbbox() or (0, 0, *im.size)
     im = im.crop(box)
     side = int(max(im.size) / 0.86)
