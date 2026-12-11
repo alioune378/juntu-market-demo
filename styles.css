@@ -1036,3 +1036,4 @@ h1,h2,h3{letter-spacing:-.01em}
 .tour-ph video{cursor:pointer}
 .tour-play{position:absolute;inset:0;margin:auto;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--ink);background:var(--y);color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer}
 .tour-play[hidden]{display:none}
+.pbuy{display:flex;gap:10px;align-items:stretch;margin-top:6px}.pbuy .btn{flex:1}.pbuy .step{min-height:50px}

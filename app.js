@@ -5,7 +5,8 @@
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const CATS = window.JUNTU_CATS, ALL = window.JUNTU_PRODUCTS;
+// Only products with a confirmed price are shown (Dec 10 2026: nothing unfinished on the shop).
+const CATS = window.JUNTU_CATS, ALL = (window.JUNTU_PRODUCTS || []).filter(p => p.price > 0);
 const CFG = window.JUNTU_CONFIG || { demo: true, store: {}, shipping: { enabled: true } };
 const DEMO = !!CFG.demo;
 const C = CFG.store;
@@ -64,7 +65,7 @@ let co = { step: 1, d: {} };
 /* ---------- catalog visibility ---------- */
 /* src "juntu": assets/products/<img>-<size>.webp · src "cat" (catalog.js, added via tools/catalog.py): assets/products/<dir>/<img>-<size>.webp · src "list": asset pack */
 /* IMGV: bump when product images are re-processed in place (assets are cached for 7 days) */
-const IMGV = "?w=20261207";
+const IMGV = "?w=20261210";
 const ipath = (p, w) => (p.src === "cat" ? `assets/products/${p.dir}/${p.img}-${w}.webp` : `assets/products/${p.img}-${w}.webp`) + IMGV;
 const imgS = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : ipath(p, 480);
 const imgL = p => p.src === "list" ? `assets/products/list/${p.file}${IMGV}` : ipath(p, 900);
@@ -581,6 +582,12 @@ function pCollection() {
     <p>Traditional ingredients and familiar flavors brought together under our own brand. Every pack carries the Juntu Market label from our Memphis store${SHIP_ON ? ", and every Juntu product is eligible for shipping" : ""}.</p></div></div>
   <div class="sig-grid col">${sig().map(sigCard).join("")}</div>
   <div class="card-box" style="margin:28px 0 56px"><b>Know it by another name?</b> Search works with the names you grew up with: thiakry or dégué, baobab or bouye, peanut powder or noflaye, arraw or millet granules.</div></div>`;
+}
+function pdpBuy(p) {
+  if (soldOut(p)) return `<span class="btn soon block" aria-disabled="true">Sold out</span>`;
+  return `<div class="pbuy"><div class="step" role="group" aria-label="Quantity"><button type="button" data-act="pq-" aria-label="Decrease quantity">−</button><output id="pq" aria-live="polite">1</output><button type="button" data-act="pq+" aria-label="Increase quantity">+</button></div>
+    <button class="btn lg" type="button" data-act="add-n" data-id="${p.id}">${ic("bag", 16, 2)} Add to cart</button></div>
+    <button class="btn y lg block" type="button" data-act="buy-now" data-id="${p.id}" style="margin-top:10px">Buy now</button>`;
 }
 function pProduct(id) {
   const p = byId(id);

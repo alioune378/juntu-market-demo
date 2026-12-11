@@ -153,7 +153,7 @@ def build(rows):
             if r["status"] in ("staged", "ready") and r["img"] and not is_video_frame(r) and all(os.path.exists(f) for f in img_files(r)):
                 e = live_entry(dict(r, price=r["price"] if r["status"] == "ready" and r["price"] else "0"))
                 if e["price"] <= 0:
-                    e["price"] = None
+                    continue  # no confirmed price: not shown at all
                 e["id"] = e["id"] if e["id"] not in ids else e["id"] + "-" + r["sku"].lower()
                 e["preview"] = True
                 e["desc"] = r["desc"] or (f"{r['name']}, {r['size']}." if r["size"] else f"{r['name']}.")
