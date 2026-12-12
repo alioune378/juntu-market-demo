@@ -67,7 +67,7 @@ const SEO = probe.JUNTU_SEO;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---------- which pages exist ---------- */
-const PRODUCTS = (probe.JUNTU_PRODUCTS || []).filter(p => p.price > 0);
+const PRODUCTS = (probe.JUNTU_PRODUCTS || []).filter(p => p.price > 0 || p.call);
 const ids = new Set(); for (const p of PRODUCTS) { if (ids.has(p.id)) throw new Error("Two products share the id " + p.id); ids.add(p.id); }
 const catsWithProducts = (probe.JUNTU_CATS || []).filter(c => PRODUCTS.some(p => p.cats.includes(c.id))).map(c => SEO.catRoute(c.id));
 const ROUTES = ["home", "shop", "senegalese", ...catsWithProducts, ...PRODUCTS.map(p => "p-" + p.id),
@@ -96,7 +96,7 @@ function headFor(W, r) {
     `<meta property="og:title" content="${esc(m.t)}">`,
     `<meta property="og:description" content="${esc(m.d)}">`,
     `<meta property="og:image" content="${esc(img)}">`,
-    p ? `<meta property="product:price:amount" content="${p.price.toFixed(2)}">\n<meta property="product:price:currency" content="USD">` : "",
+    p && p.price > 0 ? `<meta property="product:price:amount" content="${p.price.toFixed(2)}">\n<meta property="product:price:currency" content="USD">` : "",
     `<meta name="twitter:title" content="${esc(m.t)}">`,
     `<meta name="twitter:description" content="${esc(m.d)}">`,
     `<meta name="twitter:image" content="${esc(img)}">`,

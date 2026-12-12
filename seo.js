@@ -101,7 +101,7 @@
     if (t.length > 65) t = `${p.name}${size} | Juntu Market`;
     if (t.length > 65) t = clip(`${p.name}${size}`, 52) + " | Juntu Market";
     const a = aliasOf(p), b = brandOf(p);
-    const head = `Buy ${b && !p.name.startsWith(b) ? b + " " : ""}${p.name}${size}${a && !p.name.toLowerCase().includes(a.toLowerCase()) ? ` (${a})` : ""} for ${money(p.price)} at Juntu African Market, Memphis.`;
+    const head = `Buy ${b && !p.name.startsWith(b) ? b + " " : ""}${p.name}${size}${a && !p.name.toLowerCase().includes(a.toLowerCase()) ? ` (${a})` : ""}${p.call ? " — call to order" : ` for ${money(p.price)}`} at Juntu African Market, Memphis.`;
     const tails = [" Ships with FedEx to most U.S. addresses, or pick up free in store.", " FedEx shipping across the U.S. or free pickup.", " Ships across the U.S."];
     const d = head + (tails.find(x => (head + x).length <= 160) || "");
     return { t, d: clip(d, 165) };
@@ -181,7 +181,7 @@
     if (r === "home") g.push({ "@type": "WebSite", "@id": base() + "/#website", name: NAME, url: base() + "/", publisher: { "@id": ORG_ID() }, inLanguage: "en-US" });
     if (r && r.startsWith("p-")) {
       const p = Pfind && Pfind(r.slice(2));
-      if (p) { const c = p.cats[0]; g.push(product(p, avail)); g.push(crumbs([home, ["Shop", "shop"], [catName(c), catRoute(c)], [p.name, r]])); }
+      if (p) { const c = p.cats[0]; if (!p.call) g.push(product(p, avail)); g.push(crumbs([home, ["Shop", "shop"], [catName(c), catRoute(c)], [p.name, r]])); }
     } else if (r === "juntu-collection" || (r && r.startsWith("shop-"))) {
       const c = r === "juntu-collection" ? "juntu" : r.slice(5);
       g.push(crumbs([home, ["Shop", "shop"], [catName(c), r]]));

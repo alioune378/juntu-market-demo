@@ -1051,3 +1051,6 @@ h1,h2,h3{letter-spacing:-.01em}
 .lw-grid a,.lw-grid span{display:block;border-radius:8px;overflow:hidden;box-shadow:var(--sh);aspect-ratio:1}
 .lw-grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
 .lw-grid a:hover img{transform:scale(1.03)}
+
+.price.call{background:var(--g)!important;color:#fff!important;font-size:.82em;letter-spacing:0;padding-inline:.5em;clip-path:none!important}
+.price.call::before,.price.call::after{display:none!important}

@@ -6,7 +6,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // Only products with a confirmed price are shown (Dec 10 2026: nothing unfinished on the shop).
-const CATS = window.JUNTU_CATS, ALL = (window.JUNTU_PRODUCTS || []).filter(p => p.price > 0);
+const CATS = window.JUNTU_CATS, ALL = (window.JUNTU_PRODUCTS || []).filter(p => p.price > 0 || p.call);
 const CFG = window.JUNTU_CONFIG || { demo: true, store: {}, shipping: { enabled: true } };
 /* Search engine setup (seo.js): real page addresses, titles, descriptions and structured data. */
 const SEO = window.JUNTU_SEO;
@@ -82,6 +82,9 @@ const PHOTOS = [
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => n == null ? "No price yet" : "$" + (Math.round(n * 100) / 100).toFixed(2);
+/* Price shown on a product. "call" products (e.g. fresh fish) have no online price: the customer phones the store. */
+const pmoney = p => p.call ? "Call for price" : money(p.price);
+const pcls = p => p.price > 0 ? "" : p.call ? " call" : " nop";
 /* Availability comes from the owner dashboard (/api/availability): "in" Available, "ask" Subject to availability
    (default until the owner confirms), "out" Sold out. Stock numbers are never shown to customers. */
 const soldOut = p => p && p.price > 0 && (p.stock === 0 || p.avail === "out");
@@ -203,7 +206,7 @@ function setQty(id, n) {
   save(); refresh(id);
 }
 function add(id, n = 1, quiet) {
-  const p = byId(id); if (!priced(p)) { if (p) toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : "Price coming soon. Call us to order this item."); return; }
+  const p = byId(id); if (!priced(p)) { if (p) toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : (p.call ? "Call the store to order this item." : "Price coming soon. Call us to order this item.")); return; }
   setQty(id, qty(id) + n);
   if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); return; }
   if (!quiet) { toast(`Added ${p.name} · ${count()} in cart`, "View cart", openCart); bump(); }
@@ -295,11 +298,11 @@ const card = p => `<article class="card">
   ${p.src === "juntu" && p.brand === "Juntu" ? '<span class="tagj">Juntu</span>' : ""}
   <div class="bd"><span class="br">${esc(p.brand)}</span>
   <h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>${p.size ? `<span class="sz">${esc(p.size)}</span>` : ""}${availTag(p)}
-  <div class="row"><span class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</span>${chip(p)}</div>
+  <div class="row"><span class="price${pcls(p)}">${pmoney(p)}</span>${chip(p)}</div>
   <div class="add" data-add="${p.id}">${addCtl(p)}</div></div></article>`;
 const hcard = p => `<article class="hc"><a class="im" href="#p-${p.id}" tabindex="-1" aria-hidden="true"><img src="${imgS(p)}" alt="${esc(alt(p))}" width="160" height="160" loading="lazy"></a>
   <div><span class="br">${esc(p.brand)}${p.size ? " · " + esc(p.size) : ""}</span><h3><a href="#p-${p.id}">${esc(p.name)}</a></h3>${availTag(p)}
-  <div class="pr"><span class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
+  <div class="pr"><span class="price${pcls(p)}">${pmoney(p)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
 const grid = (list, cls = "") => `<div class="grid ${cls}">${list.map(card).join("")}</div>`;
 const sh = (title, sub, link) => `<div class="sh"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${link || ""}</div>`;
 const waBtn = () => STORE.wa ? `<a class="btn ghost" href="${STORE.wa}" target="_blank" rel="noopener">${ic("chat", 18)} WhatsApp</a>` : "";
@@ -508,7 +511,7 @@ const sigCard = p => `<article class="scard">
   <div class="sc-bd"><span class="sc-k">Juntu Signature${p.size ? " · " + esc(p.size) : ""}</span>
   <h3><a href="#p-${p.id}">${esc(p.name.replace(/^Juntu /, ""))}</a></h3>
   ${p.aka ? `<span class="sc-aka">${esc(p.aka)}</span>` : ""}
-  <div class="sc-row"><span class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
+  <div class="sc-row"><span class="price${pcls(p)}">${pmoney(p)}</span><div class="add" data-add="${p.id}" data-sm="1">${addCtl(p, 1)}</div></div></div></article>`;
 function fulfilSection() {
   return `<section class="sec ffx-s" aria-labelledby="sph"><div class="wrap">
     ${sh('<span id="sph">Two easy ways to shop</span>', "Choose at checkout. Every product page shows whether it can ship.")}
@@ -539,7 +542,7 @@ function pHome() {
         <div class="facts"><span>${ic("store", 18)} Free pickup in Memphis</span>${SHIP_ON ? `<span>${ic("truck", 18)} FedEx shipping across the U.S.</span>` : ""}<span>${ic("check", 18)} ${P.length} products online</span></div>
       </div>
       <div class="hero-prods"><div class="hp-h"><span>Our own label</span><a class="more" href="#juntu-collection">Shop the collection →</a></div>
-        <div class="hp">${heroP.map(p => `<a href="#p-${p.id}"><span><img src="assets/products/${p.img}-cut.webp" alt="${esc(alt(p))}" width="200" height="240"></span>${esc(p.name.replace(/^Juntu /, ""))}<b>${money(p.price)}</b></a>`).join("")}</div></div>
+        <div class="hp">${heroP.map(p => `<a href="#p-${p.id}"><span><img src="assets/products/${p.img}-cut.webp" alt="${esc(alt(p))}" width="200" height="240"></span>${esc(p.name.replace(/^Juntu /, ""))}<b>${pmoney(p)}</b></a>`).join("")}</div></div>
     </div>
   </section>
 
@@ -604,7 +607,7 @@ function filtered(base) {
   const mn = parseFloat(F.min), mx = parseFloat(F.max);
   if (!isNaN(mn)) L = L.filter(p => p.price >= mn);
   if (!isNaN(mx)) L = L.filter(p => p.price <= mx);
-  const by = { "price-asc": (a, b) => a.price - b.price, "price-desc": (a, b) => b.price - a.price, "az": (a, b) => a.name.localeCompare(b.name), "za": (a, b) => b.name.localeCompare(a.name) }[F.sort];
+  const by = { "price-asc": (a, b) => (a.price ?? 1e9) - (b.price ?? 1e9), "price-desc": (a, b) => (b.price ?? -1) - (a.price ?? -1), "az": (a, b) => a.name.localeCompare(b.name), "za": (a, b) => b.name.localeCompare(a.name) }[F.sort];
   if (by) L.sort(by);
   return L;
 }
@@ -677,7 +680,7 @@ function pProduct(id) {
     <div class="pdp-im"><button class="zoom" type="button" data-act="zoom" aria-label="Zoom product photo"><img id="pdpimg" fetchpriority="high" src="${imgL(p)}"${p.hi ? ` data-zoom="${ipath(p, 1600)}"` : ""} alt="${esc(alt(p))}" width="900" height="900"><span class="zh">${ic("zoom", 16)} Tap to zoom</span></button>${pdpViews(p)}</div>
     <div class="pinfo"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
       ${p.size ? `<div class="sz">${esc(p.size)}</div>` : `<div class="sz">Size: see package</div>`}
-      <div class="price${p.price > 0 ? "" : " nop"}">${money(p.price)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
+      <div class="price${pcls(p)}">${pmoney(p)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
       ${p.price > 0 ? pdpBuy(p) : `<a class="btn soon block" href="tel:${STORE.tel1}">${ic("phone", 16, 2)} Call to order</a>`}
       <div class="elig">
         ${!SHIP_ON ? "" : p.ship ? `<div>${ic("truck")}<span><b>Eligible for shipping</b><span>Shipping is calculated at checkout from your address.</span></span></div>` : `<div>${ic("truck")}<span><b>Not available for shipping</b><span>Fresh and temperature-sensitive items are pickup-only.</span></span></div>`}
@@ -1039,7 +1042,7 @@ function suggest() {
   }
   const r = search(v).slice(0, 6);
   sIdx = -1;
-  sg.innerHTML = L$(r.length ? r.map((p, i) => `<a href="#p-${p.id}" role="option" id="sg${i}"><img src="${imgS(p)}" alt="" width="46" height="46"><span><span class="sn">${esc(p.name)}</span><span class="sc">${esc(catName(p.cats[0]))}${p.size ? " · " + esc(p.size) : ""}</span></span><span class="sp">${money(p.price)}</span></a>`).join("") + `<a class="all" href="#search" data-act="see-all">See all results for “${esc(v)}”</a>`
+  sg.innerHTML = L$(r.length ? r.map((p, i) => `<a href="#p-${p.id}" role="option" id="sg${i}"><img src="${imgS(p)}" alt="" width="46" height="46"><span><span class="sn">${esc(p.name)}</span><span class="sc">${esc(catName(p.cats[0]))}${p.size ? " · " + esc(p.size) : ""}</span></span><span class="sp">${pmoney(p)}</span></a>`).join("") + `<a class="all" href="#search" data-act="see-all">See all results for “${esc(v)}”</a>`
     : `<div class="none">No matches for “${esc(v)}”. Try another spelling or a local name:</div><div class="popq">${POPULAR.map(t => `<button type="button" data-act="q" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div>`);
   sg.classList.add("on"); qi.setAttribute("aria-expanded", "true");
 }
@@ -1104,7 +1107,7 @@ document.addEventListener("click", e => {
     case "pview": { const img = $("#pdpimg"), z = img.closest(".zoom"); z.classList.remove("z"); z.setAttribute("aria-label", "Zoom product photo"); img.src = t.dataset.src; delete img.dataset.zoomed; if (t.dataset.z) img.dataset.zoom = t.dataset.z; else delete img.dataset.zoom; $$("[data-act=pview]").forEach(b => { b.classList.toggle("on", b === t); b.setAttribute("aria-pressed", b === t); }); break; }
     case "pq-": case "pq+": { const o = $("#pq"); o.textContent = Math.max(1, Math.min(99, +o.textContent + (a === "pq+" ? 1 : -1))); break; }
     case "add-n": add(id, +$("#pq").textContent); break;
-    case "buy-now": { const p = byId(id); if (!priced(p)) { toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : "Price coming soon. Call us to order this item."); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; go("checkout"); break; }
+    case "buy-now": { const p = byId(id); if (!priced(p)) { toast(soldOut(p) ? "Sold out for now. Call us to check when it is back." : (p.call ? "Call the store to order this item." : "Price coming soon. Call us to order this item.")); break; } setQty(id, Math.max(qty(id), +$("#pq").textContent)); if (S.mode === "ship" && !p.ship) { pickupOnlyNotice(p); break; } co.step = 1; go("checkout"); break; }
     case "testdata": co.d = { ...TEST, zip: S.mode === "ship" ? (S.zip || TEST.zip) : TEST.zip }; if (S.mode === "ship") { S.zip = co.d.zip; save(); } render(); break;
     case "co-back": co.step = 1; render(); break;
     case "place": placeOrder(); break;
