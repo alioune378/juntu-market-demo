@@ -61,7 +61,7 @@ window.JUNTU_PRODUCTS = [
   { id: "indomie-onion-chicken", src: "brand", img: "indomie-onion-chicken-v3", brand: "Indomie", name: "Indomie Onion Chicken Instant Noodles", size: "70 g",
     price: 1.00, wt: 0.2, ship: true, cats: ["pantry", "african"], tags: ["indomie", "noodles", "instant noodles", "indomi", "onion chicken"],
     desc: "Indomie onion chicken flavor instant noodles, 70 g pack. Ask the store about full cartons." },
-  { id: "juntu-red-palm-oil-half-gallon", src: "juntu", lbl: "palm-oil", img: "juntu-palm-oil-half-gallon-pack", hi: true, brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups",
+  { id: "juntu-red-palm-oil-half-gallon", src: "juntu", lbl: "palm-oil", img: "juntu-palm-oil-half-gallon-pack", real: "juntu-palm-oil-half-gallon-real", hi: true, brand: "Juntu", name: "Juntu Pure Red Palm Oil", aka: "For stews, sauces & soups",
     size: "½ gallon", price: 15.00, wt: 4.6, ship: true, cats: ["oils-seasonings", "african"],
     tags: ["palm oil", "red palm oil", "huile de palme", "zomi", "oil", "half gallon"],
     desc: "Pure red palm oil under the Juntu Market label, in the half-gallon jug. For stews, soups and traditional cooking.",
