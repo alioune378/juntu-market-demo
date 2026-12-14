@@ -5,7 +5,9 @@
    GET  /api/owner-tasks?photo=JM-123    -> the saved photo (image/jpeg)
    POST /api/owner-tasks  JSON { sku, size?, price?, photoSent?, skipped? }  -> saves one answer
    PUT  /api/owner-tasks?photo=JM-123    body = JPEG (max 5 MB)  -> saves the photo for that product
-   Stored in Netlify Blobs, store "juntu-owner-tasks": key "answers" (JSON) and "photo/<SKU>". */
+   Stored in Netlify Blobs, store "juntu-owner-tasks": one key per answer "answer/<SKU>" (JSON) and
+   "photo/<SKU>". The old single "answers" key is still read, so earlier answers are kept. One key per
+   product means two answers sent at the same moment can no longer overwrite each other. */
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const env = k => (globalThis.Netlify?.env?.get?.(k)) || process.env[k] || "";
 const SKU = /^JM-\d{3}$/;
@@ -35,6 +37,11 @@ export default async (req) => {
     }
     if (req.method === "GET") {
       const answers = (await s.get("answers", { type: "json" })) || {};
+      const { blobs: ab } = await s.list({ prefix: "answer/" });
+      for (const b of ab) {
+        const v = await s.get(b.key, { type: "json" });
+        if (v) answers[b.key.slice(7)] = { ...(answers[b.key.slice(7)] || {}), ...v };
+      }
       const { blobs } = await s.list({ prefix: "photo/" });
       const photos = [];
       for (const b of blobs) {
@@ -55,13 +62,13 @@ export default async (req) => {
     if (req.method === "POST") {
       const b = await req.json().catch(() => null);
       if (!b || !SKU.test(b.sku || "")) return json(400, { error: "bad_request" });
-      const answers = (await s.get("answers", { type: "json" })) || {};
-      const a = answers[b.sku] || {};
-      for (const k of ["size", "price"]) if (b[k] != null) a[k] = clean(b[k], 40);
+      let a = await s.get("answer/" + b.sku, { type: "json" });
+      if (!a) a = ((await s.get("answers", { type: "json" })) || {})[b.sku] || {};
+      // An empty box never wipes an answer already saved.
+      for (const k of ["size", "price"]) if (b[k] != null && clean(b[k], 40)) a[k] = clean(b[k], 40);
       for (const k of ["photoSent", "skipped"]) if (b[k] != null) a[k] = !!b[k];
       a.at = new Date().toISOString();
-      answers[b.sku] = a;
-      await s.setJSON("answers", answers);
+      await s.setJSON("answer/" + b.sku, a);
       return json(200, { ok: true });
     }
     return json(405, { error: "method_not_allowed" });

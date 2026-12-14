@@ -72,7 +72,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
 </div>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
 <div id="toast" role="status"></div>
-<script src="owner-tasks.js?v=20261211-2"></script>
+<script src="owner-tasks.js?v=20261214-1"></script>
 <script>
 (() => {
   const T = (window.JUNTU_TASKS || []).slice();
@@ -104,7 +104,23 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     if (!r.ok) { const e = new Error("http"); e.code = (await r.json().catch(() => ({}))).error || r.status; throw e; }
     return r;
   }
-  const sendAnswer = async (sku) => { const x = A[sku] || {}; try { await api("POST", "/api/owner-tasks", { sku, size: x.size, price: x.price, photoSent: !!x.photoSent, skipped: !!x.skipped }); } catch (e) {} };
+  // Each answer is marked "unsent" until the server confirms it, and resent later if the internet failed.
+  const sendAnswer = async (sku) => { const x = a(sku); x.unsent = true; save();
+    try { await api("POST", "/api/owner-tasks", { sku, size: x.size, price: x.price, photoSent: !!x.photoSent, skipped: !!x.skipped }); x.unsent = false; save(); } catch (e) {} };
+  const typing = {};
+  const sendSoon = sku => { a(sku).unsent = true; save(); clearTimeout(typing[sku]); typing[sku] = setTimeout(() => sendAnswer(sku), 900); };
+  async function retryUnsent() { for (const [sku, x] of Object.entries(A)) if (x.unsent) await sendAnswer(sku); }
+  // Bring back everything already saved on the server, so a new phone, a new browser or WhatsApp's own
+  // browser never starts from zero.
+  function mergeServer(R) {
+    for (const [sku, v] of Object.entries(R.answers || {})) { const x = a(sku);
+      if (x.unsent) continue;                       // this phone has a newer answer still to send
+      for (const k of ["size", "price"]) if (v[k] && !(x[k] || "").trim()) x[k] = v[k];
+      if (v.photoSent) x.photoSent = true;
+      if (v.skipped != null && x.skipped == null) x.skipped = v.skipped; }
+    for (const p of R.photos || []) a(p.sku).photo = "ok";
+    save();
+  }
 
   // Photos waiting to upload are kept in IndexedDB, so nothing is lost if the internet drops.
   const idb = () => new Promise((res, rej) => { const q = indexedDB.open("juntu_owner_photos", 1); q.onupgradeneeded = () => q.result.createObjectStore("p"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
@@ -186,8 +202,8 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     $("#back").disabled = pos === 0;
     const t = T[pos];
     const cam = $("#cam"); if (cam) cam.onclick = () => $("#file").click();
-    const sent = $("#sent"); if (sent) sent.onclick = () => { a(t.sku).photoSent = !a(t.sku).photoSent; save(); draw(); };
-    ["size", "price"].forEach(k => { const el = $("#" + k); if (el) el.oninput = () => { a(t.sku)[k] = el.value.trim(); save(); head(); }; });
+    const sent = $("#sent"); if (sent) sent.onclick = () => { a(t.sku).photoSent = !a(t.sku).photoSent; save(); sendAnswer(t.sku); draw(); };
+    ["size", "price"].forEach(k => { const el = $("#" + k); if (el) el.oninput = () => { a(t.sku)[k] = el.value.trim(); save(); head(); sendSoon(t.sku); }; });
     scrollTo(0, 0);
   }
   function bindEnd() {
@@ -198,7 +214,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
   const go = n => { pos = Math.max(0, Math.min(T.length, n)); ls.set(POSKEY, pos); draw(); };
   $("#next").onclick = () => { const t = T[pos]; a(t.sku).skipped = false; save(); sendAnswer(t.sku); go(pos + 1); };
   $("#skip").onclick = () => { const t = T[pos]; a(t.sku).skipped = true; save(); sendAnswer(t.sku); go(pos + 1); };
-  $("#back").onclick = () => go(pos - 1);
+  $("#back").onclick = () => { const t = T[pos]; if (t && A[t.sku]) sendAnswer(t.sku); go(pos - 1); };
   $("#file").onchange = async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     const t = T[pos]; toast("Saving photo…");
@@ -226,9 +242,13 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     $("#start").onclick = () => { pin = $("#pin").value.trim(); check(); };
   }
   async function check() {
-    try { await api("GET", "/api/owner-tasks"); try { localStorage.setItem(PINKEY, pin); } catch (e) {}
+    try { const r = await api("GET", "/api/owner-tasks"); try { localStorage.setItem(PINKEY, pin); } catch (e) {}
       if (review) return showReview();
-      if (!ls.get(POSKEY, null)) pos = 0; draw(); retryWaiting(); }
+      mergeServer(await r.json().catch(() => ({})));
+      // Open on the first product that still needs something; finished ones are never asked again.
+      const first = T.findIndex(t => !isDone(t));
+      pos = first < 0 ? T.length : first; ls.set(POSKEY, pos);
+      draw(); retryUnsent(); retryWaiting(); }
     catch (e) { if (e.code === "wrong_pin" && tkey && !pin) { tkey = ""; try { localStorage.removeItem(KKEY); } catch (x) {} }
       login(e.code === "wrong_pin" ? (pin ? "That PIN is not right. Try again." : "Please type your PIN.") : e.code === "not_configured" ? "This page is not switched on yet. Ask Pape." : "Could not connect. Check your internet and try again."); }
   }
@@ -299,7 +319,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     save_(new Blob([...parts, ...central, e.buffer], { type: "application/zip" }), `juntu-owner-photos-${day()}.zip`);
   }
 
-  addEventListener("online", retryWaiting);
+  addEventListener("online", () => { retryUnsent(); retryWaiting(); });
   welcome();
 })();
 </script>
