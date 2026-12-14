@@ -157,7 +157,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
   function head() {
     const d = T.filter(isDone).length;
     $("#pg").style.width = (T.length ? d / T.length * 100 : 0) + "%";
-    $("#ct").textContent = review ? `${d} of ${T.length} products done` : pos < T.length ? `Product ${pos + 1} of ${T.length}  ·  ${d} done` : `${d} of ${T.length} done`;
+    $("#ct").textContent = review ? `${d} of ${T.length} products done` : pos < T.length ? `${T.length - d} left  ·  ${d} saved ✓` : `${d} of ${T.length} done`;
   }
   function needText(t) {
     const n = [t.photo && "a photo", t.askSize && "the size", t.askPrice && "the price"].filter(Boolean);
@@ -248,7 +248,8 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
       // Open on the first product that still needs something; finished ones are never asked again.
       const first = T.findIndex(t => !isDone(t));
       pos = first < 0 ? T.length : first; ls.set(POSKEY, pos);
-      draw(); retryUnsent(); retryWaiting(); }
+      draw(); retryUnsent(); retryWaiting();
+      const d = T.filter(isDone).length; if (d) toast(`Welcome back! ${d} products already saved ✓`); }
     catch (e) { if (e.code === "wrong_pin" && tkey && !pin) { tkey = ""; try { localStorage.removeItem(KKEY); } catch (x) {} }
       login(e.code === "wrong_pin" ? (pin ? "That PIN is not right. Try again." : "Please type your PIN.") : e.code === "not_configured" ? "This page is not switched on yet. Ask Pape." : "Could not connect. Check your internet and try again."); }
   }
