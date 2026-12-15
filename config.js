@@ -28,7 +28,7 @@ window.JUNTU_CONFIG = {
     whatsappConfirmed: false,
     whatsapp: "https://wa.me/19016912274",
     /* Store hours are NOT published until the owner confirms them. Example: "Mon–Sun 10am–8pm". */
-    hours: ""
+    hours: "Open 7 days · Mon–Sat 9:30am–7:30pm · Sun 10:30am–6:30pm"   // confirmed by Pape Sene, Dec 15 2026
   },
 
   shipping: {
@@ -90,7 +90,10 @@ window.JUNTU_CONFIG = {
     policiesApproved: false,
     /* Opening hours for Google, once the owner confirms them, e.g.
        [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday"], opens: "10:00", closes: "20:00" }] */
-    openingHours: [],
+    openingHours: [
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], opens: "09:30", closes: "19:30" },
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday"], opens: "10:30", closes: "18:30" }
+    ],
     /* Exact map pin of the store (from the Google Business Profile), e.g. { lat: 35.02, lng: -89.9 } */
     geo: null,
     /* Official profile links (Google Business Profile, TikTok, Facebook, Instagram) once confirmed */
