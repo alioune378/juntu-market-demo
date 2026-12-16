@@ -27,6 +27,24 @@ HINTS = {
     "JM-236": "Two sizes of Carotino: take the other one and write its size.",
     "JM-157": "Put the sodas you sell together in one photo.",
     "JM-266": "Show one tub of your homemade paste.",
+    # Dec 15 2026: packs where we can't tell which one she sells. Her photo answers it.
+    "JM-257": "Zwan: is it BEEF or BEEF TASTE? Show the front of the can.",
+    "JM-201": "Knorr: show the one you sell (cube, powder or bottle) with the size.",
+    "JM-205": "Chocopain 1 kg: show the big tub with the lid.",
+    "JM-204": "Chocopain 500 g: show the small tub.",
+    "JM-195": "Adja 1 kg: show the big bag.",
+    "JM-281": "Do Ghazal red: show the box. Is it loose tea or tea bags?",
+    "JM-311": "Flecha: show the box. Is it 100 g or 200 g?",
+    "JM-261": "TUC: show the 400 g pack you sell.",
+    "JM-248": "Show the whole Zulka bag (white sugar, 6 lb).",
+    "JM-269": "Show the front of the bag.",
+    "JM-158": "Show the meat the way you sell it, in a tray or bag.",
+    "JM-159": "Show the meat the way you sell it, in a tray or bag.",
+    "JM-160": "Show the meat the way you sell it, in a tray or bag.",
+    "JM-161": "Show it the way you sell it, in a tray or bag.",
+    "JM-162": "Show the fish the way you sell it.",
+    "JM-310": "Show the fish the way you sell it.",
+    "JM-157": "Put the sodas you sell together in one photo.",
 }
 
 
@@ -89,6 +107,11 @@ def main():
         if not has_photo(s):
             add(s, "photo")
             tasks[s]["asked"] = True
+    # Every product still showing a placeholder card or a shelf-video frame needs her photo (Dec 15 2026).
+    for r in cat.values():
+        k = r["img_kind"].lower()
+        if r["status"] in ("live", "ready") and (k.startswith("designed product card") or "shelf video" in k) and r["sku"] not in tasks:
+            add(r["sku"], "photo")
     for s, t in tasks.items():
         t["hint"] = HINTS.get(s) or ("Take it again much closer: the cube should fill most of the screen." if s in SINGLE else "")
 
