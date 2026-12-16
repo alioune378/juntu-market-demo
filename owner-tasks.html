@@ -212,8 +212,10 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
       location.href = "https://wa.me/?text=" + encodeURIComponent(`Pape, I finished the Juntu list: ${d} of ${T.length} products done.`); };
   }
   const go = n => { pos = Math.max(0, Math.min(T.length, n)); ls.set(POSKEY, pos); draw(); };
-  $("#next").onclick = () => { const t = T[pos]; a(t.sku).skipped = false; save(); sendAnswer(t.sku); go(pos + 1); };
-  $("#skip").onclick = () => { const t = T[pos]; a(t.sku).skipped = true; save(); sendAnswer(t.sku); go(pos + 1); };
+  // Next and Skip jump over products she already finished, so she never sees a done one again.
+  const nextOpen = from => { for (let i = from; i < T.length; i++) if (!isDone(T[i]) && !(A[T[i].sku] || {}).skipped) return i; return T.length; };
+  $("#next").onclick = () => { const t = T[pos]; a(t.sku).skipped = false; save(); sendAnswer(t.sku); go(nextOpen(pos + 1)); };
+  $("#skip").onclick = () => { const t = T[pos]; a(t.sku).skipped = true; save(); sendAnswer(t.sku); go(nextOpen(pos + 1)); };
   $("#back").onclick = () => { const t = T[pos]; if (t && A[t.sku]) sendAnswer(t.sku); go(pos - 1); };
   $("#file").onchange = async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
