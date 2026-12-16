@@ -77,12 +77,18 @@ def main():
     for r in cat.values():
         if r["status"] in ("ready", "live") and not r["size"].strip():
             add(r["sku"], "size")
-    # 3. Photos
+    # 3. Photos. Skipped once the product already has a real photo (Pape sourced it or Jamila sent it),
+    # i.e. anything but a designed card or a shelf-video frame (Dec 15 2026).
+    def has_photo(sku):
+        k = cat[sku]["img_kind"].lower()
+        return bool(k) and not k.startswith("designed product card") and "shelf video" not in k
     for s in PHOTO:
-        add(s, "photo")
+        if not has_photo(s):
+            add(s, "photo")
     for s in ASKED:
-        add(s, "photo")
-        tasks[s]["asked"] = True
+        if not has_photo(s):
+            add(s, "photo")
+            tasks[s]["asked"] = True
     for s, t in tasks.items():
         t["hint"] = HINTS.get(s) or ("Take it again much closer: the cube should fill most of the screen." if s in SINGLE else "")
 

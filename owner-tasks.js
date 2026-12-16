@@ -53,19 +53,6 @@ window.JUNTU_TASKS = [
 "hint": ""
 },
 {
-"sku": "JM-310",
-"name": "Fresh Fish, Cut",
-"brand": "",
-"size": "Per lb",
-"price": "",
-"img": "assets/products/owner-added/fresh-fish-steaks-own-480.webp",
-"photo": false,
-"askSize": true,
-"askPrice": true,
-"asked": false,
-"hint": ""
-},
-{
 "sku": "JM-031",
 "name": "Lalo",
 "brand": "",
@@ -131,17 +118,17 @@ window.JUNTU_TASKS = [
 "hint": ""
 },
 {
-"sku": "JM-187",
-"name": "Maggi Tablette",
+"sku": "JM-335",
+"name": "Wooden couscous steamer",
 "brand": "",
-"size": "Each",
-"price": "6.99",
-"img": "assets/products/cards/jm-187-maggi-tablette-480.webp",
-"photo": true,
-"askSize": false,
+"size": "",
+"price": "8.00",
+"img": "",
+"photo": false,
+"askSize": true,
 "askPrice": false,
 "asked": false,
-"hint": "Take it again much closer: the cube should fill most of the screen."
+"hint": ""
 },
 {
 "sku": "JM-188",
@@ -163,32 +150,6 @@ window.JUNTU_TASKS = [
 "size": "Each",
 "price": "7.99",
 "img": "assets/products/cards/jm-189-maggi-arome-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": "Take it again much closer: the cube should fill most of the screen."
-},
-{
-"sku": "JM-190",
-"name": "Maggi Nokoss",
-"brand": "",
-"size": "Each",
-"price": "7.99",
-"img": "assets/products/cards/jm-190-maggi-nokoss-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": "Take it again much closer: the cube should fill most of the screen."
-},
-{
-"sku": "JM-191",
-"name": "Onga Shrimp",
-"brand": "",
-"size": "Each",
-"price": "7.99",
-"img": "assets/products/cards/jm-191-onga-shrimp-480.webp",
 "photo": true,
 "askSize": false,
 "askPrice": false,
@@ -339,32 +300,6 @@ window.JUNTU_TASKS = [
 "hint": ""
 },
 {
-"sku": "JM-130",
-"name": "Plantain Fufu flour",
-"brand": "",
-"size": "2 lb",
-"price": "7.99",
-"img": "assets/products/cards/jm-130-plantain-fufu-flour-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": true,
-"hint": ""
-},
-{
-"sku": "JM-149",
-"name": "Curry powder",
-"brand": "",
-"size": "Tin",
-"price": "9.85",
-"img": "assets/products/cards/jm-149-curry-powder-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": true,
-"hint": ""
-},
-{
 "sku": "JM-150",
 "name": "Tomato paste",
 "brand": "",
@@ -443,19 +378,6 @@ window.JUNTU_TASKS = [
 "hint": "Put the sodas you sell together in one photo."
 },
 {
-"sku": "JM-168",
-"name": "Incense",
-"brand": "",
-"size": "Pack",
-"price": "5.00",
-"img": "assets/products/cards/jm-168-incense-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": true,
-"hint": ""
-},
-{
 "sku": "JM-201",
 "name": "Knorr Seasoning",
 "brand": "",
@@ -469,38 +391,12 @@ window.JUNTU_TASKS = [
 "hint": ""
 },
 {
-"sku": "JM-211",
-"name": "Moutarde Dijon",
-"brand": "",
-"size": "850g",
-"price": "14.99",
-"img": "assets/products/cards/jm-211-moutarde-dijon-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": true,
-"hint": ""
-},
-{
 "sku": "JM-212",
 "name": "Moutarde Dijon",
 "brand": "",
 "size": "370g",
 "price": "7.99",
 "img": "assets/products/cards/jm-212-moutarde-dijon-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": true,
-"hint": ""
-},
-{
-"sku": "JM-220",
-"name": "Praise Abemu Dro",
-"brand": "Praise",
-"size": "740g",
-"price": "6.99",
-"img": "assets/products/canned/praise-abemu-dro-own-480.webp",
 "photo": true,
 "askSize": false,
 "askPrice": false,
@@ -558,18 +454,5 @@ window.JUNTU_TASKS = [
 "askPrice": false,
 "asked": true,
 "hint": "Show one tub of your homemade paste."
-},
-{
-"sku": "JM-279",
-"name": "Tazah Mint Tea",
-"brand": "",
-"size": "40g",
-"price": "3.99",
-"img": "assets/products/breakfast/tazah-mint-tea-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": true,
-"hint": "Show the front of the box. Is it 20 tea bags, 170 g?"
 }
 ];
