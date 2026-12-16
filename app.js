@@ -89,7 +89,7 @@ const pcls = p => p.price > 0 ? "" : p.call ? " call" : " nop";
    (default until the owner confirms), "out" Sold out. Stock numbers are never shown to customers. */
 const soldOut = p => p && p.price > 0 && (p.stock === 0 || p.avail === "out");
 const priced = p => p && p.price > 0 && !soldOut(p);
-const availTag = p => !(p.price > 0) ? "" : soldOut(p) ? `<span class="av out">Sold out</span>` : p.avail === "in" ? `<span class="av in">Available</span>` : `<span class="av">Subject to availability</span>`;
+const availTag = p => !(p.price > 0) ? "" : soldOut(p) ? `<span class="av out">Sold out</span>` : p.avail === "in" ? `<span class="av in">Available</span>` : "";  // Dec 15 2026: "Subject to availability" only on the product page and at checkout
 
 /* ---------- icons ---------- */
 const I = {
@@ -713,7 +713,7 @@ function field(k, label, type = "text", ac = "", w = false, opt = false) {
   return `<div class="f${w ? " w" : ""}"><label for="co-${k}">${label}${opt ? ' <span style="color:var(--mut);font-weight:500">(optional)</span>' : ""}</label><input id="co-${k}" name="${k}" type="${type}" autocomplete="${ac}" value="${esc(v)}" ${opt ? "" : "required"} aria-describedby="e-${k}"><span class="err" id="e-${k}"></span></div>`;
 }
 function summaryBox() {
-  return `<aside class="sum" aria-label="Order summary"><h2>Order summary</h2>${lines().map(l => `<div class="li" style="grid-template-columns:56px minmax(0,1fr) auto"><img src="${imgS(l.p)}" alt="" width="56" height="56" style="width:56px;height:56px"><div><span class="n">${esc(l.p.name)}</span><div class="m">Qty ${l.qty}</div></div><div class="t">${money(l.qty * l.p.price)}</div></div>`).join("")}<div style="height:10px"></div>${totals()}</aside>`;
+  return `<aside class="sum" aria-label="Order summary"><h2>Order summary</h2>${lines().map(l => `<div class="li" style="grid-template-columns:56px minmax(0,1fr) auto"><img src="${imgS(l.p)}" alt="" width="56" height="56" style="width:56px;height:56px"><div><span class="n">${esc(l.p.name)}</span><div class="m">Qty ${l.qty}</div></div><div class="t">${money(l.qty * l.p.price)}</div></div>`).join("")}<div style="height:10px"></div>${totals()}<p class="note" style="margin-top:10px">Items are subject to availability: the store confirms your order before packing it.</p></aside>`;
 }
 function pCheckout() {
   if (!lines().length) return pCart();
