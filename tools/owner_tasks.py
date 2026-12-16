@@ -100,17 +100,28 @@ def main():
     def has_photo(sku):
         k = cat[sku]["img_kind"].lower()
         return bool(k) and not k.startswith("designed product card") and "shelf video" not in k
+    # Branded packs with a known size: Pape finds these online instead (Dec 15 2026).
+    ONLINE = {"JM-244", "JM-299", "JM-268", "JM-189"}
     for s in PHOTO:
+        if s in ONLINE:
+            continue
         if not has_photo(s):
             add(s, "photo")
     for s in ASKED:
+        if s in ONLINE:
+            continue
         if not has_photo(s):
             add(s, "photo")
             tasks[s]["asked"] = True
+    kinds = {t["sku"]: t["photo_type"] for t in csv.DictReader(open(os.path.join(ROOT, "docs", "image-sourcing-tracker.csv"), encoding="utf-8"))}
+    UNCLEAR = {"JM-257", "JM-201", "JM-205", "JM-204", "JM-195", "JM-281", "JM-311", "JM-261", "JM-248"}
     # Every product still showing a placeholder card or a shelf-video frame needs her photo (Dec 15 2026).
     for r in cat.values():
         k = r["img_kind"].lower()
-        if r["status"] in ("live", "ready") and (k.startswith("designed product card") or "shelf video" in k) and r["sku"] not in tasks:
+        # Only what she alone can show: loose/fresh/bulk items, and packs where we can't tell which one she
+        # sells. Branded packs with a known size are sourced online by Pape instead (Dec 15 2026).
+        if r["status"] in ("live", "ready") and (k.startswith("designed product card") or "shelf video" in k) and r["sku"] not in tasks \
+                and (kinds.get(r["sku"]) == "item itself" or r["sku"] in UNCLEAR):
             add(r["sku"], "photo")
     for s, t in tasks.items():
         t["hint"] = HINTS.get(s) or ("Take it again much closer: the cube should fill most of the screen." if s in SINGLE else "")

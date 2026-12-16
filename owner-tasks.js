@@ -326,19 +326,6 @@ window.JUNTU_TASKS = [
 "hint": ""
 },
 {
-"sku": "JM-182",
-"name": "Resto Seasoning",
-"brand": "Resto",
-"size": "150 ml",
-"price": "4.99",
-"img": "assets/products/seasonings/resto-seasoning-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
 "sku": "JM-188",
 "name": "Maggi Crevette",
 "brand": "",
@@ -350,32 +337,6 @@ window.JUNTU_TASKS = [
 "askPrice": false,
 "asked": false,
 "hint": "Take it again much closer: the cube should fill most of the screen."
-},
-{
-"sku": "JM-189",
-"name": "Maggi Arome",
-"brand": "",
-"size": "Each",
-"price": "7.99",
-"img": "assets/products/cards/jm-189-maggi-arome-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": "Take it again much closer: the cube should fill most of the screen."
-},
-{
-"sku": "JM-194",
-"name": "Adja Bouillon Sachet",
-"brand": "",
-"size": "60g",
-"price": "2.00",
-"img": "assets/products/cards/jm-194-adja-bouillon-sachet-60g-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
 },
 {
 "sku": "JM-195",
@@ -430,103 +391,12 @@ window.JUNTU_TASKS = [
 "hint": "Chocopain 1 kg: show the big tub with the lid."
 },
 {
-"sku": "JM-208",
-"name": "Jadida",
-"brand": "",
-"size": "1 kg",
-"price": "12.99",
-"img": "assets/products/cards/jm-208-jadida-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-209",
-"name": "Mayonnaise Calve",
-"brand": "",
-"size": "500 g",
-"price": "7.99",
-"img": "assets/products/cards/jm-209-mayonnaise-calve-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-210",
-"name": "Mayonnaise Calve",
-"brand": "",
-"size": "1 kg",
-"price": "14.99",
-"img": "assets/products/cards/jm-210-mayonnaise-calve-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-232",
-"name": "Obiji Palm Oil",
-"brand": "",
-"size": "500ml",
-"price": "4.99",
-"img": "assets/products/cards/jm-232-obiji-palm-oil-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-233",
-"name": "Nigerian Palm Oil",
-"brand": "",
-"size": "1 liter",
-"price": "9.83",
-"img": "assets/products/cards/jm-233-nigerian-palm-oil-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-234",
-"name": "Ngopa Palm Oil",
-"brand": "",
-"size": "1 liter",
-"price": "9.99",
-"img": "assets/products/cards/jm-234-ngopa-palm-oil-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
 "sku": "JM-243",
 "name": "Couscous Fin",
 "brand": "",
 "size": "250g",
 "price": "2.5",
 "img": "assets/products/pasta/couscous-fin-red-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-244",
-"name": "Kayna Couscous",
-"brand": "",
-"size": "250g",
-"price": "2.5",
-"img": "assets/products/pasta/kayna-couscous-own-480.webp",
 "photo": true,
 "askSize": false,
 "askPrice": false,
@@ -560,19 +430,6 @@ window.JUNTU_TASKS = [
 "hint": "Zwan: is it BEEF or BEEF TASTE? Show the front of the can."
 },
 {
-"sku": "JM-260",
-"name": "Ziyad Beef Luncheon Loaf",
-"brand": "",
-"size": "12 oz (340 g)",
-"price": "6.99",
-"img": "assets/products/canned/ziyad-beef-luncheon-loaf-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
 "sku": "JM-261",
 "name": "TUC Original Crackers",
 "brand": "",
@@ -597,19 +454,6 @@ window.JUNTU_TASKS = [
 "askPrice": false,
 "asked": false,
 "hint": "Take it again with ONE box only."
-},
-{
-"sku": "JM-268",
-"name": "Omega Organic Fish Powder",
-"brand": "",
-"size": "200g",
-"price": "9.00",
-"img": "assets/products/traditional/omega-fish-powder-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
 },
 {
 "sku": "JM-269",
@@ -677,32 +521,6 @@ window.JUNTU_TASKS = [
 "hint": ""
 },
 {
-"sku": "JM-299",
-"name": "Casablanca Curry Hot",
-"brand": "",
-"size": "9oz",
-"price": "7.00",
-"img": "assets/products/seasonings/casablanca-curry-hot-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-303",
-"name": "Sonia Moutarde Extra Forte",
-"brand": "",
-"size": "25 g sachet",
-"price": "1.00",
-"img": "assets/products/seasonings/sonia-moutarde-sachets-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
 "sku": "JM-305",
 "name": "Whole Egusi Seeds",
 "brand": "",
@@ -714,32 +532,6 @@ window.JUNTU_TASKS = [
 "askPrice": false,
 "asked": false,
 "hint": ""
-},
-{
-"sku": "JM-308",
-"name": "Fresh scotch bonnet peppers",
-"brand": "",
-"size": "Per lb",
-"price": "8.00",
-"img": "assets/products/owner-added/scotch-bonnet-peppers-own-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": ""
-},
-{
-"sku": "JM-310",
-"name": "Fresh Fish, Cut",
-"brand": "",
-"size": "Per lb",
-"price": "",
-"img": "assets/products/cards/jm-310-fresh-fish-cut-480.webp",
-"photo": true,
-"askSize": false,
-"askPrice": false,
-"asked": false,
-"hint": "Show the fish the way you sell it."
 },
 {
 "sku": "JM-311",
