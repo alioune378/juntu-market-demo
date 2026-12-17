@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { readAvailability } from "../lib/avail.mjs";
 import { newOrderNo, putOrder } from "../lib/orders.mjs";
+import { expressRates } from "../lib/shippo.mjs";
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -92,7 +93,7 @@ export default async (req) => {
   f.set("payment_intent_data[description]", `Juntu Market order ${orderNo} · ${mode === "ship" ? "Shipping" : "Store pickup"}`);
   if (cfg.payments?.statementDescriptorSuffix) f.set("payment_intent_data[statement_descriptor_suffix]", String(cfg.payments.statementDescriptorSuffix).slice(0, 22));
 
-  let shipLb = null;
+  let shipLb = null, service = null;
   if (mode === "ship") {
     if (cfg.shipping?.enabled === false) return json(400, { error: "shipping_disabled" });
     let rates = (cfg.shipping?.rates || []).filter(r => r && r.name && Number(r.amount) >= 0);
@@ -104,6 +105,17 @@ export default async (req) => {
       if (!q.ok) return json(400, { error: "ship_quote", reason: q.reason });
       shipLb = q.lb;
       rates = [{ id: "fedex", name: `${q.name || "FedEx shipping"} (ZIP ${zip})`, amount: q.amount, minDays: q.minDays, maxDays: q.maxDays }];
+      const want = String(body?.rate || "");
+      if (want && want !== "fedex" && want !== "ground") {
+        // A faster FedEx service: re-priced here from the owner's FedEx account (never from the browser)
+        let opts = [];
+        try { opts = await expressRates(cfg, zip, q.lb); } catch (e) { console.error("express_quote_failed", zip, e.message); }
+        const x = opts.find(o => o.id === want);
+        if (!x) return json(400, { error: "ship_service_unavailable" });
+        rates = [{ id: x.id, name: `${x.name} (ZIP ${zip})`, amount: x.amount, minDays: x.days, maxDays: x.days }];
+        service = { id: x.id, name: x.name };
+        f.set("metadata[ship_service]", x.name);
+      }
       f.set("metadata[ship_zip]", zip);
       f.set("metadata[ship_weight_lb]", String(q.lb));
       f.set("custom_text[shipping_address][message]", `Shipping was priced for ZIP ${zip}. Please use a delivery address in that ZIP code.`);
@@ -139,7 +151,8 @@ export default async (req) => {
   // Tracking record (status starts "pending" and becomes "received" once Stripe shows it paid).
   try {
     await putOrder({ no: orderNo, email: (email || "").toLowerCase(), mode, zip: String(body?.zip || ""), session: out.id,
-      created: new Date().toISOString(), status: "pending", tracking: "", name, phone, lb: shipLb, history: [{ s: "pending", at: new Date().toISOString() }] });
+      created: new Date().toISOString(), status: "pending", tracking: "", name, phone, lb: shipLb,
+      ...(service ? { service: service.id, serviceName: service.name } : {}), history: [{ s: "pending", at: new Date().toISOString() }] });
   } catch (e) { console.error("order_record_failed", orderNo, String(e)); }
   return json(200, { url: out.url, no: orderNo, test: key.includes("_test_") });
 };

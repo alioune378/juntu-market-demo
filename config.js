@@ -53,7 +53,7 @@ window.JUNTU_CONFIG = {
        Package weight = items (product "wt") + boxLb for the box and packing.
        "far" = ZIP codes starting with farZipStarts (West / Mountain states). No free shipping. */
     flat: {
-      name: "FedEx shipping",
+      name: "FedEx Ground",
       minDays: 2, maxDays: 6,
       boxLb: 1,
       farZipStarts: ["8", "9"],
@@ -61,6 +61,22 @@ window.JUNTU_CONFIG = {
         { upToLb: 10, close: 30, far: 30 },
         { upToLb: 20, close: 40, far: 55 },
         { upToLb: 30, close: 45, far: 75 }
+      ]
+    },
+
+    /* Faster FedEx services offered next to the flat Ground price above. The customer picks one in the cart.
+       Each is priced live for the customer's ZIP from Jamila's own FedEx account through Shippo, and the
+       label is bought for the same service. They only appear once SHIPPO_API_KEY is set in Netlify; until
+       then (or if FedEx can't price a ZIP) customers simply see Ground. Remove a line to stop offering it.
+       handling: dollars added to each faster quote for the box and packing (the Ground flat price already
+       includes them) — OWNER TO CONFIRM. "days" is only used when FedEx returns no estimate. */
+    express: {
+      enabled: true,
+      handling: 0,
+      services: [
+        { token: "fedex_express_saver", name: "FedEx Express Saver", days: 3 },
+        { token: "fedex_2_day", name: "FedEx 2Day", days: 2 },
+        { token: "fedex_standard_overnight", name: "FedEx Standard Overnight", days: 1 }
       ]
     },
 

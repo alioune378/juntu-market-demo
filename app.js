@@ -55,7 +55,7 @@ const track = (() => {
     cart: () => ev("view_cart", { currency: "USD", value: subtotal(), items: cartItems() }),
     /* Called just before the shopper leaves for Stripe: the purchase is reported on return, once. */
     checkout(no) {
-      ev("add_shipping_info", { currency: "USD", value: subtotal(), shipping_tier: S.mode === "ship" ? "FedEx shipping" : "Store pickup", items: cartItems() });
+      ev("add_shipping_info", { currency: "USD", value: subtotal(), shipping_tier: S.mode === "ship" ? (((rates() || []).find(x => x.id === S.rate) || (rates() || [])[0] || {}).name || "FedEx") : "Store pickup", items: cartItems() });
       ev("add_payment_info", { currency: "USD", value: subtotal(), payment_type: "Card (Stripe)", items: cartItems() });
       if (no) { S.pend = { no, value: Math.round(subtotal() * 100) / 100, shipping: S.mode === "ship" ? (shipCost() || 0) : 0, items: cartItems() }; save(); }
     },
@@ -233,11 +233,32 @@ const shipQuote = () => (CFG.shipping?.flat && window.JUNTU_SHIP_QUOTE) ? window
 const SHIP_WHY = { bad_zip: "Enter your delivery ZIP code to see the shipping price.",
   area: "Online shipping isn’t available to Alaska, Hawaii, Puerto Rico or military addresses yet. Please call us to arrange it.",
   heavy: "This order is over 30 lb, so it ships in more than one box. Call us for a shipping price, or choose store pickup." };
+/* Faster FedEx services (config.shipping.express), priced live for the ZIP by /api/ship-rates. Ground stays flat. */
+let LIVE = { key: "", list: [], busy: false };
+const EXPRESS = () => STRIPE() && !!CFG.shipping?.flat && CFG.shipping?.express?.enabled === true;
+const liveKey = () => `${S.zip}|${S.cart.map(l => l.id + ":" + l.qty).join(",")}`;
+function loadLive() {
+  if (!EXPRESS() || S.mode !== "ship") return;
+  const q = shipQuote(); if (!q || !q.ok) return;
+  const key = liveKey(); if (LIVE.key === key) return;
+  LIVE = { key, list: [], busy: true };
+  fetch("/api/ship-rates", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ zip: S.zip, items: S.cart.map(l => ({ id: l.id, qty: l.qty })) }) })
+    .then(r => r.json()).catch(() => ({}))
+    .then(j => {
+      if (LIVE.key !== key) return;
+      LIVE = { key, list: Array.isArray(j?.options) ? j.options : [], busy: false };
+      if ($("#drawer").classList.contains("on")) renderDrawer();
+      if (["cart", "checkout"].includes(route)) { if (route === "checkout" && typeof syncForm === "function") syncForm(); const y = scrollY; render(); scrollTo(0, y); }
+    });
+}
+const days = d => d ? `Estimated ${d} business day${d > 1 ? "s" : ""} (FedEx estimate)` : "";
 function rates() {
   if (STRIPE() && CFG.shipping?.flat) {
     if (!count()) return null;
     const q = shipQuote(); if (!q || !q.ok) return null;
-    return [{ id: "fedex", name: q.name || "FedEx shipping", eta: `Estimated ${q.minDays}–${q.maxDays} business days · about ${q.lb} lb`, cost: q.amount }];
+    const out = [{ id: "fedex", name: q.name || "FedEx Ground", eta: `Estimated ${q.minDays}–${q.maxDays} business days · about ${q.lb} lb`, cost: q.amount }];
+    if (EXPRESS() && LIVE.key === liveKey()) LIVE.list.forEach(x => out.push({ id: x.id, name: x.name, eta: days(x.days), cost: x.amount }));
+    return out;
   }
   if (STRIPE()) {
     if (!FLAT.length || !count()) return null;
@@ -379,7 +400,10 @@ function rateBlock(ctx) {
     /* not a <form>: on the checkout page this sits inside the checkout form, and nested forms break the button */
     return `<div class="zipf" data-zipbox><label class="sr" for="z-${ctx}">Delivery ZIP code</label><input id="z-${ctx}" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Delivery ZIP code" value="${esc(S.zip)}"><button type="button" data-act="zipgo">${S.zip ? "Update" : "Get price"}</button></div>
     <p class="err" role="alert" data-err="zip"></p>
-    ${r ? `<div class="rates" role="radiogroup" aria-label="Shipping"><label><input type="radio" name="rate-${ctx}" value="fedex" data-act="rate" checked><span>${esc(r[0].name)}<br><small class="note">${r[0].eta}</small></span><span class="rp">${money(r[0].cost)}</span></label></div><p class="note">Flat price by weight and distance from Memphis. Enter an address in this ZIP code on the secure payment page.</p>`
+    ${r ? (() => { setTimeout(loadLive); const sel = (r.find(x => x.id === S.rate) || r[0]).id;
+      return `<div class="rates" role="radiogroup" aria-label="FedEx shipping options">${r.map(x => `<label><input type="radio" name="rate-${ctx}" value="${esc(x.id)}" data-act="rate" ${x.id === sel ? "checked" : ""}><span>${esc(x.name)}<br><small class="note">${x.eta}</small></span><span class="rp">${money(x.cost)}</span></label>`).join("")}</div>
+      ${EXPRESS() && LIVE.busy && LIVE.key === liveKey() ? `<p class="note">Checking faster FedEx options…</p>` : ""}
+      <p class="note">Ground is a flat price by weight and distance from Memphis.${r.length > 1 ? " Faster services are FedEx’s price for your ZIP code." : ""} Enter an address in this ZIP code on the secure payment page.</p>`; })()
       : `<p class="note">${SHIP_WHY[q.reason] || SHIP_WHY.bad_zip}</p>`}`;
   }
   if (STRIPE()) return r ? `<div class="rates" role="radiogroup" aria-label="Shipping options">${r.map(x => `<label><input type="radio" name="rate-${ctx}" value="${x.id}" data-act="rate" ${S.rate === x.id ? "checked" : ""}><span>${esc(x.name)}${x.eta ? `<br><small class="note">${x.eta}</small>` : ""}</span><span class="rp">${x.cost ? money(x.cost) : "Free"}</span></label>`).join("")}</div><p class="note">You’ll enter your delivery address on the secure payment page.</p>`
@@ -768,7 +792,7 @@ async function payWithStripe(btn) {
   btn.disabled = true; const label = btn.innerHTML; btn.textContent = "Opening secure payment…";
   try {
     const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ items: S.cart.map(l => ({ id: l.id, qty: l.qty })), mode: S.mode, rate: S.rate, zip: S.zip,
+      body: JSON.stringify({ items: S.cart.map(l => ({ id: l.id, qty: l.qty })), mode: S.mode, rate: ((rates() || []).find(x => x.id === S.rate) || (rates() || [])[0] || {}).id || "", zip: S.zip,
         email: co.d.email, phone: co.d.phone, first: co.d.first, last: co.d.last }) });
     const out = await r.json().catch(() => ({}));
     if (r.ok && out.url) {
@@ -776,8 +800,9 @@ async function payWithStripe(btn) {
       if (out.no) { S.track = [{ no: out.no, email: (co.d.email || "").toLowerCase(), mode: S.mode, date: new Date().toISOString() }, ...(S.track || []).filter(t => t.no !== out.no)].slice(0, 30); save(); }
       location.href = out.url; return;
     }
+    if (out.error === "ship_service_unavailable") LIVE = { key: "", list: [], busy: false };   // re-price on the next change
     if (out.error === "not_configured") { payOff = true; render(); toast("Card payments aren’t switched on yet — you can place a test order."); return; }
-    const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", sold_out: "One of your items just sold out. Please remove it and try again.", shipping_not_configured: SHIP_CLOSED, ship_quote: SHIP_WHY[out.reason] || "Please check your delivery ZIP code." };
+    const why = { pickup_only_item: "One of your items is pickup-only. Switch to store pickup or remove it.", invalid_item: "Your cart changed. Please review it and try again.", sold_out: "One of your items just sold out. Please remove it and try again.", shipping_not_configured: SHIP_CLOSED, ship_service_unavailable: "That FedEx service isn’t available for your ZIP code right now. Please choose another shipping option.", ship_quote: SHIP_WHY[out.reason] || "Please check your delivery ZIP code." };
     throw new Error(why[out.error] || "");
   } catch (e) {
     btn.disabled = false; btn.innerHTML = label;
@@ -920,13 +945,14 @@ function pFresh() {
 /* Shipping price table, generated from config.shipping.flat so the FAQ always matches checkout */
 const FLATCFG = CFG.shipping?.flat;
 const shipTable = () => !FLATCFG ? "" : `<table class="shipt"><thead><tr><th>Package weight</th><th>Most states</th><th>Western states*</th></tr></thead><tbody>${FLATCFG.tiers.map((t, i) => `<tr><td>${i ? `${FLATCFG.tiers[i - 1].upToLb}–${t.upToLb} lb` : `Up to ${t.upToLb} lb`}</td><td>${money(t.close)}</td><td>${money(t.far)}</td></tr>`).join("")}</tbody></table><p class="note">*ZIP codes starting with ${FLATCFG.farZipStarts.join(" or ")} (Arizona, California, Colorado, Idaho, Nevada, New Mexico, Oregon, Utah, Washington, Wyoming and nearby). Package weight is the weight of your products plus about ${FLATCFG.boxLb} lb for the box and packing.</p>`;
+const EXPRESS_TXT = CFG.shipping?.express?.enabled ? `<p>In a hurry? After you enter your ZIP code, your cart can also offer faster FedEx services (${(CFG.shipping.express.services || []).map(x => esc(x.name)).join(", ")}). Their price is what FedEx charges for your ZIP code and package, shown before you pay.</p>` : "";
 const SHIP_FAQ = !FLATCFG ? [] : [
   ["Which carrier do you ship with?", "We ship every order with FedEx. After a year of sending groceries from Memphis to customers across the country, FedEx has been the most reliable and fastest for us, and using one carrier keeps things simple: one tracking system and one price list. Our orders go out from FedEx right here in Memphis, its home city."],
   ["How do I track my order?", `Your order number (it starts with JM-) is shown after payment. Go to <a href="#track">Track your order</a> and enter it with the email you used at checkout. When we ship your package, your FedEx tracking number appears there with a <b>Track on FedEx</b> button. If you ordered on this phone or computer, your orders are also listed under <a href="#account">Account</a>.`],
-  ["How much is shipping?", `One flat FedEx price per order, based on how heavy the package is and where it’s going:${shipTable()}`],
+  ["How much is shipping?", `FedEx Ground is one flat price per order, based on how heavy the package is and where it’s going:${shipTable()}${EXPRESS_TXT}`],
   ["How did you set these prices?", "We based them on what FedEx actually charged us to ship real customer orders from our Memphis store to Texas, Illinois, Indiana, Ohio, Georgia, Minnesota, Washington and more. Shipping to western states costs more, so the price is higher there."],
   ["Why a flat price instead of FedEx’s exact price?", "It’s simpler and there are no surprises: you see the exact shipping price in your cart as soon as you enter your ZIP code, before you pay. On some orders FedEx charges us a little more, on others a little less. The flat price also covers the box, tape and packing materials."],
-  ["How long does delivery take?", `We ship with FedEx. Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we send them. Delivery times are FedEx estimates, not guarantees.`],
+  ["How long does delivery take?", `We ship with FedEx. With FedEx Ground, most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we send them.${CFG.shipping?.express?.enabled ? " Need it sooner? Choose a faster FedEx service in your cart." : ""} Delivery times are FedEx estimates, not guarantees.`],
   ["Do you offer free shipping?", "Not at this time. Store pickup in Memphis is always free."],
   ["My order is over 30 lb. Can you ship it?", `Yes, but it needs more than one box, so we price it by phone. Please ${callLine()}, or choose store pickup.`],
   ["Do you ship to Alaska, Hawaii, Puerto Rico or military addresses?", `Not through the website yet. Please ${callLine()} and we’ll see what we can arrange.`],
@@ -937,7 +963,7 @@ const pages = {
   "shipping-info": () => infoPage("Shipping &amp; Pickup", `<p class="psub">Two ways to get your groceries: free pickup at our Memphis store${SHIP_ON ? ", or FedEx shipping across the U.S." : ""}.</p>
     <h2>Free Store Pickup</h2><p>Order online and collect your groceries at ${STORE.addr}, ${STORE.cityLong} once your order is ready. Please wait for our message before coming to the store.</p>
     ${SHIP_ON ? `<h2>What can ship</h2><p>Everything in our online shop ships with FedEx from Memphis, including frozen foods and produce. Each product page also shows the free pickup option.</p>
-    <h2>Shipping costs and timing</h2>${FLATCFG ? `<p>One flat FedEx price per order, based on package weight and distance from Memphis. Enter your ZIP code in the cart to see your price before you pay.</p>${shipTable()}<p>Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we ship them (FedEx estimate). Orders over 30 lb, and Alaska, Hawaii, Puerto Rico or military addresses: please ${callLine()}. <a href="#faq">More shipping questions</a>.</p>` : `<p>Shipping is calculated at checkout from your address and the weight of your order. You see the cost before you place your order.</p>`}` : ""}
+    <h2>Shipping costs and timing</h2>${FLATCFG ? `<p>FedEx Ground is one flat price per order, based on package weight and distance from Memphis. Enter your ZIP code in the cart to see your price before you pay.</p>${shipTable()}${EXPRESS_TXT}<p>Most orders arrive about ${FLATCFG.minDays}–${FLATCFG.maxDays} business days after we ship them (FedEx estimate). Orders over 30 lb, and Alaska, Hawaii, Puerto Rico or military addresses: please ${callLine()}. <a href="#faq">More shipping questions</a>.</p>` : `<p>Shipping is calculated at checkout from your address and the weight of your order. You see the cost before you place your order.</p>`}` : ""}
     <p class="note" style="margin-top:20px">${DEMO ? "Preview note: shipping rules, fees and timelines are configurable and require owner confirmation before launch." : ""}</p>`),
   faq: () => infoPage("Frequently Asked Questions", `<p class="psub">Quick answers about shopping with Juntu African Market.</p>
     ${[["Where is the store?", `Juntu African Market is at ${STORE.addr}, ${STORE.cityLong}. <a href="${STORE.map}" target="_blank" rel="noopener">Get directions</a>.`],

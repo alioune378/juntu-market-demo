@@ -165,7 +165,8 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     if (ship) {
       shipBlock = o.label ? `<p class="sub" style="margin-top:8px">✓ ${esc(o.label.service || "FedEx")} label · tracking <b>${esc(o.tracking)}</b>${o.label.cost ? ` · label cost $${Number(o.label.cost).toFixed(2)}` : ""}</p>
           <div class="acts"><button type="button" data-print="${esc(o.no)}">${printed[o.no] ? "Print again" : "Print label"}</button><a href="https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">See on FedEx</a></div>`
-        : labelsOn ? `<div class="acts"><button type="button" data-label="${esc(o.no)}">Create FedEx label</button></div>` : "";
+        : labelsOn ? `<div class="acts"><button type="button" data-label="${esc(o.no)}">Create ${esc(o.serviceName || "FedEx")} label</button></div>` : "";
+      if (o.serviceName && !o.label) shipBlock = `<p class="sub" style="margin-top:8px"><b>Customer paid for ${esc(o.serviceName)}.</b> Ship it with this service.</p>` + shipBlock;
       shipBlock += `<details style="margin-top:8px"><summary class="sub">${labelsOn ? "Shipped at the FedEx counter instead?" : "Add FedEx tracking number"}</summary>
         <div class="trk"><input inputmode="numeric" placeholder="FedEx tracking number" value="${o.label ? "" : esc(o.tracking || "")}" aria-label="FedEx tracking number"><button type="button" data-s="shipped">Save</button></div>
         <div class="acts">${btn("delivered", "Mark delivered")}</div></details>`;
@@ -209,7 +210,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
       for (let i = 0; i < list.length; i++) {
         prog.textContent = `Creating label ${i + 1} of ${list.length}…`;
         try { const j = await oapi("/api/labels", "POST", { no: list[i].no }); orders = orders.map(o => o.no === j.order.no ? j.order : o); ok++; }
-        catch (er) { bad++; const o = orders.find(x => x.no === list[i].no); if (o) o.alert = er.code === "zip_mismatch" ? (o.alert || "Address ZIP does not match the shipping price. Call the customer.") : er.code === "no_address" ? "Missing delivery address. Call the customer." : er.code === "no_fedex_rate" ? "FedEx could not price this address. Check it, or ship at the counter." : "Label not created. Try again."; }
+        catch (er) { bad++; const o = orders.find(x => x.no === list[i].no); if (o) o.alert = er.code === "zip_mismatch" ? (o.alert || "Address ZIP does not match the shipping price. Call the customer.") : er.code === "no_address" ? "Missing delivery address. Call the customer." : er.code === "no_fedex_rate" ? "FedEx could not price this address. Check it, or ship at the counter." : er.code === "no_service_rate" ? `FedEx doesn't offer ${o.serviceName || "the service the customer paid for"} to this address. Call the customer.` : "Label not created. Try again."; }
       }
       drawOrders(); $("#prog").textContent = `${ok} label${ok === 1 ? "" : "s"} created${bad ? `, ${bad} need attention (see red notes)` : ""}. Tap Print labels.`;
       return;
@@ -226,7 +227,7 @@ footer { text-align: center; font-size: 13px; color: var(--mute); margin-top: 24
     if (mk) {
       const el = mk.closest(".ord"), msg = el.querySelector(".saved"); msg.textContent = "Creating label…"; msg.classList.remove("err");
       try { const j = await oapi("/api/labels", "POST", { no: mk.dataset.label }); orders = orders.map(o => o.no === j.order.no ? j.order : o); drawOrders(); }
-      catch (er) { msg.textContent = er.code === "no_fedex_rate" ? "FedEx could not price this address." : "Label not created. Try again."; msg.classList.add("err"); }
+      catch (er) { msg.textContent = er.code === "no_fedex_rate" ? "FedEx could not price this address." : er.code === "no_service_rate" ? `FedEx doesn't offer ${esc((orders.find(x => x.no === mk.dataset.label) || {}).serviceName || "this service")} to this address. Call the customer.` : "Label not created. Try again."; msg.classList.add("err"); }
       return;
     }
     const b = e.target.closest("button[data-s]"); if (!b) return;

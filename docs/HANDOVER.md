@@ -135,6 +135,14 @@ Owner workflow: Orders tab → **Create FedEx labels** (one tap for all new ship
 - Emails (via Resend) go out when the label is created ("on its way" + tracking), on delivery, and when a pickup order is marked ready. With no email service set up, nothing is sent and the owner page shows "Text customer" instead.
 - If an order is shipped at the FedEx counter instead, enter its tracking number under "Shipped at the FedEx counter instead?".
 
+### Faster FedEx services at checkout (Dec 2026)
+- Customers choose their FedEx service in the cart: **FedEx Ground** (the flat price by weight and distance in `config.shipping.flat`), or a faster service from `config.shipping.express.services` (FedEx Express Saver, FedEx 2Day, FedEx Standard Overnight).
+- Faster services are priced live for the customer's ZIP and package weight from the owner's own FedEx account through Shippo (`/api/ship-rates`). The checkout function re-prices the chosen service on the server, so the browser can't change the price. Quotes are cached for 15 minutes so the cart and the payment page agree.
+- The order records the service (`service`, `serviceName`). The owner page shows "Customer paid for FedEx 2Day", and **Create label** buys exactly that service. If FedEx no longer offers it for the address, the order shows a red note to call the customer.
+- `config.shipping.express.handling` adds a fixed amount to each faster quote for the box and packing (the Ground flat price already includes them). It is 0 until the owner decides.
+- Faster services only appear once `SHIPPO_API_KEY` is set and the FedEx account is connected in Shippo. Until then, or if FedEx can't price a ZIP, customers see Ground only. Set `express.enabled: false` to offer Ground only.
+- After adding the Shippo test key, check one cart in the browser: the faster options should appear a moment after entering a ZIP code. If they don't, look at the `ship_rates_error` lines in the Netlify function logs.
+
 Netlify environment variables:
 | Variable | Status |
 |---|---|
