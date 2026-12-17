@@ -78,8 +78,13 @@ const PHOTOS = [
   { src: "assets/store/juntu-aisle-drinks-1122.webp", sm: "assets/store/juntu-aisle-drinks-480.webp", md: "assets/store/juntu-aisle-drinks-800.webp", cap: "Drinks, vinegar & seasonings",
     alt: "A Juntu African Market aisle: Sunquick fruit concentrates on the top shelf, Maggi and Adja seasoning boxes, rows of Adja vinegar bottles with red caps, Knorr bouillon jars and bags of dried goods" },
   { src: "assets/store/juntu-aisle-pantry-1122.webp", sm: "assets/store/juntu-aisle-pantry-480.webp", md: "assets/store/juntu-aisle-pantry-800.webp", cap: "Milk, canned fish & fufu",
-    alt: "A Juntu African Market aisle: Peak evaporated and powdered milk, Nido, canned sardines and mackerel, Tropiway plantain and cocoyam fufu boxes, attiéké and gallons of red palm oil" }
+    alt: "A Juntu African Market aisle: Peak evaporated and powdered milk, Nido, canned sardines and mackerel, Tropiway plantain and cocoyam fufu boxes, attiéké and gallons of red palm oil" },
+  { src: "assets/store/juntu-aisle-spreads-1122.webp", sm: "assets/store/juntu-aisle-spreads-480.webp", md: "assets/store/juntu-aisle-spreads-800.webp", cap: "Peanut butter, coffee & dates",
+    alt: "A Juntu African Market aisle: tubs of house peanut butter on the top shelf, Café Touba coffee bags, green candy packs, 3 Lions aroma boxes, Jadida mayonnaise buckets, vanilla and Medjool dates" },
+  { src: "assets/store/juntu-aisle-rice-1122.webp", sm: "assets/store/juntu-aisle-rice-480.webp", md: "assets/store/juntu-aisle-rice-800.webp", cap: "Rice, onions & kitchenware",
+    alt: "A corner of Juntu African Market: stacked sacks of broken and jasmine rice, baskets of onions, cases of Peak milk and drinks, scrubbing nets on a pegboard and shelves of rice bags and wooden steamers" }
 ];
+const AISLES = [2, 4, 3, 5];                             // aisle photos shown beside the store video
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => n == null ? "No price yet" : "$" + (Math.round(n * 100) / 100).toFixed(2);
 /* Price shown on a product. "call" products (e.g. fresh fish) have no online price: the customer phones the store. */
@@ -489,6 +494,7 @@ const tourSection = () => `<section class="tour" aria-labelledby="tvh"><div clas
       <h2 id="tvh" class="disp">Walk our aisles.</h2>
       <p>Fresh peppers and garden eggs, fish, fufu, teas, milk and the brands you grew up with. This is what is on our shelves at ${esc(STORE.addr)} right now.</p>
       <div class="ctas"><a class="btn lg" href="#shop">${ic("bag", 18, 2)} Shop the shelves</a><a class="btn ghost lg" href="${STORE.map}" target="_blank" rel="noopener">Get directions</a></div>
+      <div class="tour-gal">${AISLES.map(i => photo(i)).join("")}</div>
     </div>
   </div></section>`;
 let tourIO = null;
@@ -924,7 +930,7 @@ function pVisit() {
   </div></div></section>
   <section class="sec" style="padding-top:0" aria-labelledby="aisleh"><div class="wrap">
     <h2 id="aisleh">Inside our aisles</h2>
-    <div class="mk-gal" style="max-width:720px">${photo(2)}${photo(3)}</div>
+    <div class="mk-gal" style="max-width:720px">${AISLES.map(i => photo(i)).join("")}</div>
   </div></section>`;
 }
 function pPickup() {
