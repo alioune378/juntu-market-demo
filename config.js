@@ -9,7 +9,7 @@ window.JUNTU_CONFIG = {
 
   /* Final domain, e.g. "https://www.juntumarket.com". Used for canonical + social metadata.
      Leave empty until the domain is connected; all asset paths are relative. */
-  siteUrl: "",
+  siteUrl: "https://juntumarket.com",
 
   store: {
     name: "Juntu African Market",
