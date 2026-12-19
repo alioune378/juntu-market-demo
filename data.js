@@ -13,7 +13,8 @@ window.JUNTU_CATS = [
   { id: "african", name: "African Favorites", short: "African Favorites" },
   { id: "caribbean", name: "Caribbean Favorites", short: "Caribbean Favorites" },
   { id: "drinks", name: "Beverages", short: "Beverages" },
-  { id: "wellness", name: "Health & Wellness", short: "Health & Wellness" }
+  { id: "wellness", name: "Health & Wellness", short: "Health & Wellness" },
+  { id: "home", name: "Kitchen & Home", short: "Kitchen & Home" }
 ];
 
 window.JUNTU_PRODUCTS = [

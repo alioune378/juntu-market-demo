@@ -41,7 +41,7 @@ export function buildFeed(W, avail, base) {
       ["g:link", SEO.abs(SEO.path("p-" + p.id))], ["g:image_link", imgs[imgs.length - 1]],
       ...imgs.slice(0, -1).map(u => ["g:additional_image_link", u]),
       ["g:availability", st === "in" ? "in_stock" : "out_of_stock"], ["g:price", p.price.toFixed(2) + " USD"],
-      ["g:condition", "new"], ["g:google_product_category", "422"], ["g:product_type", SEO.catName(p.cats[0])]
+      ["g:condition", "new"], ["g:google_product_category", p.cats[0] === "home" ? "638" : "422"], ["g:product_type", SEO.catName(p.cats[0])]
     ];
     if (brand) f.push(["g:brand", brand]);
     if (p.upc) f.push(["g:gtin", p.upc]);

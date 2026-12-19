@@ -130,8 +130,9 @@ def live_entry(r):
         "id": r["site_id"] or slug(r["name"] if r["name"].lower().startswith(r["brand"].lower()) else f"{r['brand']} {r['name']}"),
         "sku": r["sku"], "upc": r["upc"] or None, "src": "cat", "dir": r["folder"], "img": r["img"], "hi": True,
         "brand": r["brand"], "name": r["name"], "size": r["size"], "price": None if r["price"].strip().lower() == "call" else round(float(r["price"]), 2),
-        "stock": int(r["stock"]) if r["stock"].strip() else None, "wt": float(r["wt"]) if r["wt"] else None, "ship": True,
-        "cats": [c for c in r["cats"].split("|") if c], "tags": [t for t in r["tags"].split("|") if t],
+        "stock": int(r["stock"]) if r["stock"].strip() else None, "wt": float(r["wt"]) if r["wt"] else None,
+        "ship": "pickup-only" not in r["tags"].split("|"),  # tag "pickup-only" = collect in Memphis only (e.g. barrels)
+        "cats": [c for c in r["cats"].split("|") if c], "tags": [t for t in r["tags"].split("|") if t and t != "pickup-only"],
         "desc": r["desc"] or f"{r['name']}, {r['size']}.",
         **({"call": True} if r["price"].strip().lower() == "call" else {}),
     }

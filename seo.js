@@ -13,7 +13,7 @@
   const CAT_SLUG = {
     juntu: "juntu-signature-collection", "rice-grains": "rice-grains-flours", "oils-seasonings": "oils-seasonings",
     pantry: "african-pantry", african: "african-groceries", caribbean: "caribbean-groceries",
-    drinks: "beverages", wellness: "health-wellness"
+    drinks: "beverages", wellness: "health-wellness", home: "kitchen-home"
   };
   const PAGE_PATH = {
     home: "/", shop: "/shop/", senegalese: "/senegalese-groceries/",
@@ -69,6 +69,7 @@
     african: { t: "West African Groceries Online | Senegalese & Nigerian Foods", d: "Authentic West African groceries online: Senegalese, Nigerian, Ghanaian and Malian staples, grains, oils and seasonings. Shipped from Memphis across the U.S. or free pickup.", i: "Groceries from home: traditional grains, cooking oils, seasonings, drinks and pantry ingredients from across West Africa." },
     caribbean: { t: "Caribbean Groceries Online in Memphis, TN", d: "Caribbean pantry favorites at Juntu African Market: corned beef, canned goods and staples. Shop online with free Memphis pickup or FedEx shipping to most U.S. addresses.", i: "Caribbean pantry favorites from our Memphis shelves." },
     drinks: { t: "African Drinks & Beverages: Bissap, Juices, Malt", d: "African and Caribbean beverages, drink concentrates and bissap (hibiscus) favorites from Juntu African Market in Memphis. Order online for pickup or shipping.", i: "Drinks and drink mixes from home, including hibiscus (bissap) and fruit concentrates." },
+    home: { t: "African Kitchenware: Attaya Teapots, Marmites, Trays | Juntu Market", d: "Senegalese and West African kitchen and home goods: attaya teapots and glasses, cast aluminum marmites, serving trays, leket, layou, satala and more. Memphis pickup or U.S. shipping.", i: "Kitchen and home essentials from home: attaya teapots and glasses, marmites and pots, serving trays, leket (calabash), layou (sieve), satala and household supplies." },
     wellness: { t: "Health, Beauty & Home Products | Juntu African Market", d: "Everyday health, beauty and home products from Juntu African Market in Memphis, TN. Order online for free store pickup or shipping to most U.S. addresses.", i: "Everyday beauty, health and home products from our shelves." }
   };
   const PAGES = {

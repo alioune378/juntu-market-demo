@@ -359,7 +359,8 @@ const DEPTS = [
   { name: "African Pantry", href: "#shop-pantry", img: "assets/dept/beans.webp", cat: "pantry" },
   { name: "Caribbean Favorites", href: "#shop-caribbean", img: "assets/dept/redbeans.webp", cat: "caribbean" },
   { name: "Beverages", href: "#shop-drinks", img: "assets/dept/hibiscus.webp", cat: "drinks" },
-  { name: "Health & Wellness", href: "#shop-wellness", img: "assets/dept/wellness-cut.webp", pk: 1, cat: "wellness" }
+  { name: "Health & Wellness", href: "#shop-wellness", img: "assets/dept/wellness-cut.webp", pk: 1, cat: "wellness" },
+  { name: "Kitchen & Home", href: "#shop-home", img: "assets/products/home/cast-aluminum-pot-with-lid-each-own19-480.webp", pk: 1, cat: "home" }
 ];
 /* Only departments backed by real catalog products are shown — every tile opens a filtered collection. */
 const deptLive = () => DEPTS.filter(d => inCat(d.cat).length);
@@ -713,7 +714,7 @@ function pProduct(id) {
       <div class="price${pcls(p)}">${pmoney(p)}</div>${p.price > 0 ? `<p class="pnote">${soldOut(p) ? "Sold out for now — call the store to ask when it’s back." : p.avail === "in" ? "Available" : "Subject to availability — the store confirms your items before packing your order."}</p>` : `<div style="height:14px"></div>`}
       ${p.price > 0 ? pdpBuy(p) : `<a class="btn soon block" href="tel:${STORE.tel1}">${ic("phone", 16, 2)} Call to order</a>`}
       <div class="elig">
-        ${!SHIP_ON ? "" : p.ship ? `<div>${ic("truck")}<span><b>Eligible for shipping</b><span>Shipping is calculated at checkout from your address.</span></span></div>` : `<div>${ic("truck")}<span><b>Not available for shipping</b><span>Fresh and temperature-sensitive items are pickup-only.</span></span></div>`}
+        ${!SHIP_ON ? "" : p.ship ? `<div>${ic("truck")}<span><b>Eligible for shipping</b><span>Shipping is calculated at checkout from your address.</span></span></div>` : `<div>${ic("truck")}<span><b>Not available for shipping</b><span>This item is pickup-only: collect it at our Memphis store.</span></span></div>`}
         <div>${ic("store")}<span><b>Free store pickup</b><span>${STORE.addr}, Memphis — we’ll notify you when it’s ready.</span></span></div>
       </div>
       <details class="acc" open><summary>Product information</summary><p>${esc(p.desc)}</p>${p.label ? `<p style="color:var(--mut)">${esc(p.label)}</p>` : ""}</details>
